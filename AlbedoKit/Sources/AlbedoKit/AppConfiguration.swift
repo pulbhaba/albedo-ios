@@ -18,6 +18,7 @@ public struct AppConfiguration: Equatable, Sendable {
         case missing(Key)
         case unresolved(Key, String)
         case invalidURL(Key, String)
+        case insecureURL(Key, String)
 
         public var description: String {
             switch self {
@@ -27,6 +28,8 @@ public struct AppConfiguration: Equatable, Sendable {
                 "Info.plist \(key.rawValue) is \(value): the build setting is not defined."
             case .invalidURL(let key, let value):
                 "Info.plist \(key.rawValue) is not an http(s) URL with a host: \(value)."
+            case .insecureURL(let key, let value):
+                "Info.plist \(key.rawValue) must use HTTPS in this build: \(value)."
             }
         }
     }
@@ -43,9 +46,13 @@ public struct AppConfiguration: Equatable, Sendable {
 
     /// Reads and validates the values from an Info.plist dictionary, such as
     /// `Bundle.main.infoDictionary`.
-    public init(infoDictionary: [String: Any]) throws(Error) {
-        authBaseURL = try Self.url(.authBaseURL, in: infoDictionary)
-        novelsBaseURL = try Self.url(.novelsBaseURL, in: infoDictionary)
+    ///
+    /// - Parameter requiresHTTPS: Rejects `http` endpoints. Release builds pass
+    ///   `true`; only Debug builds, whose App Transport Security exception allows
+    ///   plain HTTP to the local stack, pass `false`.
+    public init(infoDictionary: [String: Any], requiresHTTPS: Bool) throws(Error) {
+        authBaseURL = try Self.url(.authBaseURL, in: infoDictionary, requiresHTTPS: requiresHTTPS)
+        novelsBaseURL = try Self.url(.novelsBaseURL, in: infoDictionary, requiresHTTPS: requiresHTTPS)
         oauthClientID = try Self.string(.oauthClientID, in: infoDictionary)
     }
 
@@ -58,7 +65,7 @@ public struct AppConfiguration: Equatable, Sendable {
         return value
     }
 
-    private static func url(_ key: Key, in info: [String: Any]) throws(Error) -> URL {
+    private static func url(_ key: Key, in info: [String: Any], requiresHTTPS: Bool) throws(Error) -> URL {
         let value = try string(key, in: info)
         guard let components = URLComponents(string: value),
               let scheme = components.scheme?.lowercased(),
@@ -66,6 +73,7 @@ public struct AppConfiguration: Equatable, Sendable {
               let host = components.host, !host.isEmpty,
               let url = components.url
         else { throw .invalidURL(key, value) }
+        guard scheme == "https" || !requiresHTTPS else { throw .insecureURL(key, value) }
         return url
     }
 }

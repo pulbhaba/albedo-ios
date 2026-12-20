@@ -5,6 +5,9 @@ on:
   push:
     branches: [dev, main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -12,18 +15,41 @@ concurrency:
 jobs:
   ios:
     name: iOS app
-    runs-on: macos-latest
+    # Pinned image and Xcode so a runner update does not change the toolchain under a PR.
+    runs-on: macos-26
     timeout-minutes: 45
+    env:
+      XCODE_VERSION: "26.6"
+      XCODEGEN_VERSION: 2.49.1
+      XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+      SWIFTLINT_VERSION: 0.65.1
+      SWIFTLINT_SHA256: c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - name: Show the toolchain
+      - name: Select Xcode
         run: |
+          sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app"
           xcodebuild -version
           swift --version
 
+      # Fixed release binaries, checked against their SHA-256, instead of whatever Homebrew has that day.
       - name: Install XcodeGen and SwiftLint
-        run: brew install xcodegen swiftlint
+        run: |
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools/bin"
+          curl -fsSL -o "$tools/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $tools/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$tools/xcodegen.zip" -d "$tools"
+          ln -s "$tools/xcodegen/bin/xcodegen" "$tools/bin/xcodegen"
+          curl -fsSL -o "$tools/swiftlint.zip" \
+            "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip"
+          echo "${SWIFTLINT_SHA256}  $tools/swiftlint.zip" | shasum -a 256 -c -
+          unzip -q "$tools/swiftlint.zip" swiftlint -d "$tools/bin"
+          echo "$tools/bin" >> "$GITHUB_PATH"
+          "$tools/bin/xcodegen" --version
+          "$tools/bin/swiftlint" version
 
       - name: Lint
         run: swiftlint lint --strict --reporter github-actions-logging
@@ -63,6 +89,13 @@ jobs:
           app=build/device/Build/Products/Release-iphoneos/Albedo.app
           # Fails if Xcode did not merge Albedo/Support/Info.plist or expand its build settings.
           test "$(plutil -extract AlbedoOAuthClientID raw "$app/Info.plist")" = albedo-mobile
+          for key in AlbedoAuthBaseURL AlbedoNovelsBaseURL; do
+            url=$(plutil -extract "$key" raw "$app/Info.plist")
+            if [[ $url != https://* ]]; then
+              echo "The release $key must be an HTTPS URL, not $url" >&2
+              exit 1
+            fi
+          done
           if plutil -extract NSAppTransportSecurity raw "$app/Info.plist" >/dev/null 2>&1; then
             echo "The release Info.plist must not have an App Transport Security exception" >&2
             exit 1
@@ -71,7 +104,7 @@ jobs:
           cp -R "$app" build/ipa/Payload/
           (cd build/ipa && zip -qr ../Albedo-unsigned.ipa Payload)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: albedo-ios
           path: build/Albedo-unsigned.ipa

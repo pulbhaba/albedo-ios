@@ -12,12 +12,20 @@ final class AppModel {
         case misconfigured(String)
     }
 
+    /// Only Debug builds, whose Info.plist has the App Transport Security
+    /// exception for the local stack, may use plain HTTP endpoints.
+    #if DEBUG
+    static let requiresHTTPS = false
+    #else
+    static let requiresHTTPS = true
+    #endif
+
     let configuration: AppConfiguration?
     private(set) var state: State
 
-    init(infoDictionary: [String: Any]) {
+    init(infoDictionary: [String: Any], requiresHTTPS: Bool = AppModel.requiresHTTPS) {
         do {
-            configuration = try AppConfiguration(infoDictionary: infoDictionary)
+            configuration = try AppConfiguration(infoDictionary: infoDictionary, requiresHTTPS: requiresHTTPS)
             state = .signedOut
         } catch {
             configuration = nil

@@ -54,7 +54,8 @@ validates them at launch.
 | `OAUTH_CLIENT_ID` | `albedo-mobile` | `albedo-mobile` |
 
 `OAUTH_CLIENT_ID` is the public PKCE client that `albedo-auth` registers; it
-has no secret. Set the real HTTPS origins in `Config/Release.xcconfig` before
+has no secret. Release builds reject `http` endpoints at launch and show the
+configuration error screen; Debug builds accept them. Set the real HTTPS origins in `Config/Release.xcconfig` before
 shipping a release build.
 
 To point a build somewhere else, such as a phone reaching the stack on the
@@ -129,11 +130,14 @@ after adding or removing files; do not commit the generated project.
 | Lint | `swiftlint lint --strict` | macOS (or any host with SwiftLint) |
 | Build and app tests | `xcodegen generate` then `xcodebuild build test -project Albedo.xcodeproj -scheme Albedo -destination 'platform=iOS Simulator,name=<iPhone>' CODE_SIGNING_ALLOWED=NO` | macOS |
 
-GitHub Actions (`.github/workflows/ci.yml`, `macos-latest`) runs all of these
+GitHub Actions (`.github/workflows/ci.yml`, `macos-26` with Xcode 26.6 and
+pinned XcodeGen and SwiftLint releases) runs all of these
 on every pull request and on pushes to `dev` and `main`: SwiftLint,
 `swift test`, an `xcodebuild` build of the xtool package, the simulator build
 and tests, and an unsigned Release build uploaded as the `albedo-ios` artifact
-(`Albedo-unsigned.ipa`).
+(`Albedo-unsigned.ipa`) after checking that its endpoints are HTTPS and it
+has no App Transport Security exception. To match CI locally, use the
+XcodeGen and SwiftLint versions pinned in the workflow.
 
 ## Workspace
 

@@ -9,6 +9,8 @@
 #   scripts/xtool.sh dev build --ipa   # build xtool/Albedo.ipa, no device needed
 #   scripts/xtool.sh dev               # build, sign and install on a USB device
 set -euo pipefail
+# Bash 5.2 expands `&` in ${var//pattern/replacement} to the match; take replacements literally.
+shopt -u patsub_replacement 2>/dev/null || true
 
 cd "$(dirname "$0")/.."
 
@@ -44,6 +46,12 @@ for name in $names; do
         echo "Config/Debug.xcconfig does not set $name" >&2
         exit 1
     fi
+    # Escape XML so a value such as a URL with a query string stays valid plist text.
+    value=${value//&/&amp;}
+    value=${value//</&lt;}
+    value=${value//>/&gt;}
+    value=${value//\"/&quot;}
+    value=${value//\'/&apos;}
     plist=${plist//"\$($name)"/$value}
 done
 printf '%s\n' "$plist" > build/xtool/Info.plist

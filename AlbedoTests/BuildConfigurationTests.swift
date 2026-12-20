@@ -10,7 +10,7 @@ struct BuildConfigurationTests {
     private let info = Bundle.main.infoDictionary ?? [:]
 
     @Test func pointsAtTheLocalStack() throws {
-        let configuration = try AppConfiguration(infoDictionary: info)
+        let configuration = try AppConfiguration(infoDictionary: info, requiresHTTPS: AppModel.requiresHTTPS)
         #expect(configuration.authBaseURL == URL(string: "http://localhost:8080"))
         #expect(configuration.novelsBaseURL == URL(string: "http://localhost:8000"))
         #expect(configuration.oauthClientID == "albedo-mobile")
@@ -34,5 +34,16 @@ struct BuildConfigurationTests {
     @Test func reportsAMissingConfiguration() {
         let model = AppModel(infoDictionary: [:])
         #expect(model.state == .misconfigured(AppConfiguration.Error.missing(.authBaseURL).description))
+    }
+
+    @Test func debugAllowsPlainHTTP() {
+        #expect(AppModel.requiresHTTPS == false)
+    }
+
+    @Test func reportsAnHTTPEndpointWhenHTTPSIsRequired() {
+        let model = AppModel(infoDictionary: info, requiresHTTPS: true)
+        #expect(model.state == .misconfigured(
+            AppConfiguration.Error.insecureURL(.authBaseURL, "http://localhost:8080").description
+        ))
     }
 }

@@ -44,6 +44,17 @@ public enum AdminRules {
         return false
     }
 
+    /// Whether a failed write may still have been applied: no answer, an
+    /// answer the app could not read, or a server error. The screen then
+    /// loads again to show what the service has.
+    public static func mayHaveApplied(_ error: APIError) -> Bool {
+        switch error {
+        case .unreachable, .invalidResponse: true
+        case .status(let code, _): code >= 500
+        case .signedOut: false
+        }
+    }
+
     /// Length in Unicode code points, as the services count.
     public static func length(_ text: String) -> Int {
         text.unicodeScalars.count

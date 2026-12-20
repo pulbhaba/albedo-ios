@@ -187,7 +187,9 @@ struct WriterRequestsView: View {
         case .loading:
             LoadingStateView(label: String(localized: "Loading writer requests…"))
         case .error(let error):
-            ErrorStateView(title: String(localized: "Could not load writer requests"), error: error) {
+            ErrorStateView(
+                title: String(localized: "Could not load writer requests"), error: error, message: error.adminMessage
+            ) {
                 Task { await requests.load() }
             }
             .accessibilityIdentifier("admin.requests.error")

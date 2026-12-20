@@ -30,6 +30,8 @@ struct AdminHomeView: View {
             .frame(maxWidth: .infinity)
         }
         .refreshable { await model.refreshPendingRequests() }
+        // Every return to Admin home loads the pending count again.
+        .task { await model.refreshPendingRequests() }
         .adminDestinations(model: model)
     }
 

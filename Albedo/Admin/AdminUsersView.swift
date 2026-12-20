@@ -11,6 +11,8 @@ final class AdminUsersModel {
     var searchText = ""
     private let service: AdminService?
     private var started = false
+    /// The confirmed account changes already shown.
+    private var seenChanges = 0
 
     init(service: AdminService?) {
         self.service = service
@@ -18,11 +20,21 @@ final class AdminUsersModel {
 
     var filters: UserFilters { list.filters }
 
-    /// The first load, or a refresh when the screen comes back (from an
-    /// account whose roles may have changed). The rows stay meanwhile.
-    func appeared() async {
+    /// The first load. Coming back from an account shows the changes its
+    /// screen confirmed, keeping every loaded page and the scroll position;
+    /// only pull to refresh loads the pages again.
+    func appeared(_ changes: ConfirmedChanges<AdminUser>) async {
         started = true
-        await send(list.needsLoad ? list.reload(list.filters) : list.refresh())
+        apply(changes)
+        if list.needsLoad { await send(list.reload(list.filters)) }
+    }
+
+    func apply(_ changes: ConfirmedChanges<AdminUser>) {
+        list.apply(changes.since(seenChanges)) { [filters = list.filters] user in
+            // An account that no longer matches the role or enabled filter leaves the list.
+            (filters.role.map(user.has) ?? true) && (filters.enabled.map { $0 == user.enabled } ?? true)
+        }
+        seenChanges = changes.revision
     }
 
     func searchChanged() async {
@@ -117,7 +129,7 @@ struct AdminUsersView: View {
             Task { await users.apply { $0.query = users.searchText } }
         }
         .task(id: users.searchText) { await users.searchChanged() }
-        .task { await users.appeared() }
+        .task { await users.appeared(model.confirmedUsers) }
         .refreshable { await users.refresh() }
     }
 
@@ -188,7 +200,9 @@ struct AdminUsersView: View {
             LoadingStateView(label: String(localized: "Loading users…"))
                 .accessibilityIdentifier("admin.users.loading")
         case .error(let error):
-            ErrorStateView(title: String(localized: "Could not load users"), error: error) {
+            ErrorStateView(
+                title: String(localized: "Could not load users"), error: error, message: error.adminMessage
+            ) {
                 Task { await users.retry() }
             }
             .accessibilityIdentifier("admin.users.error")

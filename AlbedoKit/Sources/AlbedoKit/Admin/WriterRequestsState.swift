@@ -67,6 +67,8 @@ public struct WriterRequestsState: Equatable, Sendable {
 
     private var token = 0
     private var revision = 0
+    /// The request whose resolution failed; a reload that shows it resolved clears the failure.
+    private var failedRequestId: String?
 
     public init() {}
 
@@ -112,6 +114,12 @@ public struct WriterRequestsState: Equatable, Sendable {
         refreshError = nil
         var seen = Set<String>()
         items = answer.filter { seen.insert($0.id).inserted }
+        if let id = failedRequestId, !items.contains(where: { $0.id == id && $0.status == .pending }),
+           case .failed? = message, status == .pending {
+            // Resolved after all (or elsewhere): the failure no longer holds.
+            message = nil
+            failedRequestId = nil
+        }
         return .shown
     }
 
@@ -179,16 +187,19 @@ public struct WriterRequestsState: Equatable, Sendable {
             items.removeAll { $0.id == submission.requestId }
         }
         message = .resolved(username: submission.username, approved: answer.status == .approved)
+        failedRequestId = nil
     }
 
-    /// The service refused; the request stays as it was. Returns whether to
-    /// load again: the request was resolved or removed elsewhere (`400`, `404`).
+    /// The resolution failed; the request stays as it was. Returns whether to
+    /// load again: it was resolved or removed elsewhere (`400`, `404`), or it
+    /// may have been applied (no answer, an unreadable answer, a server error).
     public mutating func resolveFailed(_ submission: Submission, error failure: APIError) -> Bool {
         guard busy.remove(submission.requestId) != nil else { return false }
         revision += 1
         let error = ContentError(failure)
         message = .failed(username: submission.username, approve: submission.approve, error: error)
-        return failure.statusCode == 400 || failure.statusCode == 404
+        failedRequestId = submission.requestId
+        return failure.statusCode == 400 || failure.statusCode == 404 || AdminRules.mayHaveApplied(failure)
     }
 
     /// Cancelled before an answer (the session ended): nothing is claimed.

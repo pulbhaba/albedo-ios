@@ -6441,6 +6441,22 @@
         }
       }
     },
+    "The last enabled administrator cannot lose administrator access or be disabled." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last enabled administrator cannot lose administrator access or be disabled."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අවසන් සක්‍රිය පරිපාලකට පරිපාලක ප්‍රවේශය අහිමි කළ හෝ අක්‍රිය කළ නොහැක."
+          }
+        }
+      }
+    },
     "The passwords do not match." : {
       "localizations" : {
         "en" : {
@@ -6485,6 +6501,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ගේ ඉල්ලීම ප්‍රතික්ෂේප කළා."
+          }
+        }
+      }
+    },
+    "The service refused this change. Reload and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service refused this change. Reload and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සේවාව මෙම වෙනස ප්‍රතික්ෂේප කළා. නැවත පූරණය කර නැවත උත්සාහ කරන්න."
           }
         }
       }

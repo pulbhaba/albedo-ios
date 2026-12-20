@@ -183,6 +183,8 @@ extension EmptyStateView where Actions == EmptyView {
 struct ErrorStateView: View {
     let title: String
     let error: ContentError
+    /// Replaces the error's own message (administration screens word it themselves).
+    var message: String?
     let retry: () -> Void
 
     var body: some View {
@@ -193,7 +195,7 @@ struct ErrorStateView: View {
                 Image(systemName: "exclamationmark.triangle").foregroundStyle(Color.Theme.error)
             }
         } description: {
-            Text(verbatim: error.message).foregroundStyle(Color.Theme.textSecondary)
+            Text(verbatim: message ?? error.message).foregroundStyle(Color.Theme.textSecondary)
         } actions: {
             if error.isRetryable {
                 Button("Try again", action: retry)

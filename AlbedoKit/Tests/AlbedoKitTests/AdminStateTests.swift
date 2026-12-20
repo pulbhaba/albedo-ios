@@ -285,3 +285,87 @@ struct WriterRequestsStateTests {
         #expect(count.count == nil)
     }
 }
+
+struct AdminReviewFixTests {
+    private func user(_ name: String, roles: [Role] = [.user], enabled: Bool = true) -> AdminUser {
+        AdminUser(username: name, roles: roles.map(\.rawValue), enabled: enabled)
+    }
+
+    @Test func confirmedChangesKeepEveryLoadedPage() throws {
+        var list = AdminListState<AdminUser, UserFilters>(filters: UserFilters())
+        let first = list.reload(UserFilters())
+        list.receive(AdminPage(items: [user("a"), user("b")], total: 5), for: first)
+        let moreAnswer = list.loadMore()
+        let more = try #require(moreAnswer)
+        list.receive(AdminPage(items: [user("c"), user("d")], total: 5), for: more)
+        var changes = ConfirmedChanges<AdminUser>()
+        changes.record(user("c", roles: [.user, .editor]))
+        changes.record(user("x"))
+        list.apply(changes.since(0))
+        #expect(list.items.map(\.username) == ["a", "b", "c", "d"])
+        #expect(list.items[2].has(.editor))
+        #expect(list.hasMore)
+        #expect(list.loadMore()?.page == 2)
+        #expect(changes.since(changes.revision).isEmpty)
+    }
+
+    @Test func aChangedItemThatNoLongerMatchesLeavesTheList() {
+        var list = AdminListState<AdminUser, UserFilters>(filters: UserFilters(enabled: true))
+        let first = list.reload(UserFilters(enabled: true))
+        list.receive(AdminPage(items: [user("a"), user("b")], total: 3), for: first)
+        list.apply([user("a", enabled: false)]) { $0.enabled }
+        #expect(list.items.map(\.username) == ["b"])
+        #expect(list.total == 2)
+    }
+
+    @Test(arguments: [APIError.unreachable, .invalidResponse, .status(503, message: "")])
+    func anUncertainFailedChangeLoadsAgain(error: APIError) {
+        var state = UserDetailState(username: "nila", signedIn: "admin")
+        let load = state.load()
+        _ = state.receive(user("nila"), for: load)
+        _ = state.request(.role(.editor, granted: true))
+        let reload = state.failed(.role(.editor, granted: true), error: error)
+        #expect(reload)
+        // The reload shows the change was applied after all: no failure is left.
+        let again = state.load()
+        #expect(state.receive(user("nila", roles: [.user, .editor]), for: again) == .shown)
+        #expect(state.changeError == nil)
+    }
+
+    @Test func aRefusedChangeDoesNotLoadAgain() {
+        var state = UserDetailState(username: "root", signedIn: "root")
+        let load = state.load()
+        _ = state.receive(user("root", roles: [.admin]), for: load)
+        _ = state.request(.role(.admin, granted: false))
+        _ = state.confirm()
+        let reload = state.failed(.role(.admin, granted: false), error: .status(409, message: "x"))
+        #expect(!reload)
+        let again = state.load()
+        _ = state.receive(user("root", roles: [.admin]), for: again)
+        #expect(state.isLastAdminError)
+    }
+
+    @Test(arguments: [APIError.unreachable, .invalidResponse])
+    func anUncertainResolutionLoadsAgainAndClearsTheFailureWhenDone(error: APIError) throws {
+        var state = WriterRequestsState()
+        let load = state.load()
+        _ = state.receive([WriterRequest(id: "1", username: "nila")], for: load)
+        state.startResolution(requestId: "1", approve: true)
+        let submissionAnswer = state.submitResolution()
+        let submission = try #require(submissionAnswer)
+        let reload = state.resolveFailed(submission, error: error)
+        #expect(reload)
+        let again = state.load()
+        _ = state.receive([], for: again)
+        #expect(state.message == nil)
+        #expect(state.phase == .empty)
+    }
+
+    @Test func onlyUncertainFailuresMayHaveBeenApplied() {
+        #expect(AdminRules.mayHaveApplied(.unreachable))
+        #expect(AdminRules.mayHaveApplied(.invalidResponse))
+        #expect(AdminRules.mayHaveApplied(.status(502, message: "")))
+        #expect(!AdminRules.mayHaveApplied(.status(409, message: "")))
+        #expect(!AdminRules.mayHaveApplied(.signedOut))
+    }
+}

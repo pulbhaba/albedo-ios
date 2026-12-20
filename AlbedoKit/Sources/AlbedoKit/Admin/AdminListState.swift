@@ -181,3 +181,50 @@ public enum LoadReceipt: Equatable, Sendable {
     /// The answer may predate a change the service has since confirmed: load again.
     case loadAgain
 }
+
+/// Items whose change a detail screen confirmed, so a list that stayed on
+/// screen beneath it can show them without loading its pages again.
+public struct ConfirmedChanges<Item>: Equatable, Sendable
+where Item: Identifiable & Equatable & Sendable, Item.ID == String {
+    private struct Entry: Equatable, Sendable {
+        let revision: Int
+        let item: Item
+    }
+
+    private var latest: [String: Entry] = [:]
+    /// Grows with every recorded change.
+    public private(set) var revision = 0
+
+    public init() {}
+
+    public mutating func record(_ item: Item) {
+        revision += 1
+        latest[item.id] = Entry(revision: revision, item: item)
+    }
+
+    /// The newest copy of every item changed after `revision`.
+    public func since(_ revision: Int) -> [Item] {
+        latest.values.filter { $0.revision > revision }.sorted { $0.revision < $1.revision }.map(\.item)
+    }
+
+    public mutating func removeAll() {
+        latest = [:]
+    }
+}
+
+extension AdminListState {
+    /// Shows confirmed changes without a reload, keeping every loaded page.
+    /// An item that no longer matches the filters (`keep` is false) leaves
+    /// the list and the total.
+    public mutating func apply(_ changed: [Item], keep: (Item) -> Bool = { _ in true }) {
+        for item in changed {
+            guard let index = items.firstIndex(where: { $0.id == item.id }) else { continue }
+            if keep(item) {
+                items[index] = item
+            } else {
+                items.remove(at: index)
+                total = max(total - 1, items.count)
+            }
+        }
+    }
+}

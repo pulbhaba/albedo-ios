@@ -89,6 +89,11 @@ extension ContentError {
             String(localized: "Your account no longer has administrator access. Sign in again if your roles changed.")
         case .notFound:
             String(localized: "This item no longer exists. Go back and reload the list.")
+        case .server(let status, _) where status >= 500:
+            String(localized: "Something went wrong on the server. Try again in a moment.")
+        case .server:
+            // The service's own text is English only; say what happened in the app's language.
+            String(localized: "The service refused this change. Reload and try again.")
         default:
             message
         }

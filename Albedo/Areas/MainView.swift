@@ -5,6 +5,7 @@ import SwiftUI
 struct MainView: View {
     @Bindable var model: AppModel
     let session: Session
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $model.selectedArea) {
@@ -42,6 +43,10 @@ struct MainView: View {
         // The Admin tab's count of pending writer requests, for each signed-in admin.
         .task(id: AppArea.admin.isAllowed(for: session.roles) ? session.username : "") {
             await model.refreshPendingRequests()
+        }
+        // New writer requests show when the app comes back to the foreground.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.refreshPendingRequests() } }
         }
         .sheet(item: $model.forbiddenArea) { area in
             NavigationStack {

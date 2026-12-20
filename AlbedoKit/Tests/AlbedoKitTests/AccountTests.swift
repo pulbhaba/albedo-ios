@@ -70,6 +70,21 @@ struct AccountRulesTests {
         #expect(profile.validate()[.emailAddress] == .emailInvalid)
     }
 
+    @Test func emailsRefuseUnassignedCodePoints() {
+        #expect(AccountRules.hasHiddenCharacter(inEmail: "ana\u{0378}@example.com"))
+        #expect(RegistrationForm(emailAddress: "ana\u{0378}@example.com").validate()[.emailAddress] == .emailInvalid)
+        // Names keep accepting them (older iOS data does not know newer characters).
+        #expect(!AccountRules.hasDisallowedCharacter("ana\u{0378}"))
+    }
+
+    @Test func trimsWhiteSpaceByCodePoint() {
+        #expect(AccountRules.trimmed("\u{200B}ana@example.com") == "\u{200B}ana@example.com")
+        #expect(AccountRules.trimmed("Ana\u{00A0}") == "Ana")
+        #expect(AccountRules.trimmed("Ana\u{1F}") == "Ana")
+        #expect(AccountRules.trimmed(" \u{3000}Ana\n") == "Ana")
+        #expect(AccountRules.trimmed(" \u{1C} ").isEmpty)
+    }
+
     @Test func emailsWithoutHiddenCharactersStayValid() {
         #expect(AccountRules.isValidEmail("ana@example.com"))
         #expect(AccountRules.isValidEmail("සිත්තර@example.lk"))

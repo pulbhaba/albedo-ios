@@ -127,6 +127,15 @@ jobs:
             -AppleLanguages "(si)" -AppleLocale si_LK
           sleep 5
           xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/19-novel-page-si.png
+          reader 20-library SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library
+          reader 21-library-empty SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library SIMCTL_CHILD_ALBEDO_FIXTURE_LIBRARY=empty
+          reader 22-library-error SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library SIMCTL_CHILD_ALBEDO_FIXTURE_LIBRARY=error
+          # The library in Sinhala.
+          env SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library \
+            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
+            -AppleLanguages "(si)" -AppleLocale si_LK
+          sleep 5
+          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/23-library-si.png
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

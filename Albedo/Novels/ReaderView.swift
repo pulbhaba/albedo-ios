@@ -155,6 +155,7 @@ final class ReaderModel {
 /// and reader settings. The place in the chapter is saved to the server.
 struct ReaderView: View {
     let model: AppModel
+    let stack: NovelsStack
     @State private var reader: ReaderModel
     @State private var sheet: Sheet?
     @State private var viewportHeight: Double = 0
@@ -167,8 +168,9 @@ struct ReaderView: View {
         var id: String { rawValue }
     }
 
-    init(model: AppModel, novelId: String, chapterId: String) {
+    init(model: AppModel, novelId: String, chapterId: String, stack: NovelsStack) {
         self.model = model
+        self.stack = stack
         _reader = State(initialValue: ReaderModel(novelId: novelId, chapterId: chapterId, service: model.novels))
     }
 
@@ -272,7 +274,7 @@ struct ReaderView: View {
                     """)
             ) {
                 Button("Open the novel") {
-                    model.novelsPath = [.novel(id: reader.novelId)]
+                    model.setPath([.novel(id: reader.novelId)], in: stack)
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .fixedSize()

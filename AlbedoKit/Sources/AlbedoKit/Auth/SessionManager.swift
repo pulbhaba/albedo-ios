@@ -37,6 +37,8 @@ public actor SessionManager {
     private let transport: any HTTPTransport
     private let store: any TokenStore
     private let now: @Sendable () -> Date
+    /// Runs whenever a session ends, before its tokens are cleared.
+    private let sessionEnding: @Sendable () -> Void
 
     private var tokens: StoredTokens?
     private var refreshTask: Task<StoredTokens, Error>?
@@ -48,14 +50,16 @@ public actor SessionManager {
         configuration: AppConfiguration,
         transport: any HTTPTransport,
         store: any TokenStore,
+        sessionEnding: @escaping @Sendable () -> Void = {},
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         requests = OAuthRequests(configuration: configuration)
         self.transport = transport
         self.store = store
         self.now = now
+        self.sessionEnding = sessionEnding
         (changes, continuation) = AsyncStream.makeStream(of: SessionChange.self)
-        let restored = Self.usableTokens(in: store, now: now())
+        let restored = Self.usableTokens(in: store, now: now(), sessionEnding: sessionEnding)
         tokens = restored
         initialSession = restored.flatMap { Session(accessToken: $0.accessToken) }
         initialSessionNeedsRefresh = restored?.isExpired(at: now(), leeway: Self.refreshLeeway) ?? false
@@ -77,13 +81,28 @@ public actor SessionManager {
         session
     }
 
-    /// Stored tokens that still describe a usable session. An expired access
-    /// token without a refresh token cannot be renewed, so it is discarded.
-    private static func usableTokens(in store: any TokenStore, now: Date) -> StoredTokens? {
-        guard let stored = try? store.load() else { return nil }
+    /// Stored tokens that still describe a usable session. An unreadable
+    /// session, or an expired access token without a refresh token, cannot be
+    /// used, so it is discarded: that ends a session, and `sessionEnding` runs
+    /// first. An empty store (a fresh install, or signed out) ends nothing.
+    private static func usableTokens(
+        in store: any TokenStore,
+        now: Date,
+        sessionEnding: @Sendable () -> Void
+    ) -> StoredTokens? {
+        let stored: StoredTokens
+        do {
+            guard let loaded = try store.load() else { return nil }
+            stored = loaded
+        } catch {
+            sessionEnding()
+            try? store.clear()
+            return nil
+        }
         guard Session(accessToken: stored.accessToken) != nil,
               !(stored.refreshToken == nil && stored.isExpired(at: now))
         else {
+            sessionEnding()
             try? store.clear()
             return nil
         }
@@ -288,8 +307,11 @@ public actor SessionManager {
         }
     }
 
-    /// Clears the session locally and reports why.
+    /// Clears the session locally and reports why. `sessionEnding` runs
+    /// before the tokens are cleared, so its effect (the app's sign-in prompt
+    /// flag) is in place even if the app stops right after.
     private func end(_ reason: SessionEnd) {
+        sessionEnding()
         generation += 1
         // Detach, but do not cancel, a refresh in flight: if the server has
         // rotated the refresh token, its owner revokes the new one.

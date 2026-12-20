@@ -111,10 +111,12 @@ final class NovelPageModel {
 /// toggle and the table of contents.
 struct NovelPageView: View {
     let model: AppModel
+    let stack: NovelsStack
     @State private var page: NovelPageModel
 
-    init(model: AppModel, novelId: String) {
+    init(model: AppModel, novelId: String, stack: NovelsStack) {
         self.model = model
+        self.stack = stack
         _page = State(initialValue: NovelPageModel(novelId: novelId, service: model.novels))
     }
 
@@ -133,7 +135,7 @@ struct NovelPageView: View {
                             It may have been unpublished by its author.
                             """)
                     ) {
-                        Button("Browse novels") { model.novelsPath = [] }
+                        Button("Browse novels") { model.browseNovels(from: stack) }
                             .buttonStyle(PrimaryButtonStyle())
                             .fixedSize()
                     }

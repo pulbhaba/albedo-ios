@@ -7,6 +7,26 @@ enum NovelsRoute: Hashable {
     case chapter(novelId: String, chapterId: String)
 }
 
+/// The tab whose navigation stack shows a novel page or the reader.
+enum NovelsStack: Hashable {
+    case novels
+    case library
+}
+
+extension View {
+    /// Novel pages and the reader, pushed on the Novels or Library tab.
+    func novelsDestinations(model: AppModel, stack: NovelsStack) -> some View {
+        navigationDestination(for: NovelsRoute.self) { route in
+            switch route {
+            case .novel(let id):
+                NovelPageView(model: model, novelId: id, stack: stack)
+            case .chapter(let novelId, let chapterId):
+                ReaderView(model: model, novelId: novelId, chapterId: chapterId, stack: stack)
+            }
+        }
+    }
+}
+
 extension CompletionStatus {
     var label: String {
         switch self {

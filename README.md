@@ -6,7 +6,7 @@ reading novels and chapters, the personal library, writing novels, editor role
 requests, and administration.
 
 > Status: sign-in, session, account, writer requests, the catalog, novel
-> pages, the reader and reading progress work; the library, writing and admin
+> pages, the reader, reading progress and the library work; writing and admin
 > areas follow in the open issues.
 
 ## Stack
@@ -99,6 +99,14 @@ which reads the `//` in URLs as comments, so the files stay separate.
   rejected. A network failure during refresh keeps the session.
 - Sign-out calls `POST /user/logout` (or `POST /oauth2/revoke` when the access
   token has expired) and clears the Keychain.
+- After a sign-out, or when the session ends (expired, password changed), the
+  next authorization request adds `prompt=login`, so the hosted login form
+  shows and another account can sign in. The flag (`AlbedoKit.LoginPrompt`,
+  in `UserDefaults`) survives restarts and is cleared by the next successful
+  sign-in. `SessionManager` sets it through its `sessionEnding` hook before
+  the tokens are cleared, on every end: sign-out, a rejected refresh, a
+  password change, and a stored session that cannot be used at launch (an
+  empty store on a fresh install does not set it). The web authentication session stays ephemeral.
 - Areas follow the token's roles (`AlbedoKit.AppArea`): `ROLE_USER` gets
   Novels, Library and Become a writer (without `ROLE_EDITOR`), `ROLE_EDITOR`
   My novels, `ROLE_ADMIN` Admin; everyone gets Account. A link to an area the
@@ -174,6 +182,38 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   replaces it). When the progress cannot be read, opening a chapter saves
   nothing.
 
+## Library
+
+Readers keep novels in the Library tab (`Albedo/Library/`, logic in
+`AlbedoKit/Novels/Library.swift`). The UI says "Library"; the API calls the
+relation a favorite.
+
+- `GET /library` lists each novel with the cover, title, author, "Read up to
+  chapter N of M" (or "Not started"), unread chapters or "Caught up", the
+  latest chapter's number, title and time, and a "New chapter" badge when an
+  unread chapter was published after the progress was last saved.
+- "Continue reading" opens the progress chapter, where the reader restores
+  the server-saved position; "Start reading" opens chapter 1 (the novel page
+  when nothing is published). Tapping the novel opens its page.
+- "Remove from library" takes the row off at once and sends
+  `DELETE /library/{id}/favorite`; a failure puts the row back where it was
+  with a message. Once the removal is confirmed, Undo sends
+  `PUT /library/{id}/favorite` and puts the row back. One removal or Undo
+  runs at a time, and leaving the screen ends the Undo offer (also for a
+  removal that finishes after leaving).
+- The list loads again whenever the screen appears, so a change on a novel
+  page shows on return. A failed refresh keeps the rows with a notice, a
+  cancelled load shows no error, stale answers are dropped, and an answer that
+  may predate a confirmed removal or Undo is loaded again.
+- Loading, empty ("Your library is empty" with Browse novels) and error
+  (with Try again) states are separate. `204` or `{"items": []}` is an empty
+  library; an empty `200` body, a body without `items` or an unreadable item
+  is an error with Try again. Refreshing an empty library keeps the empty
+  state while the refresh control spins.
+- Buttons name their novel for VoiceOver ("Continue reading “…”"). A removed
+  row that comes back after a failure goes before the novel that followed
+  it, even if a refresh changed the list meanwhile.
+
 ### Reading screenshots
 
 iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`):
@@ -190,6 +230,10 @@ iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`)
 | --- | --- |
 | ![Sepia](docs/screenshots/reader-sepia.png) | ![Sinhala](docs/screenshots/novel-page-si.png) |
 
+| Library | Empty library | Library error | Library (Sinhala) |
+| --- | --- | --- | --- |
+| ![Library](docs/screenshots/library.png) | ![Empty library](docs/screenshots/library-empty.png) | ![Library error](docs/screenshots/library-error.png) | ![Library in Sinhala](docs/screenshots/library-si.png) |
+
 ### Debug fixtures
 
 Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
@@ -198,7 +242,8 @@ Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 `ALBEDO_FIXTURE_SHEET=register`, and for reading
 `ALBEDO_FIXTURE_CATALOG=empty|error`, `ALBEDO_FIXTURE_SEARCH=<text>`,
 `ALBEDO_FIXTURE_NOVEL=n1|missing`, `ALBEDO_FIXTURE_CHAPTER=c1|c2|c3|gone`,
-`ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`) run offline with canned
+`ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`,
+`ALBEDO_FIXTURE_LIBRARY=empty|error`) run offline with canned
 responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.

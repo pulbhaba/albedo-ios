@@ -44,6 +44,36 @@ struct AccountRulesTests {
         #expect(AccountRules.hasDisallowedCharacter("Ana\nPerera"))
         #expect(AccountRules.hasDisallowedCharacter("Ana\u{2028}"))
     }
+
+    @Test func namesFollowTheSharedJoinerRule() {
+        // A joiner after the al-lakuna (Sinhala conjuncts), ZWNJ + ZWJ after a virama, emoji sequences.
+        #expect(!AccountRules.hasDisallowedCharacter("ශ්\u{200D}රී"))
+        #expect(!AccountRules.hasDisallowedCharacter("क\u{094D}\u{200C}\u{200D}ष"))
+        #expect(!AccountRules.hasDisallowedCharacter("👩\u{200D}🚀"))
+        // Leading, trailing or doubled joiners and zero-width spaces are refused.
+        #expect(AccountRules.hasDisallowedCharacter("Ana\u{200D}"))
+        #expect(AccountRules.hasDisallowedCharacter("A\u{200D}\u{200D}na"))
+        #expect(AccountRules.hasDisallowedCharacter("Ana\u{FEFF}"))
+        // Unassigned code points are left to the service.
+        #expect(!AccountRules.hasDisallowedCharacter("pen\u{0378}name"))
+        #expect(AccountRules.hasDisallowedCharacter("pen\u{E000}name"))
+    }
+
+    @Test(arguments: ["ana\u{200D}@example.com", "ana@exa\u{200C}mple.com", "\u{200B}ana@example.com",
+                      "ana@example.com\u{202E}", "a\u{E000}na@example.com"])
+    func emailsRefuseEveryHiddenCharacter(email: String) {
+        #expect(AccountRules.hasHiddenCharacter(inEmail: email))
+        #expect(!AccountRules.isValidEmail(email))
+        #expect(RegistrationForm(emailAddress: email).validate()[.emailAddress] == .emailInvalid)
+        var profile = ProfileForm(emailAddress: email)
+        profile.displayName = "Ana"
+        #expect(profile.validate()[.emailAddress] == .emailInvalid)
+    }
+
+    @Test func emailsWithoutHiddenCharactersStayValid() {
+        #expect(AccountRules.isValidEmail("ana@example.com"))
+        #expect(AccountRules.isValidEmail("සිත්තර@example.lk"))
+    }
 }
 
 struct ProfileFormTests {
@@ -66,6 +96,14 @@ struct ProfileFormTests {
         #expect(form.validate()[.displayName] == nil)
         form.displayName = "Ana\u{200E}"
         #expect(form.validate()[.displayName] == .invisibleCharacters)
+        form.displayName = "ශ්\u{200D}රී Writes"
+        #expect(form.validate()[.displayName] == nil)
+        form.firstName = "\u{200D}Ana"
+        #expect(form.validate()[.firstName] == .invisibleCharacters)
+        form.firstName = "ශ්\u{200D}රී"
+        form.lastName = "pen\u{0378}name"
+        #expect(form.validate()[.firstName] == nil)
+        #expect(form.validate()[.lastName] == nil)
         form.displayName = "   "
         #expect(form.validate()[.displayName] == nil)
     }
@@ -184,6 +222,8 @@ struct RegistrationFormTests {
         var long = valid
         long.displayName = String(repeating: "x", count: 51)
         #expect(long.validate()[.displayName] == .tooLong(maximum: 50))
+        #expect(RegistrationForm(displayName: "Ana\u{200B}").validate()[.displayName] == .invisibleCharacters)
+        #expect(RegistrationForm(displayName: "ශ්\u{200D}රී").validate()[.displayName] == nil)
     }
 
     @Test func mapsServerErrors() {

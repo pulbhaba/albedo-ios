@@ -131,28 +131,20 @@ public enum AccountRules {
         value.unicodeScalars.count
     }
 
-    /// True when the text has a character the service refuses in a one-line
-    /// name: control characters, line or paragraph separators, or format
-    /// characters (bidi controls, zero-width spaces, BOM). A zero-width joiner
-    /// is allowed between two visible characters, so emoji sequences work.
+    /// True when a name (pen name, first or last name) has a hidden
+    /// character the services refuse. The shared rule in `HiddenCharacters`:
+    /// zero-width joiners are accepted after a virama (Sinhala conjuncts such
+    /// as "ශ්‍රී") or between visible characters (emoji sequences); other
+    /// control, format, private-use and surrogate characters and line or
+    /// paragraph separators are refused; unassigned code points are accepted.
     public static func hasDisallowedCharacter(_ value: String) -> Bool {
-        let scalars = Array(value.unicodeScalars)
-        func isFormat(_ scalar: Unicode.Scalar) -> Bool {
-            scalar.properties.generalCategory == .format
-        }
-        return scalars.indices.contains { index in
-            let scalar = scalars[index]
-            switch scalar.properties.generalCategory {
-            case .control, .lineSeparator, .paragraphSeparator, .surrogate:
-                return true
-            case .format:
-                let isJoinerBetweenVisible = scalar == "\u{200D}" && index > 0 && index < scalars.count - 1
-                    && !isFormat(scalars[index - 1]) && !isFormat(scalars[index + 1])
-                return !isJoinerBetweenVisible
-            default:
-                return false
-            }
-        }
+        HiddenCharacters.contains(value)
+    }
+
+    /// True when an email address has any hidden character, joiners included:
+    /// none belongs in an address.
+    public static func hasHiddenCharacter(inEmail email: String) -> Bool {
+        email.unicodeScalars.contains(where: HiddenCharacters.isHidden)
     }
 
     static func isValidEmail(_ email: String) -> Bool {
@@ -160,9 +152,19 @@ public enum AccountRules {
         let parts = email.split(separator: "@", omittingEmptySubsequences: false)
         return parts.count == 2 && !parts[0].isEmpty && !parts[1].isEmpty
             && !email.unicodeScalars.contains(where: isJavaScriptWhitespace)
+            && !hasHiddenCharacter(inEmail: email)
     }
 
+    /// Trims Unicode white space by code point. Foundation's whitespace set
+    /// also drops a leading zero-width space, which would hide it from the
+    /// hidden-character checks while the service still sees it.
     static func trimmed(_ value: String) -> String {
-        value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let scalars = Array(value.unicodeScalars)
+        guard let first = scalars.firstIndex(where: { !$0.properties.isWhitespace }),
+              let last = scalars.lastIndex(where: { !$0.properties.isWhitespace })
+        else { return "" }
+        var view = String.UnicodeScalarView()
+        view.append(contentsOf: scalars[first...last])
+        return String(view)
     }
 }

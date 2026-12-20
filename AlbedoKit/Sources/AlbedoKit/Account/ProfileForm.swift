@@ -35,7 +35,7 @@ public struct ProfileForm: Equatable, Sendable {
         let email = AccountRules.trimmed(emailAddress)
         if email.isEmpty {
             errors.fields[.emailAddress] = .emailCannotBeRemoved
-        } else if AccountRules.hasDisallowedCharacter(email) || !AccountRules.isValidEmail(email) {
+        } else if !AccountRules.isValidEmail(email) {
             errors.fields[.emailAddress] = .emailInvalid
         }
         return errors
@@ -186,6 +186,8 @@ public struct RegistrationForm: Equatable, Sendable {
             $0.properties.generalCategory == .control || $0 == "\u{2028}" || $0 == "\u{2029}"
         }) {
             errors.fields[.displayName] = .singleLine
+        } else if AccountRules.hasDisallowedCharacter(name) {
+            errors.fields[.displayName] = .invisibleCharacters
         }
         let email = AccountRules.trimmed(emailAddress)
         if email.isEmpty {

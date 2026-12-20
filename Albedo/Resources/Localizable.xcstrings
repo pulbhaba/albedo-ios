@@ -217,6 +217,38 @@
         }
       }
     },
+    "%lld × %lld pixels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld pixels"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පික්සල %lld × %lld"
+          }
+        }
+      }
+    },
+    "A copy from %@ (%@) was not saved to the server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy from %@ (%@) was not saved to the server."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ සිට ඇති පිටපතක් (%2$@) සේවාදායකයේ සුරැකුණේ නැත."
+          }
+        }
+      }
+    },
     "A new chapter opens in an editor that saves as you type." : {
       "localizations" : {
         "en" : {
@@ -249,18 +281,18 @@
         }
       }
     },
-    "A novel stays a private draft until you publish its first chapter." : {
+    "A novel stays a private draft until you publish its first chapter. You can upload a cover image once it is created." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A novel stays a private draft until you publish its first chapter."
+            "value" : "A novel stays a private draft until you publish its first chapter. You can upload a cover image once it is created."
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "නවකතාවේ පළමු පරිච්ඡේදය ප්‍රකාශයට පත් කරන තුරු එය පෞද්ගලික කෙටුම්පතක් ලෙස පවතී."
+            "value" : "නවකතාවේ පළමු පරිච්ඡේදය ප්‍රකාශයට පත් කරන තුරු එය පෞද්ගලික කෙටුම්පතක් ලෙස පවතී. නවකතාව සෑදූ පසු කවර රූපයක් උඩුගත කළ හැක."
           }
         }
       }
@@ -377,6 +409,22 @@
         }
       }
     },
+    "All changes saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All changes saved"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සියලු වෙනස්කම් සුරැකුණා"
+          }
+        }
+      }
+    },
     "All genres" : {
       "localizations" : {
         "en" : {
@@ -441,6 +489,22 @@
         }
       }
     },
+    "An uploaded cover is set." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An uploaded cover is set."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කළ කවරයක් ඇත."
+          }
+        }
+      }
+    },
     "An uploaded image is shown instead of this address." : {
       "localizations" : {
         "en" : {
@@ -453,6 +517,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "උඩුගත කළ රූපයක් ඇත්නම්, මෙම ලිපිනය වෙනුවට එය පෙන්වයි."
+          }
+        }
+      }
+    },
+    "Another device or browser saved this chapter after you opened it, so your latest changes were not saved. Choose which text to keep." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device or browser saved this chapter after you opened it, so your latest changes were not saved. Choose which text to keep."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබ මෙම පරිච්ඡේදය විවෘත කළ පසු වෙනත් උපාංගයක් හෝ බ්‍රවුසරයක් එය සුරැකූ නිසා ඔබේ අවසන් වෙනස්කම් සුරැකුණේ නැත. තබා ගත යුතු පාඨය තෝරන්න."
           }
         }
       }
@@ -533,6 +613,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අවලංගු කරන්න"
+          }
+        }
+      }
+    },
+    "Cancel upload" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel upload"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කිරීම නවත්වන්න"
           }
         }
       }
@@ -681,6 +777,38 @@
         }
       }
     },
+    "Chapter text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter text"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේද පාඨය"
+          }
+        }
+      }
+    },
+    "Chapter title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter title"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේදයේ මාතෘකාව"
+          }
+        }
+      }
+    },
     "Chapters" : {
       "localizations" : {
         "en" : {
@@ -729,6 +857,38 @@
         }
       }
     },
+    "Checking the image…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the image…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "රූපය පරීක්ෂා කරමින්…"
+          }
+        }
+      }
+    },
+    "Choose a JPEG, PNG, or WebP image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a JPEG, PNG, or WebP image."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG, PNG හෝ WebP රූපයක් තෝරන්න."
+          }
+        }
+      }
+    },
     "Choose a username." : {
       "localizations" : {
         "en" : {
@@ -741,6 +901,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පරිශීලක නාමයක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "Choose an image" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an image"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "රූපයක් තෝරන්න"
+          }
+        }
+      }
+    },
+    "Choose another image" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another image"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වෙනත් රූපයක් තෝරන්න"
           }
         }
       }
@@ -869,6 +1061,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මුරපදය තහවුරු කරන්න"
+          }
+        }
+      }
+    },
+    "Conflict" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflict"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගැටුමක්"
           }
         }
       }
@@ -1033,6 +1241,22 @@
         }
       }
     },
+    "Could not load the saved version." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the saved version."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකි සංස්කරණය පූරණය කළ නොහැකි විය."
+          }
+        }
+      }
+    },
     "Could not load your account" : {
       "localizations" : {
         "en" : {
@@ -1061,6 +1285,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” විවෘත කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not publish this chapter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not publish this chapter."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය ප්‍රකාශයට පත් කළ නොහැකි විය."
           }
         }
       }
@@ -1289,6 +1529,22 @@
         }
       }
     },
+    "Could not unpublish this chapter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not unpublish this chapter."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය ප්‍රකාශනයෙන් ඉවත් කළ නොහැකි විය."
+          }
+        }
+      }
+    },
     "Could not unpublish “%@”." : {
       "localizations" : {
         "en" : {
@@ -1349,6 +1605,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "කවර රූපයේ URL ලිපිනය (අත්‍යවශ්‍ය නොවේ)"
+          }
+        }
+      }
+    },
+    "Cover upload" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover upload"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කවරය උඩුගත කිරීම"
+          }
+        }
+      }
+    },
+    "Cover uploaded." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover uploaded."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කවරය උඩුගත කළා."
+          }
+        }
+      }
+    },
+    "Covers must be JPEG, PNG, or WebP images." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covers must be JPEG, PNG, or WebP images."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කවර JPEG, PNG හෝ WebP රූප විය යුතුය."
           }
         }
       }
@@ -1609,6 +1913,22 @@
         }
       }
     },
+    "Discard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවතලන්න"
+          }
+        }
+      }
+    },
     "Discard changes" : {
       "localizations" : {
         "en" : {
@@ -1621,6 +1941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "වෙනස්කම් ඉවතලන්න"
+          }
+        }
+      }
+    },
+    "Discard copy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard copy"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පිටපත ඉවතලන්න"
           }
         }
       }
@@ -1705,6 +2041,38 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සංස්කරණය කරන්න"
+          }
+        }
+      }
+    },
+    "Edit “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit “%@”"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” සංස්කරණය කරන්න"
+          }
+        }
+      }
+    },
     "Email address" : {
       "localizations" : {
         "en" : {
@@ -1749,6 +2117,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මාතෘකාවක් ඇතුළු කරන්න."
+          }
+        }
+      }
+    },
+    "Enter a title. The previous title is kept until you do." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a title. The previous title is kept until you do."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මාතෘකාවක් ඇතුළු කරන්න. ඔබ එසේ කරන තුරු පෙර මාතෘකාව රැකේ."
           }
         }
       }
@@ -2025,6 +2409,22 @@
         }
       }
     },
+    "If you load the saved version, your text stays on this device and you can restore it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you load the saved version, your text stays on this device and you can restore it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකි සංස්කරණය පූරණය කළහොත්, ඔබේ පාඨය මෙම උපාංගයේ රැකෙන අතර එය නැවත ලබා ගත හැක."
+          }
+        }
+      }
+    },
     "In %lld libraries" : {
       "localizations" : {
         "en" : {
@@ -2081,6 +2481,54 @@
         }
       }
     },
+    "JPEG, PNG, or WebP, up to 2 MB, each side 200–4000 pixels. A 2:3 portrait image works best; other shapes are cropped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG, PNG, or WebP, up to 2 MB, each side 200–4000 pixels. A 2:3 portrait image works best; other shapes are cropped."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG, PNG හෝ WebP, 2 MB දක්වා, සෑම පැත්තක්ම පික්සල 200–4000. 2:3 සිරස් රූපයක් වඩාත් සුදුසුය; වෙනත් හැඩ කපා හැරේ."
+          }
+        }
+      }
+    },
+    "Keep cover" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep cover"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කවරය තබා ගන්න"
+          }
+        }
+      }
+    },
+    "Keep my text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep my text"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මගේ පාඨය තබා ගන්න"
+          }
+        }
+      }
+    },
     "Larger text" : {
       "localizations" : {
         "en" : {
@@ -2125,6 +2573,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවතම: පරිච්ඡේදය %lld"
+          }
+        }
+      }
+    },
+    "Leave" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවත් වන්න"
+          }
+        }
+      }
+    },
+    "Leave without saving?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave without saving?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නොසුරැකී ඉවත් වන්නද?"
           }
         }
       }
@@ -2193,6 +2673,22 @@
         }
       }
     },
+    "Load the saved version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load the saved version"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකි සංස්කරණය පූරණය කරන්න"
+          }
+        }
+      }
+    },
     "Loading chapter…" : {
       "localizations" : {
         "en" : {
@@ -2253,6 +2749,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවකතාව පූරණය වෙමින්…"
+          }
+        }
+      }
+    },
+    "Loading the saved version…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the saved version…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකි සංස්කරණය පූරණය වෙමින්…"
           }
         }
       }
@@ -2333,6 +2845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "තවත්"
+          }
+        }
+      }
+    },
+    "More chapter actions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More chapter actions"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "තවත් පරිච්ඡේද ක්‍රියා"
           }
         }
       }
@@ -2609,6 +3137,22 @@
         }
       }
     },
+    "Not saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකුණේ නැත"
+          }
+        }
+      }
+    },
     "Not started" : {
       "localizations" : {
         "en" : {
@@ -2689,6 +3233,22 @@
         }
       }
     },
+    "Offline – retrying" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline – retrying"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සබැඳුම නැත – නැවත උත්සාහ කරමින්"
+          }
+        }
+      }
+    },
     "On hiatus" : {
       "localizations" : {
         "en" : {
@@ -2737,6 +3297,22 @@
         }
       }
     },
+    "Only you can see this chapter until you publish it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only you can see this chapter until you publish it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබ ප්‍රකාශයට පත් කරන තුරු මෙම පරිච්ඡේදය ඔබට පමණක් පෙනේ."
+          }
+        }
+      }
+    },
     "Open a novel and choose “Add to library” to keep it here." : {
       "localizations" : {
         "en" : {
@@ -2765,6 +3341,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවකතාව විවෘත කරන්න"
+          }
+        }
+      }
+    },
+    "Opening chapter…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening chapter…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේදය විවෘත කරමින්…"
+          }
+        }
+      }
+    },
+    "Opens the chapter in the editor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the chapter in the editor"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේදය සංස්කාරකයේ විවෘත කරයි"
           }
         }
       }
@@ -2929,6 +3537,38 @@
         }
       }
     },
+    "Publish this chapter?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish this chapter?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය ප්‍රකාශයට පත් කරන්නද?"
+          }
+        }
+      }
+    },
+    "Publish your changes?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish your changes?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබේ වෙනස්කම් ප්‍රකාශයට පත් කරන්නද?"
+          }
+        }
+      }
+    },
     "Publish “%@”" : {
       "localizations" : {
         "en" : {
@@ -3005,6 +3645,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ලේඛකයින් පළමු පරිච්ඡේදය නිකුත් කළ වහාම ප්‍රකාශිත නවකතා මෙහි දිස් වේ."
+          }
+        }
+      }
+    },
+    "Published. Readers see this text now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published. Readers see this text now."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රකාශයට පත් කළා. පාඨකයන්ට දැන් මෙම පාඨය පෙනේ."
           }
         }
       }
@@ -3137,6 +3793,22 @@
         }
       }
     },
+    "Readers can open “%@” right away." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers can open “%@” right away."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට “%@” වහාම විවෘත කළ හැක."
+          }
+        }
+      }
+    },
     "Readers can search by tag. Separate tags with Return or a comma." : {
       "localizations" : {
         "en" : {
@@ -3217,6 +3889,54 @@
         }
       }
     },
+    "Readers see this text. New edits stay private until you publish them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers see this text. New edits stay private until you publish them."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට මෙම පාඨය පෙනේ. ඔබ ප්‍රකාශයට පත් කරන තුරු නව සංස්කරණ පෞද්ගලිකව පවතී."
+          }
+        }
+      }
+    },
+    "Readers see title changes immediately, even before you publish." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers see title changes immediately, even before you publish."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබ ප්‍රකාශයට පත් කිරීමට පෙර වුවද පාඨකයන්ට මාතෘකා වෙනස්කම් වහාම පෙනේ."
+          }
+        }
+      }
+    },
+    "Readers still see the published version. Publish changes when you are ready." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers still see the published version. Publish changes when you are ready."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට තවමත් පෙනෙන්නේ ප්‍රකාශිත සංස්කරණයයි. සූදානම් වූ විට වෙනස්කම් ප්‍රකාශයට පත් කරන්න."
+          }
+        }
+      }
+    },
     "Readers will see the latest saved text instead of the version they see now." : {
       "localizations" : {
         "en" : {
@@ -3229,6 +3949,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පාඨකයන්ට දැන් පෙනෙන සංස්කරණය වෙනුවට අවසන් වරට සුරැකි පාඨය පෙනේ."
+          }
+        }
+      }
+    },
+    "Readers will see the text in the editor now (%@) instead of the version they see today." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers will see the text in the editor now (%@) instead of the version they see today."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට අද පෙනෙන සංස්කරණය වෙනුවට දැන් සංස්කාරකයේ ඇති පාඨය (%@) පෙනේ."
           }
         }
       }
@@ -3361,6 +4097,22 @@
         }
       }
     },
+    "Remove cover" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove cover"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කවරය ඉවත් කරන්න"
+          }
+        }
+      }
+    },
     "Remove from library" : {
       "localizations" : {
         "en" : {
@@ -3405,6 +4157,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ටැගය ඉවත් කරන්න"
+          }
+        }
+      }
+    },
+    "Remove the uploaded cover?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the uploaded cover?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කළ කවරය ඉවත් කරන්නද?"
+          }
+        }
+      }
+    },
+    "Remove uploaded cover" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove uploaded cover"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කළ කවරය ඉවත් කරන්න"
           }
         }
       }
@@ -3505,6 +4289,22 @@
         }
       }
     },
+    "Restore it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore it"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "එය නැවත ලබා ගන්න"
+          }
+        }
+      }
+    },
     "Roles" : {
       "localizations" : {
         "en" : {
@@ -3553,6 +4353,22 @@
         }
       }
     },
+    "Save now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save now"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "දැන් සුරකින්න"
+          }
+        }
+      }
+    },
     "Save profile" : {
       "localizations" : {
         "en" : {
@@ -3565,6 +4381,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පැතිකඩ සුරකින්න"
+          }
+        }
+      }
+    },
+    "Save the chapter before publishing it. Check the save status and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the chapter before publishing it. Check the save status and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රකාශයට පත් කිරීමට පෙර පරිච්ඡේදය සුරකින්න. සුරැකීමේ තත්ත්වය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Saved %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකුණේ %@"
+          }
+        }
+      }
+    },
+    "Saved elsewhere" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved elsewhere"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වෙනත් තැනක සුරැකි"
           }
         }
       }
@@ -3597,6 +4461,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මාතෘකා, කතුවරුන් සහ ටැග් සොයන්න"
+          }
+        }
+      }
+    },
+    "Selected cover image" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected cover image"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "තෝරාගත් කවර රූපය"
           }
         }
       }
@@ -3857,6 +4737,22 @@
         }
       }
     },
+    "Some changes are not saved to the server yet. A copy is kept on this device and offered when you come back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some changes are not saved to the server yet. A copy is kept on this device and offered when you come back."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සමහර වෙනස්කම් තවම සේවාදායකයේ සුරැකී නැත. පිටපතක් මෙම උපාංගයේ රැකෙන අතර ඔබ ආපසු පැමිණි විට එය ලබා දෙයි."
+          }
+        }
+      }
+    },
     "Something went wrong on the server. Try again in a moment." : {
       "localizations" : {
         "en" : {
@@ -3921,6 +4817,22 @@
         }
       }
     },
+    "Start writing…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start writing…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලිවීම අරඹන්න…"
+          }
+        }
+      }
+    },
     "Start your first novel" : {
       "localizations" : {
         "en" : {
@@ -3965,6 +4877,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "තත්ත්වය"
+          }
+        }
+      }
+    },
+    "Stay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "රැඳී සිටින්න"
           }
         }
       }
@@ -4193,6 +5121,54 @@
         }
       }
     },
+    "The chapter was also saved elsewhere after that copy was made." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chapter was also saved elsewhere after that copy was made."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "එම පිටපත සෑදූ පසු පරිච්ඡේදය වෙනත් තැනකද සුරැකී ඇත."
+          }
+        }
+      }
+    },
+    "The image is deleted. Readers see a generated cover until you add another." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image is deleted. Readers see a generated cover until you add another."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "රූපය මැකේ. ඔබ වෙනත් එකක් එක් කරන තුරු පාඨකයන්ට ජනිත කළ කවරයක් පෙනේ."
+          }
+        }
+      }
+    },
+    "The image is deleted. Readers see the cover from the image URL instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image is deleted. Readers see the cover from the image URL instead."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "රූපය මැකේ. ඒ වෙනුවට පාඨකයන්ට රූප URL ලිපිනයේ කවරය පෙනේ."
+          }
+        }
+      }
+    },
     "The passwords do not match." : {
       "localizations" : {
         "en" : {
@@ -4321,6 +5297,22 @@
         }
       }
     },
+    "This chapter was changed somewhere else" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This chapter was changed somewhere else"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය වෙනත් තැනක වෙනස් කර ඇත"
+          }
+        }
+      }
+    },
     "This deletes the chapter and all its saved versions. It cannot be undone." : {
       "localizations" : {
         "en" : {
@@ -4349,6 +5341,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මෙම විද්‍යුත් තැපැල් ලිපිනය දැනටමත් වෙනත් ගිණුමක් භාවිත කරයි."
+          }
+        }
+      }
+    },
+    "This file is empty. Choose another image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is empty. Choose another image."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම ගොනුව හිස්ය. වෙනත් රූපයක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "This image cannot be used. Choose another JPEG, PNG, or WebP file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image cannot be used. Choose another JPEG, PNG, or WebP file."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම රූපය භාවිත කළ නොහැක. වෙනත් JPEG, PNG හෝ WebP ගොනුවක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "This image could not be read. It may be damaged. Choose another image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image could not be read. It may be damaged. Choose another image."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම රූපය කියවිය නොහැකි විය. එය හානි වී තිබිය හැක. වෙනත් රූපයක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "This image is %@, larger than the %@ limit. Choose a smaller one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image is %@, larger than the %@ limit. Choose a smaller one."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම රූපය %1$@ කි, එය %2$@ සීමාවට වඩා විශාලයි. කුඩා එකක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "This image is %lld × %lld pixels. Each side must be at least 200 pixels." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image is %lld × %lld pixels. Each side must be at least 200 pixels."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම රූපය පික්සල %lld × %lld කි. සෑම පැත්තක්ම අවම වශයෙන් පික්සල 200 ක් විය යුතුය."
+          }
+        }
+      }
+    },
+    "This image is %lld × %lld pixels. Each side must be at most 4000 pixels." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image is %lld × %lld pixels. Each side must be at most 4000 pixels."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම රූපය පික්සල %lld × %lld කි. සෑම පැත්තක්ම උපරිම වශයෙන් පික්සල 4000 ක් විය යුතුය."
+          }
+        }
+      }
+    },
+    "This image is larger than 2 MB. Choose a smaller one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image is larger than 2 MB. Choose a smaller one."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම රූපය 2 MB ට වඩා විශාලයි. කුඩා එකක් තෝරන්න."
           }
         }
       }
@@ -4429,6 +5533,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පරිපාලකයෙක් මෙම නවකතාව ඉවත් කර ඇති නිසා, එය යථා තත්ත්වයට පත් කරන තුරු එහි පරිච්ඡේද ප්‍රකාශයට පත් කළ නොහැක."
+          }
+        }
+      }
+    },
+    "This novel was taken down by an administrator, so this chapter cannot be published until it is restored. Your text is saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This novel was taken down by an administrator, so this chapter cannot be published until it is restored. Your text is saved."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිපාලකයෙක් මෙම නවකතාව ඉවත් කර ඇති නිසා, එය යථා තත්ත්වයට පත් කරන තුරු මෙම පරිච්ඡේදය ප්‍රකාශයට පත් කළ නොහැක. ඔබේ පාඨය සුරැකී ඇත."
           }
         }
       }
@@ -4673,6 +5793,22 @@
         }
       }
     },
+    "Unable to open this chapter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to open this chapter"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය විවෘත කළ නොහැක"
+          }
+        }
+      }
+    },
     "Unable to open this novel" : {
       "localizations" : {
         "en" : {
@@ -4721,6 +5857,22 @@
         }
       }
     },
+    "Unpublish this chapter?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpublish this chapter?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය ප්‍රකාශනයෙන් ඉවත් කරන්නද?"
+          }
+        }
+      }
+    },
     "Unpublish “%@”?" : {
       "localizations" : {
         "en" : {
@@ -4733,6 +5885,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” ප්‍රකාශනයෙන් ඉවත් කරන්නද?"
+          }
+        }
+      }
+    },
+    "Unpublished. Readers can no longer open this chapter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpublished. Readers can no longer open this chapter."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රකාශනයෙන් ඉවත් කළා. පාඨකයන්ට තවදුරටත් මෙම පරිච්ඡේදය විවෘත කළ නොහැක."
+          }
+        }
+      }
+    },
+    "Unsaved changes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsaved changes"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නොසුරැකි වෙනස්කම්"
+          }
+        }
+      }
+    },
+    "Unsaved text found on this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsaved text found on this device"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම උපාංගයේ නොසුරැකි පාඨයක් හමු විය"
           }
         }
       }
@@ -4765,6 +5965,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ යාවත්කාලීන විය"
+          }
+        }
+      }
+    },
+    "Upload cancelled." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload cancelled."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කිරීම නවත්වා ඇත."
+          }
+        }
+      }
+    },
+    "Upload cover" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload cover"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කවරය උඩුගත කරන්න"
+          }
+        }
+      }
+    },
+    "Uploaded cover removed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploaded cover removed."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කළ කවරය ඉවත් කළා."
+          }
+        }
+      }
+    },
+    "Uploading… %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading… %lld%%"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උඩුගත කරමින්… %lld%%"
           }
         }
       }
@@ -5309,6 +6573,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ සැසිය අවසන් විය. නැවත ඇතුළු වන්න."
+          }
+        }
+      }
+    },
+    "Your text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your text"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබේ පාඨය"
+          }
+        }
+      }
+    },
+    "Your text is kept on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your text is kept on this device."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබේ පාඨය මෙම උපාංගයේ රැකේ."
+          }
+        }
+      }
+    },
+    "not 2:3, the edges are cropped" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not 2:3, the edges are cropped"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2:3 නොවේ, දාර කපා හැරේ"
+          }
+        }
+      }
+    },
+    "not saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not saved"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරැකී නැත"
           }
         }
       }

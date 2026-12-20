@@ -15,7 +15,10 @@ struct NewNovelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("A novel stays a private draft until you publish its first chapter.")
+                Text("""
+                    A novel stays a private draft until you publish its first chapter. \
+                    You can upload a cover image once it is created.
+                    """)
                     .font(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

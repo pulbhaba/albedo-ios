@@ -51,6 +51,8 @@ enum WriterFixtures {
         switch (method, parts.count == 5 ? parts[4] : "") {
         case ("DELETE", ""):
             return (204, "")
+        case ("GET", ""), ("PUT", ""):
+            return (200, chapter.draftJSON)
         case ("POST", "publish"):
             if parts[1] == "w3" {
                 return (409, #"{"error":"conflict","message":"This novel was taken down."}"#)
@@ -109,6 +111,11 @@ enum WriterFixtures {
         }
     }
 
+    /// A chapter's working draft text.
+    static let draftBody = "The rain came early that year.\\n\\nNila closed the shutters and set the lantern "
+        + "on the table. It did not flicker. Outside, the lake had swallowed the last of the light, and the "
+        + "temple drums began, slow and patient, the way they did before a storm."
+
     private struct FixtureChapter {
         let id: String
         let title: String
@@ -116,6 +123,10 @@ enum WriterFixtures {
         var status: String
         var changes = false
         var words = 1240
+
+        var draftJSON: String {
+            String(json.dropLast()) + #","body":"\#(WriterFixtures.draftBody)","version":2}"#
+        }
 
         var json: String {
             let published = status == "published" ? #""2026-12-1\#(order)T08:00:00+00:00""# : "null"

@@ -24,11 +24,13 @@ final class NovelDashboardModel {
     private(set) var isDeleting = false
     private(set) var deleteError: ContentError?
 
+    let cover: CoverUploadModel
     private let service: ManuscriptsService?
 
     init(novelId: String, service: ManuscriptsService?) {
         self.novelId = novelId
         self.service = service
+        cover = CoverUploadModel(novelId: novelId, service: service)
         #if DEBUG
         // Debug fixtures for screenshots (`ALBEDO_FIXTURE_SECTION=settings`).
         if ProcessInfo.processInfo.environment["ALBEDO_FIXTURE_SECTION"] == "settings" {
@@ -160,6 +162,15 @@ final class NovelDashboardModel {
                 }
             }
         }
+    }
+
+    /// The cover was uploaded (the novel the service returned) or removed.
+    func coverChanged(_ novel: Manuscript?) {
+        if let novel {
+            state.updateNovel(novel)
+            form?.adopt(novel)
+        }
+        reload()
     }
 
     /// Deletes the novel; `true` once the service confirmed it.

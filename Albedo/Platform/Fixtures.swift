@@ -51,17 +51,34 @@ enum Fixtures {
             store: store,
             initialArea: environment["ALBEDO_FIXTURE_AREA"].flatMap(AppArea.init(rawValue:)),
             initialNovelsPath: path,
-            initialWriterPath: writerPath(environment["ALBEDO_FIXTURE_MANUSCRIPT"]),
+            initialWriterPath: writerPath(environment),
             initialCatalogFilters: CatalogFilters(query: environment["ALBEDO_FIXTURE_SEARCH"] ?? "")
         )
     }
 
-    /// `new` opens New novel; any other value opens that novel's page.
-    private static func writerPath(_ value: String?) -> [WriterRoute] {
-        switch value {
-        case nil: []
-        case "new": [.newNovel]
-        case let id?: [.novel(id: id)]
+    /// `ALBEDO_FIXTURE_MANUSCRIPT=new` opens New novel, any other value that
+    /// novel's page; `ALBEDO_FIXTURE_DRAFT=<chapter>` then opens the editor
+    /// (`ALBEDO_FIXTURE_DRAFT_COPY=1` leaves unsaved text on the device first).
+    private static func writerPath(_ environment: [String: String]) -> [WriterRoute] {
+        switch environment["ALBEDO_FIXTURE_MANUSCRIPT"] {
+        case nil:
+            return []
+        case "new":
+            return [.newNovel]
+        case let id?:
+            guard let chapter = environment["ALBEDO_FIXTURE_DRAFT"] else { return [.novel(id: id)] }
+            if environment["ALBEDO_FIXTURE_DRAFT_COPY"] == "1" {
+                let key = DraftKey(username: "ana", novelId: id, chapterId: chapter)
+                let copy = LocalDraft(
+                    title: "A Light Under the Bo Tree",
+                    body: "The rain came early that year. Nila kept the lantern lit all night, "
+                        + "and wrote down every name it showed her.",
+                    baseUpdatedAt: nil,
+                    storedAt: Date().addingTimeInterval(-3600)
+                )
+                FileDraftStore.standard()?.saveCopy(copy, for: key)
+            }
+            return [.novel(id: id), .chapter(novelId: id, chapterId: chapter)]
         }
     }
 

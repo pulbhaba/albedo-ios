@@ -143,14 +143,23 @@ public actor SessionManager {
     /// Sends `request` with the access token. A token about to expire is
     /// refreshed first; a `401` triggers one refresh and one retry.
     public func send(_ request: URLRequest) async throws(APIError) -> (Data, HTTPURLResponse) {
+        try await send(request, via: transport)
+    }
+
+    /// Sends `request` through another transport (an upload that reports
+    /// progress, for example) with the same token handling as `send(_:)`.
+    public func send(
+        _ request: URLRequest,
+        via transport: any HTTPTransport
+    ) async throws(APIError) -> (Data, HTTPURLResponse) {
         let startedIn = generation
         var current = try await usableTokens()
-        let first = try await perform(request, accessToken: current.accessToken)
+        let first = try await perform(request, accessToken: current.accessToken, transport: transport)
         guard first.1.statusCode == 401, !requests.isSessionEndpoint(request.url) else { return first }
         current = try await refreshedTokens(replacing: current.accessToken)
         // Never retry one session's request with another session's token.
         guard generation == startedIn else { throw .signedOut }
-        return try await perform(request, accessToken: current.accessToken)
+        return try await perform(request, accessToken: current.accessToken, transport: transport)
     }
 
     /// Renews the session now, for example after a pen-name change or an
@@ -170,7 +179,11 @@ public actor SessionManager {
         return tokens
     }
 
-    private func perform(_ request: URLRequest, accessToken: String) async throws(APIError) -> (Data, HTTPURLResponse) {
+    private func perform(
+        _ request: URLRequest,
+        accessToken: String,
+        transport: any HTTPTransport
+    ) async throws(APIError) -> (Data, HTTPURLResponse) {
         var authorized = request
         authorized.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         do {

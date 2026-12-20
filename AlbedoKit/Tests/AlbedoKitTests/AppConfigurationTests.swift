@@ -6,7 +6,8 @@ struct AppConfigurationTests {
     private let debugInfo: [String: Any] = [
         "AlbedoAuthBaseURL": "http://localhost:8080",
         "AlbedoNovelsBaseURL": "http://localhost:8000",
-        "AlbedoOAuthClientID": "albedo-mobile"
+        "AlbedoOAuthClientID": "albedo-mobile",
+        "AlbedoOAuthRedirectURI": "org.akbo.albedo.novels:/oauth2redirect"
     ]
 
     @Test func readsTheDebugDefaults() throws {
@@ -14,6 +15,8 @@ struct AppConfigurationTests {
         #expect(configuration.authBaseURL == URL(string: "http://localhost:8080"))
         #expect(configuration.novelsBaseURL == URL(string: "http://localhost:8000"))
         #expect(configuration.oauthClientID == "albedo-mobile")
+        #expect(configuration.oauthRedirectURI == URL(string: "org.akbo.albedo.novels:/oauth2redirect"))
+        #expect(configuration.oauthRedirectScheme == "org.akbo.albedo.novels")
     }
 
     @Test func acceptsHTTPS() throws {
@@ -72,9 +75,19 @@ struct AppConfigurationTests {
         let info: [String: Any] = [
             "AlbedoAuthBaseURL": "https://auth.example.com",
             "AlbedoNovelsBaseURL": "HTTPS://novels.example.com",
-            "AlbedoOAuthClientID": "albedo-mobile"
+            "AlbedoOAuthClientID": "albedo-mobile",
+            "AlbedoOAuthRedirectURI": "org.akbo.albedo.novels:/oauth2redirect"
         ]
         let configuration = try AppConfiguration(infoDictionary: info, requiresHTTPS: true)
         #expect(configuration.novelsBaseURL.host == "novels.example.com")
+    }
+
+    @Test(arguments: ["https://example.com/cb", "novels:/cb", "org.akbo.albedo.novels:oauth2redirect", "nothing"])
+    func rejectsARedirectURIThatIsNotACustomScheme(value: String) {
+        var info = debugInfo
+        info["AlbedoOAuthRedirectURI"] = value
+        #expect(throws: AppConfiguration.Error.invalidRedirectURI(value)) {
+            try AppConfiguration(infoDictionary: info, requiresHTTPS: false)
+        }
     }
 }

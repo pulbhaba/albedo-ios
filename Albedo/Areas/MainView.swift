@@ -1,0 +1,105 @@
+import AlbedoKit
+import SwiftUI
+
+/// The signed-in app: one tab per area the account's roles allow.
+struct MainView: View {
+    @Bindable var model: AppModel
+    let session: Session
+
+    var body: some View {
+        TabView(selection: $model.selectedArea) {
+            ForEach(AppArea.allowed(for: session.roles)) { area in
+                NavigationStack {
+                    AreaScreen(model: model, session: session, area: area)
+                }
+                .tabItem { Label(area.title, systemImage: area.systemImage) }
+                .tag(area)
+                .accessibilityIdentifier("tab.\(area.rawValue)")
+            }
+        }
+        .tint(Color.Theme.link)
+        .sheet(item: $model.forbiddenArea) { area in
+            NavigationStack {
+                ForbiddenView(area: area) {
+                    model.forbiddenArea = nil
+                    model.selectedArea = AppArea.start(for: session.roles)
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") { model.forbiddenArea = nil }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One area's screen. An account without the role for it sees the forbidden
+/// state instead, never the screen.
+struct AreaScreen: View {
+    let model: AppModel
+    let session: Session
+    let area: AppArea
+
+    var body: some View {
+        Group {
+            if !area.isAllowed(for: session.roles) {
+                ForbiddenView(area: area) {
+                    model.selectedArea = AppArea.start(for: session.roles)
+                }
+            } else {
+                switch area {
+                case .account:
+                    AccountView(model: model)
+                case .becomeWriter:
+                    BecomeWriterView(model: model)
+                case .novels, .library, .myNovels, .admin:
+                    UpcomingAreaView(area: area)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.Theme.background)
+        .navigationTitle(Text(verbatim: area.title))
+    }
+}
+
+/// Shown for an area whose role the account does not have.
+struct ForbiddenView: View {
+    let area: AppArea
+    let goHome: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("This page needs a different role", systemImage: "lock")
+                .foregroundStyle(Color.Theme.textPrimary)
+        } description: {
+            Text("""
+                Reading, writing, and administration are separate permissions. \
+                Ask an administrator if you need access.
+                """)
+                .foregroundStyle(Color.Theme.textSecondary)
+        } actions: {
+            Button("Go to your home page", action: goHome)
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("forbidden.home")
+        }
+        .background(Color.Theme.background)
+        .accessibilityIdentifier("forbidden.\(area.rawValue)")
+    }
+}
+
+/// The areas that later issues fill in.
+struct UpcomingAreaView: View {
+    let area: AppArea
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(area.title, systemImage: area.systemImage)
+                .foregroundStyle(Color.Theme.textPrimary)
+        } description: {
+            Text("This area is on its way in a coming update.")
+                .foregroundStyle(Color.Theme.textSecondary)
+        }
+    }
+}

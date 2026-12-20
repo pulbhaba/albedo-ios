@@ -1,70 +1,1718 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Serial novels to read and write.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serial novels to read and write."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "About your writing (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About your writing (optional)"
           }
         },
-        "si": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "කියවීමට සහ ලිවීමට කතා මාලා."
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ලිවීම ගැන (විකල්ප)"
           }
         }
       }
     },
-    "Sign in": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign in"
+    "Account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
           }
         },
-        "si": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ඇතුලු වන්න"
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම"
           }
         }
       }
     },
-    "Siththara": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siththara"
+    "Admin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin"
           }
         },
-        "si": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "සිත්තරා"
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිපාලනය"
           }
         }
       }
     },
-    "The app is not configured": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app is not configured"
+    "Administrator" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrator"
           }
         },
-        "si": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "යෙදුම වින්‍යාස කර නැත"
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිපාලක"
+          }
+        }
+      }
+    },
+    "An account with this username or email address already exists." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An account with this username or email address already exists."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිශීලක නාමය හෝ විද්‍යුත් තැපැල් ලිපිනය සහිත ගිණුමක් දැනටමත් ඇත."
+          }
+        }
+      }
+    },
+    "An administrator will review your request." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An administrator will review your request."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිපාලකයෙකු ඔබගේ ඉල්ලීම සමාලෝචනය කරනු ඇත."
+          }
+        }
+      }
+    },
+    "Become a writer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Become a writer"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛකයෙකු වන්න"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අවලංගු කරන්න"
+          }
+        }
+      }
+    },
+    "Change password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය වෙනස් කරන්න"
+          }
+        }
+      }
+    },
+    "Changing password…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing password…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය වෙනස් කරමින්…"
+          }
+        }
+      }
+    },
+    "Changing your password signs you out on every device, including this one. You then sign in again with the new password." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing your password signs you out on every device, including this one. You then sign in again with the new password."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය වෙනස් කිරීමෙන් මෙම උපාංගය ඇතුළුව සියලු උපාංගවලින් ඔබ ඉවත් වේ. පසුව නව මුරපදයෙන් නැවත ඇතුලු වන්න."
+          }
+        }
+      }
+    },
+    "Choose a username." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a username."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලක නාමයක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වසන්න"
+          }
+        }
+      }
+    },
+    "Confirm new password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm new password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නව මුරපදය තහවුරු කරන්න"
+          }
+        }
+      }
+    },
+    "Confirm password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය තහවුරු කරන්න"
+          }
+        }
+      }
+    },
+    "Could not change your password. Please try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not change your password. Please try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ මුරපදය වෙනස් කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Could not check your writer access request." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check your writer access request."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ලේඛක ප්‍රවේශ ඉල්ලීම පරීක්ෂා කළ නොහැකි විය."
+          }
+        }
+      }
+    },
+    "Could not create your account. Please try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not create your account. Please try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ගිණුම සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Could not load your account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load your account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ගිණුම පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not reach the account service. Check your connection and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach the account service. Check your connection and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම් සේවාවට ළඟා විය නොහැකි විය. ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Could not reach the sign-in service. Check your connection and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach the sign-in service. Check your connection and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඇතුලු වීමේ සේවාවට ළඟා විය නොහැකි විය. ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Could not reach the sign-up service. Check your connection and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach the sign-up service. Check your connection and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලියාපදිංචි සේවාවට ළඟා විය නොහැකි විය. ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Could not refresh your access. Sign out and sign in again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh your access. Sign out and sign in again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ප්‍රවේශය නැවුම් කළ නොහැකි විය. ඉවත් වී නැවත ඇතුලු වන්න."
+          }
+        }
+      }
+    },
+    "Could not request writer access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not request writer access."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ප්‍රවේශය ඉල්ලීමට නොහැකි විය."
+          }
+        }
+      }
+    },
+    "Could not save your profile. Please try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save your profile. Please try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පැතිකඩ සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Create account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුමක් සාදන්න"
+          }
+        }
+      }
+    },
+    "Create your account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ගිණුම සාදන්න"
+          }
+        }
+      }
+    },
+    "Creating account…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating account…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම සාදමින්…"
+          }
+        }
+      }
+    },
+    "Current password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වත්මන් මුරපදය"
+          }
+        }
+      }
+    },
+    "Current password is incorrect. Repeated failed attempts can lock your account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current password is incorrect. Repeated failed attempts can lock your account."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වත්මන් මුරපදය වැරදියි. නැවත නැවත අසාර්ථක උත්සාහයන් ඔබගේ ගිණුම අගුළු දැමිය හැක."
+          }
+        }
+      }
+    },
+    "Discard changes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වෙනස්කම් ඉවතලන්න"
+          }
+        }
+      }
+    },
+    "Display name (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display name (optional)"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පෙන්වන නම (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Email address" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "විද්‍යුත් තැපැල් ලිපිනය"
+          }
+        }
+      }
+    },
+    "Enter a valid email address." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid email address."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුලු කරන්න."
+          }
+        }
+      }
+    },
+    "Enter the new password again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the new password again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නව මුරපදය නැවත ඇතුලු කරන්න."
+          }
+        }
+      }
+    },
+    "Enter your current password." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your current password."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ වත්මන් මුරපදය ඇතුලු කරන්න."
+          }
+        }
+      }
+    },
+    "Enter your email address." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your email address."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ විද්‍යුත් තැපැල් ලිපිනය ඇතුලු කරන්න."
+          }
+        }
+      }
+    },
+    "Enter your email address. It cannot be removed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your email address. It cannot be removed."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ විද්‍යුත් තැපැල් ලිපිනය ඇතුලු කරන්න. එය ඉවත් කළ නොහැක."
+          }
+        }
+      }
+    },
+    "Enter your password again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your password again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ මුරපදය නැවත ඇතුලු කරන්න."
+          }
+        }
+      }
+    },
+    "Enter your username. If the account exists, we send a link to reset the password to its email address." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your username. If the account exists, we send a link to reset the password to its email address."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පරිශීලක නාමය ඇතුලු කරන්න. ගිණුම තිබේ නම්, මුරපදය යළි සැකසීමට සබැඳියක් එහි විද්‍යුත් තැපැල් ලිපිනයට යවන්නෙමු."
+          }
+        }
+      }
+    },
+    "First name (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First name (optional)"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුල් නම (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Forgot password?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot password?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය අමතකද?"
+          }
+        }
+      }
+    },
+    "Go to your home page" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to your home page"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ මුල් පිටුවට යන්න"
+          }
+        }
+      }
+    },
+    "If an account with that username exists, an email with a link to reset the password is on its way." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If an account with that username exists, an email with a link to reset the password is on its way."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "එම පරිශීලක නාමය සහිත ගිණුමක් තිබේ නම්, මුරපදය යළි සැකසීමේ සබැඳිය සහිත විද්‍යුත් තැපෑලක් එවමින් පවතී."
+          }
+        }
+      }
+    },
+    "Last name (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last name (optional)"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අවසන් නම (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Library"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පුස්තකාලය"
+          }
+        }
+      }
+    },
+    "Member since" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member since"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සාමාජිකත්වය ආරම්භය"
+          }
+        }
+      }
+    },
+    "My novels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My novels"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මගේ නවකතා"
+          }
+        }
+      }
+    },
+    "New password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නව මුරපදය"
+          }
+        }
+      }
+    },
+    "No roles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No roles"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "භූමිකා නැත"
+          }
+        }
+      }
+    },
+    "Novels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novels"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතා"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය"
+          }
+        }
+      }
+    },
+    "Password changed — sign in with your new password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password changed — sign in with your new password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපදය වෙනස් විය — නව මුරපදයෙන් ඇතුලු වන්න"
+          }
+        }
+      }
+    },
+    "Pen name (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pen name (optional)"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පෑන් නාමය (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Profile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පැතිකඩ"
+          }
+        }
+      }
+    },
+    "Read novels on Siththara. You can ask to become a writer after signing up." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read novels on Siththara. You can ask to become a writer after signing up."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සිත්තරා හි නවකතා කියවන්න. ලියාපදිංචි වීමෙන් පසු ලේඛකයෙකු වීමට ඉල්ලිය හැක."
+          }
+        }
+      }
+    },
+    "Reader" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reader"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨක"
+          }
+        }
+      }
+    },
+    "Reading, writing, and administration are separate permissions. Ask an administrator if you need access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading, writing, and administration are separate permissions. Ask an administrator if you need access."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කියවීම, ලිවීම සහ පරිපාලනය වෙන් වෙන් අවසර වේ. ප්‍රවේශය අවශ්‍ය නම් පරිපාලකයෙකුගෙන් විමසන්න."
+          }
+        }
+      }
+    },
+    "Reason: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason: %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හේතුව: %@"
+          }
+        }
+      }
+    },
+    "Refresh access" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh access"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රවේශය නැවුම් කරන්න"
+          }
+        }
+      }
+    },
+    "Refresh your access to start writing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh your access to start writing."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලිවීම ආරම්භ කිරීමට ඔබගේ ප්‍රවේශය නැවුම් කරන්න."
+          }
+        }
+      }
+    },
+    "Refreshing access…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refreshing access…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රවේශය නැවුම් කරමින්…"
+          }
+        }
+      }
+    },
+    "Remove line breaks and invisible formatting characters (such as direction marks or zero-width spaces)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove line breaks and invisible formatting characters (such as direction marks or zero-width spaces)."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පේළි බිඳීම් සහ නොපෙනෙන හැඩසවි අක්ෂර (දිශා සලකුණු හෝ ශුන්‍ය-පළල හිස්තැන් වැනි) ඉවත් කරන්න."
+          }
+        }
+      }
+    },
+    "Request pending" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request pending"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉල්ලීම පොරොත්තුවෙන්"
+          }
+        }
+      }
+    },
+    "Request sent. An administrator will review it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request sent. An administrator will review it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉල්ලීම යවන ලදී. පරිපාලකයෙකු එය සමාලෝචනය කරනු ඇත."
+          }
+        }
+      }
+    },
+    "Request writer access" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request writer access"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ප්‍රවේශය ඉල්ලන්න"
+          }
+        }
+      }
+    },
+    "Reset your password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset your password"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ මුරපදය යළි සකසන්න"
+          }
+        }
+      }
+    },
+    "Roles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roles"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "භූමිකා"
+          }
+        }
+      }
+    },
+    "Save profile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save profile"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පැතිකඩ සුරකින්න"
+          }
+        }
+      }
+    },
+    "Saving…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරකිමින්…"
+          }
+        }
+      }
+    },
+    "Send reset link" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send reset link"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "යළි සැකසීමේ සබැඳිය යවන්න"
+          }
+        }
+      }
+    },
+    "Sending request…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending request…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉල්ලීම යවමින්…"
+          }
+        }
+      }
+    },
+    "Sending…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "යවමින්…"
+          }
+        }
+      }
+    },
+    "Serial novels to read and write." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serial novels to read and write."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කියවීමට සහ ලිවීමට කතා මාලා."
+          }
+        }
+      }
+    },
+    "Shown as the author name on your novels. Up to 50 characters; leave empty to use your username." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown as the author name on your novels. Up to 50 characters; leave empty to use your username."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ නවකතාවල කතුවරයාගේ නම ලෙස පෙන්වයි. අක්ෂර 50ක් දක්වා; ඔබගේ පරිශීලක නාමය භාවිතයට හිස්ව තබන්න."
+          }
+        }
+      }
+    },
+    "Shown to other readers instead of your username. Up to 50 characters." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown to other readers instead of your username. Up to 50 characters."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පරිශීලක නාමය වෙනුවට අනෙක් පාඨකයින්ට පෙන්වයි. අක්ෂර 50ක් දක්වා."
+          }
+        }
+      }
+    },
+    "Sign in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඇතුලු වන්න"
+          }
+        }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවත් වන්න"
+          }
+        }
+      }
+    },
+    "Sign-in did not complete. Please try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in did not complete. Please try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඇතුලු වීම සම්පූර්ණ නොවීය. කරුණාකර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Siththara" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siththara"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සිත්තරා"
+          }
+        }
+      }
+    },
+    "Tell the administrators what you would like to write." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell the administrators what you would like to write."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබ ලිවීමට කැමති දේ පරිපාලකයින්ට කියන්න."
+          }
+        }
+      }
+    },
+    "The account service did not answer. Check your connection and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account service did not answer. Check your connection and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම් සේවාව ප්‍රතිචාර දැක්වූයේ නැත. ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "The app is not configured" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is not configured"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "යෙදුම වින්‍යාස කර නැත"
+          }
+        }
+      }
+    },
+    "The passwords do not match." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The passwords do not match."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මුරපද නොගැළපේ."
+          }
+        }
+      }
+    },
+    "This area is on its way in a coming update." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This area is on its way in a coming update."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම කොටස ඉදිරි යාවත්කාලීනයකින් ලැබේ."
+          }
+        }
+      }
+    },
+    "This email address is already used by another account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This email address is already used by another account."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම විද්‍යුත් තැපැල් ලිපිනය දැනටමත් වෙනත් ගිණුමක් භාවිත කරයි."
+          }
+        }
+      }
+    },
+    "This page needs a different role" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This page needs a different role"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පිටුවට වෙනත් භූමිකාවක් අවශ්‍යයි"
+          }
+        }
+      }
+    },
+    "This username is not available." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This username is not available."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිශීලක නාමය ලබා ගත නොහැක."
+          }
+        }
+      }
+    },
+    "Too many attempts from this network. Wait a minute and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many attempts from this network. Wait a minute and try again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම ජාලයෙන් උත්සාහයන් වැඩිය. මිනිත්තුවක් රැඳී නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නැවත උත්සාහ කරන්න"
+          }
+        }
+      }
+    },
+    "Use a single line of text." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a single line of text."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "එක් පේළියක පෙළක් භාවිත කරන්න."
+          }
+        }
+      }
+    },
+    "Use at least 12 characters with an uppercase letter, a lowercase letter, a digit, and a symbol." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use at least 12 characters with an uppercase letter, a lowercase letter, a digit, and a symbol."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කැපිටල් අකුරක්, සිම්පල් අකුරක්, ඉලක්කමක් සහ සංකේතයක් සහිතව අවම වශයෙන් අක්ෂර 12ක් භාවිත කරන්න."
+          }
+        }
+      }
+    },
+    "Use at most %lld characters." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use at most %lld characters."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උපරිම අක්ෂර %lld ක් භාවිත කරන්න."
+          }
+        }
+      }
+    },
+    "Used to sign in. 3–32 letters (A–Z), digits, '_', '-' or '.', starting with a letter or digit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to sign in. 3–32 letters (A–Z), digits, '_', '-' or '.', starting with a letter or digit."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඇතුලු වීමට භාවිත කරයි. අකුරු (A–Z), ඉලක්කම්, '_', '-' හෝ '.' 3–32ක්, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ වේ."
+          }
+        }
+      }
+    },
+    "Used to sign in; cannot be changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to sign in; cannot be changed."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඇතුලු වීමට භාවිත කරයි; වෙනස් කළ නොහැක."
+          }
+        }
+      }
+    },
+    "Username" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Username"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලක නාමය"
+          }
+        }
+      }
+    },
+    "Username must be 3 to 32 characters of ASCII letters, digits, '_', '-' or '.', start with a letter or digit, and not contain '..' or end with '.'." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Username must be 3 to 32 characters of ASCII letters, digits, '_', '-' or '.', start with a letter or digit, and not contain '..' or end with '.'."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලක නාමය ASCII අකුරු, ඉලක්කම්, '_', '-' හෝ '.' අක්ෂර 3 සිට 32 දක්වා විය යුතු අතර, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ විය යුතුය; '..' අඩංගු නොවිය යුතු අතර '.' වලින් අවසන් නොවිය යුතුය."
+          }
+        }
+      }
+    },
+    "Writer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writer"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක"
+          }
+        }
+      }
+    },
+    "Writer access is not active yet. Sign out and sign in again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writer access is not active yet. Sign out and sign in again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ප්‍රවේශය තවම සක්‍රිය නැත. ඉවත් වී නැවත ඇතුලු වන්න."
+          }
+        }
+      }
+    },
+    "Writers create novels and publish them chapter by chapter. An administrator reviews each request." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writers create novels and publish them chapter by chapter. An administrator reviews each request."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛකයින් නවකතා නිර්මාණය කර පරිච්ඡේදයෙන් පරිච්ඡේදය ප්‍රකාශයට පත් කරයි. සෑම ඉල්ලීමක්ම පරිපාලකයෙකු සමාලෝචනය කරයි."
+          }
+        }
+      }
+    },
+    "You can send a new request." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can send a new request."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබට නව ඉල්ලීමක් යැවිය හැක."
+          }
+        }
+      }
+    },
+    "Your account cannot change its password right now. It may be locked after too many failed attempts; try again later or ask an administrator." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account cannot change its password right now. It may be locked after too many failed attempts; try again later or ask an administrator."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ගිණුමට දැන් මුරපදය වෙනස් කළ නොහැක. අසාර්ථක උත්සාහයන් වැඩි වීම නිසා එය අගුළු දමා තිබිය හැක; පසුව නැවත උත්සාහ කරන්න හෝ පරිපාලකයෙකුගෙන් විමසන්න."
+          }
+        }
+      }
+    },
+    "Your account is ready. Sign in to start reading." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account is ready. Sign in to start reading."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ගිණුම සූදානම්. කියවීම ආරම්භ කිරීමට ඇතුලු වන්න."
+          }
+        }
+      }
+    },
+    "Your last request was declined" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last request was declined"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ අවසන් ඉල්ලීම ප්‍රතික්ෂේප විය"
+          }
+        }
+      }
+    },
+    "Your profile is saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile is saved."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පැතිකඩ සුරකින ලදී."
+          }
+        }
+      }
+    },
+    "Your request was approved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request was approved"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ඉල්ලීම අනුමත විය"
+          }
+        }
+      }
+    },
+    "Your session has ended. Sign in again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session has ended. Sign in again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ සැසිය අවසන් විය. නැවත ඇතුලු වන්න."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

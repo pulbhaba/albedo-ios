@@ -55,6 +55,9 @@ jobs:
       - name: Lint
         run: swiftlint lint --strict --reporter github-actions-logging
 
+      - name: Check the Info.plists
+        run: scripts/check-info-plists.sh
+
       - name: Test AlbedoKit
         run: swift test --package-path AlbedoKit
 
@@ -82,6 +85,41 @@ jobs:
           -destination "platform=iOS Simulator,id=$SIMULATOR_UDID"
           -derivedDataPath build/simulator CODE_SIGNING_ALLOWED=NO
 
+      # Debug fixtures (Albedo/Platform/Fixtures.swift) start the app offline as each kind of account.
+      - name: Take simulator screenshots
+        run: |
+          app=build/simulator/Build/Products/Debug-iphonesimulator/Albedo.app
+          xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          xcrun simctl status_bar "$SIMULATOR_UDID" override --time 9:41 || true
+          xcrun simctl install "$SIMULATOR_UDID" "$app"
+          mkdir -p build/screenshots
+          shoot() {
+            local name=$1; shift
+            env "$@" xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels
+            sleep 5
+            xcrun simctl io "$SIMULATOR_UDID" screenshot "build/screenshots/$name.png"
+          }
+          shoot 01-signed-out SIMCTL_CHILD_ALBEDO_FIXTURE=signed-out
+          shoot 02-create-account SIMCTL_CHILD_ALBEDO_FIXTURE=signed-out SIMCTL_CHILD_ALBEDO_FIXTURE_SHEET=register
+          shoot 03-reader-start SIMCTL_CHILD_ALBEDO_FIXTURE=reader
+          shoot 04-reader-account SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=account
+          shoot 05-become-writer-pending SIMCTL_CHILD_ALBEDO_FIXTURE=reader \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=become-writer SIMCTL_CHILD_ALBEDO_FIXTURE_REQUEST=pending
+          shoot 06-reader-forbidden-admin SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=admin
+          shoot 07-editor-start SIMCTL_CHILD_ALBEDO_FIXTURE=editor
+          shoot 08-admin-start SIMCTL_CHILD_ALBEDO_FIXTURE=admin
+          # A link to an area the roles do not allow, while the app runs.
+          xcrun simctl openurl "$SIMULATOR_UDID" "org.akbo.albedo.novels:/open/novels"
+          sleep 3
+          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/09-admin-link-to-novels.png
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: albedo-ios-screenshots
+          path: build/screenshots
+          if-no-files-found: error
+
       # Unsigned: a signing tool or Xcode signs it with the installer's own Apple ID.
       - name: Build the unsigned release IPA
         run: |
@@ -90,6 +128,7 @@ jobs:
           app=build/device/Build/Products/Release-iphoneos/Albedo.app
           # Fails if Xcode did not merge Albedo/Support/Info.plist or expand its build settings.
           test "$(plutil -extract AlbedoOAuthClientID raw "$app/Info.plist")" = albedo-mobile
+          test "$(plutil -extract AlbedoOAuthRedirectURI raw "$app/Info.plist")" = org.akbo.albedo.novels:/oauth2redirect
           for key in AlbedoAuthBaseURL AlbedoNovelsBaseURL; do
             url=$(plutil -extract "$key" raw "$app/Info.plist")
             if [[ $url != https://* ]]; then

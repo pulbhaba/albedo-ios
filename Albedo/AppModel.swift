@@ -1,15 +1,23 @@
 import AlbedoKit
+import Foundation
 import Observation
 
-/// App-wide state. Sign-in arrives in a later change; until then the app is
-/// always signed out.
+/// App-wide state: the configuration, the signed-in session and the selected area.
 @MainActor
 @Observable
 final class AppModel {
     enum State: Equatable {
         case signedOut
+        case signedIn(Session)
         /// The build configuration is missing or invalid; the message names the key.
         case misconfigured(String)
+    }
+
+    /// Why the signed-out screen is showing, when it was not the user's choice.
+    enum SignedOutNotice: Equatable {
+        case passwordChanged
+        case sessionExpired
+        case accountCreated
     }
 
     /// Only Debug builds, whose Info.plist has the App Transport Security
@@ -22,14 +30,178 @@ final class AppModel {
 
     let configuration: AppConfiguration?
     private(set) var state: State
+    private(set) var notice: SignedOutNotice?
+    private(set) var signInError: SignInFailure?
+    private(set) var isSigningIn = false
 
-    init(infoDictionary: [String: Any], requiresHTTPS: Bool = AppModel.requiresHTTPS) {
+    /// The tab on screen.
+    var selectedArea: AppArea = .account
+    /// An area a link asked for that the account's roles do not allow.
+    var forbiddenArea: AppArea?
+
+    private(set) var sessions: SessionManager?
+    private(set) var accounts: AccountService?
+    private var changesTask: Task<Void, Never>?
+
+    init(
+        infoDictionary: [String: Any],
+        requiresHTTPS: Bool = AppModel.requiresHTTPS,
+        services: Services = .live
+    ) {
+        let configuration: AppConfiguration
         do {
             configuration = try AppConfiguration(infoDictionary: infoDictionary, requiresHTTPS: requiresHTTPS)
-            state = .signedOut
         } catch {
-            configuration = nil
+            self.configuration = nil
             state = .misconfigured(error.description)
+            return
+        }
+        self.configuration = configuration
+        let sessions = SessionManager(
+            configuration: configuration,
+            transport: services.transport,
+            store: services.store
+        )
+        self.sessions = sessions
+        accounts = AccountService(configuration: configuration, session: sessions, transport: services.transport)
+        if let session = sessions.initialSession {
+            state = .signedIn(session)
+            selectedArea = AppArea.start(for: session.roles)
+        } else {
+            state = .signedOut
+        }
+        if let area = services.initialArea {
+            open(area)
+        }
+        changesTask = Task { [weak self, changes = sessions.changes] in
+            for await change in changes {
+                self?.apply(change)
+            }
+        }
+    }
+
+    var session: Session? {
+        if case .signedIn(let session) = state { return session }
+        return nil
+    }
+
+    var allowedAreas: [AppArea] {
+        AppArea.allowed(for: session?.roles ?? [])
+    }
+
+    // MARK: Sign-in
+
+    enum SignInFailure: Equatable {
+        case failed
+        case unreachable
+    }
+
+    /// Opens the hosted sign-in page and finishes the PKCE sign-in.
+    func signIn(using authenticator: some WebAuthenticator) async {
+        guard let configuration, let sessions, !isSigningIn else { return }
+        isSigningIn = true
+        signInError = nil
+        defer { isSigningIn = false }
+        let request = AuthorizationRequest.make(configuration: configuration)
+        do {
+            let callback = try await authenticator.authenticate(
+                url: request.url,
+                callbackScheme: configuration.oauthRedirectScheme
+            )
+            let session = try await sessions.completeSignIn(request, callback: callback)
+            notice = nil
+            signedIn(session)
+        } catch is CancellationError {
+            // The user closed the sign-in sheet.
+        } catch SignInError.tokenRequestFailed(.unreachable) {
+            signInError = .unreachable
+        } catch {
+            signInError = .failed
+        }
+    }
+
+    /// After sign-up the user signs in on the hosted page with the new account.
+    func accountCreated() {
+        notice = .accountCreated
+    }
+
+    func signOut(reason: SessionEnd = .signedOut) async {
+        await sessions?.signOut(reason: reason)
+    }
+
+    /// Renews the token now so new roles and the pen name show at once.
+    @discardableResult
+    func refreshSession() async throws -> Session {
+        guard let sessions else { throw APIError.signedOut }
+        let session = try await sessions.refresh()
+        signedIn(session)
+        return session
+    }
+
+    // MARK: Navigation
+
+    /// Selects `area`, or shows the forbidden state when the roles do not allow it.
+    func open(_ area: AppArea) {
+        guard let session else { return }
+        if area.isAllowed(for: session.roles) {
+            forbiddenArea = nil
+            selectedArea = area
+        } else {
+            forbiddenArea = area
+        }
+    }
+
+    /// Handles a link such as `org.akbo.albedo.novels:/open/admin`.
+    func handle(_ url: URL) {
+        guard let configuration,
+              let area = AppArea.linked(from: url, scheme: configuration.oauthRedirectScheme)
+        else { return }
+        open(area)
+    }
+
+    // MARK: Session changes
+
+    private func signedIn(_ session: Session) {
+        let wasSignedIn = self.session != nil
+        state = .signedIn(session)
+        if !wasSignedIn || !selectedArea.isAllowed(for: session.roles) {
+            selectedArea = AppArea.start(for: session.roles)
+        }
+    }
+
+    private func apply(_ change: SessionChange) {
+        switch change {
+        case .updated(let session):
+            signedIn(session)
+        case .ended(let reason):
+            state = .signedOut
+            forbiddenArea = nil
+            switch reason {
+            case .signedOut: notice = nil
+            case .expired: notice = .sessionExpired
+            case .passwordChanged: notice = .passwordChanged
+            }
+        }
+    }
+}
+
+extension AppModel {
+    /// What the app talks to: the network and the Keychain, or Debug fixtures.
+    struct Services {
+        var transport: any HTTPTransport
+        var store: any TokenStore
+        /// An area to open at launch (Debug fixtures for screenshots).
+        var initialArea: AppArea?
+
+        static var live: Services {
+            #if DEBUG
+            if let fixture = Fixtures.services(environment: ProcessInfo.processInfo.environment) {
+                return fixture
+            }
+            #endif
+            let keychain = KeychainTokenStore()
+            keychain.clearOnFirstLaunch()
+            return Services(transport: URLSessionTransport(), store: keychain)
         }
     }
 }

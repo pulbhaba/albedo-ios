@@ -1,8 +1,15 @@
 import AlbedoKit
+import AuthenticationServices
 import SwiftUI
 
-/// The first screen while no one is signed in. Sign-in is wired up in a later change.
+/// The first screen while no one is signed in: sign in, create an account or
+/// reset a forgotten password.
 struct SignedOutView: View {
+    let model: AppModel
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    @State private var showsRegistration = false
+    @State private var showsPasswordReset = false
+
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
@@ -16,26 +23,93 @@ struct SignedOutView: View {
                     .multilineTextAlignment(.center)
             }
             Spacer()
-            Button {
-                // Sign-in with Authorization Code + PKCE arrives with issue #2.
-            } label: {
-                Text("Sign in")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+            messages
+            VStack(spacing: 12) {
+                Button {
+                    signIn()
+                } label: {
+                    if model.isSigningIn {
+                        ProgressView().tint(Color.Theme.textPrimary)
+                    } else {
+                        Text("Sign in")
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(model.isSigningIn)
+                .accessibilityIdentifier("signInButton")
+
+                Button("Create account") {
+                    showsRegistration = true
+                }
+                .font(.headline)
+                .foregroundStyle(Color.Theme.link)
+                .padding(.vertical, 8)
+                .accessibilityIdentifier("createAccountButton")
+
+                Button("Forgot password?") {
+                    showsPasswordReset = true
+                }
+                .font(.subheadline)
+                .foregroundStyle(Color.Theme.textSecondary)
+                .accessibilityIdentifier("forgotPasswordButton")
             }
-            .foregroundStyle(Color.Theme.textPrimary)
-            .background(Color.Theme.primary, in: RoundedRectangle(cornerRadius: ThemeTokens.cornerRadius))
-            .disabled(true)
-            .opacity(0.6)
-            .accessibilityIdentifier("signInButton")
         }
         .padding(24)
+        #if DEBUG
+        .onAppear {
+            // Debug fixture for screenshots; see Fixtures.swift.
+            showsRegistration = ProcessInfo.processInfo.environment["ALBEDO_FIXTURE_SHEET"] == "register"
+        }
+        #endif
+        .sheet(isPresented: $showsRegistration) {
+            NavigationStack {
+                RegistrationView(model: model) {
+                    showsRegistration = false
+                    model.accountCreated()
+                    signIn()
+                }
+            }
+        }
+        .sheet(isPresented: $showsPasswordReset) {
+            NavigationStack {
+                PasswordResetView(accounts: model.accounts)
+            }
+        }
+    }
+
+    @ViewBuilder private var messages: some View {
+        if let error = model.signInError {
+            NoticeView(tone: .error, message: error == .unreachable
+                ? String(localized: "Could not reach the sign-in service. Check your connection and try again.")
+                : String(localized: "Sign-in did not complete. Please try again."))
+        } else if let notice = model.notice {
+            switch notice {
+            case .passwordChanged:
+                NoticeView(tone: .success, message: String(localized: """
+                    Password changed — sign \
+                    in with your new password
+                    """))
+            case .sessionExpired:
+                NoticeView(tone: .info, message: String(localized: "Your session has ended. Sign in again."))
+            case .accountCreated:
+                NoticeView(tone: .success, message: String(localized: """
+                    Your account is ready. Sign \
+                    in to start reading.
+                    """))
+            }
+        }
+    }
+
+    private func signIn() {
+        let authenticator = SystemWebAuthenticator(session: webAuthenticationSession)
+        Task {
+            await model.signIn(using: authenticator)
+        }
     }
 }
 
 #Preview {
-    SignedOutView()
+    SignedOutView(model: AppModel(infoDictionary: [:]))
         .background(Color.Theme.background)
         .preferredColorScheme(.dark)
 }

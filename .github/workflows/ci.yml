@@ -110,6 +110,23 @@ jobs:
           shoot 07-editor-start SIMCTL_CHILD_ALBEDO_FIXTURE=editor
           shoot 08-admin-start SIMCTL_CHILD_ALBEDO_FIXTURE=admin
           shoot 09-admin-forbidden-novels SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=novels
+          reader() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=reader; }
+          reader 10-catalog-empty SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=empty
+          reader 11-catalog-no-match SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=empty SIMCTL_CHILD_ALBEDO_FIXTURE_SEARCH=dragon
+          reader 12-catalog-error SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=error
+          reader 13-novel-page SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1
+          reader 14-novel-not-found SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=missing
+          reader 15-reader SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c2
+          reader 16-reader-last-chapter SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c3
+          reader 17-reader-sepia SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c1 \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_READER_THEME=sepia
+          reader 18-chapter-not-found SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=gone
+          # The novel page in Sinhala, for review of the translations.
+          env SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 \
+            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
+            -AppleLanguages "(si)" -AppleLocale si_LK
+          sleep 5
+          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/19-novel-page-si.png
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

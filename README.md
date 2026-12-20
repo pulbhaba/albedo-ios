@@ -5,8 +5,9 @@ provide the same features as the web frontend (`albedo-fe`): browsing and
 reading novels and chapters, the personal library, writing novels, editor role
 requests, and administration.
 
-> Status: sign-in, session, account and writer requests work; the reading,
-> library, writing and admin areas follow in the open issues.
+> Status: sign-in, session, account, writer requests, the catalog, novel
+> pages, the reader and reading progress work; the library, writing and admin
+> areas follow in the open issues.
 
 ## Stack
 
@@ -120,12 +121,85 @@ iPhone simulator, from the Debug fixtures below (CI artifact
 | --- | --- | --- |
 | ![Become a writer](docs/screenshots/become-writer-pending.png) | ![Forbidden](docs/screenshots/forbidden.png) | ![Editor start](docs/screenshots/editor-start.png) |
 
+## Reading
+
+Readers (`ROLE_USER`) get the Novels tab; accounts without the role never
+see the catalog, novel pages or the reader, and the screens close when the
+role or the session goes. `AlbedoKit/Novels/` holds the logic, tested on
+Linux; the SwiftUI screens are in `Albedo/Novels/`.
+
+- Catalog: `GET /novels` with `q` (trimmed, at most 100 characters, applied
+  after a short pause), `genre`, `status`, `sort` and `limit=20`/`offset`,
+  loading more as the list scrolls. Answers to outdated requests are dropped
+  and novels already shown are not repeated. The genre menu hides when
+  `GET /genres` fails; a `400` naming `genre` clears that filter and one
+  naming `offset` ends the list.
+- States: loading, empty ("No novels yet", or "No novels match" with Clear
+  filters when filtered) and error with Try again are separate. Only `204` (or
+  a JSON `null`) is an empty list; an empty `200` body, a body without an
+  `items` array, an HTML error page or an unreadable item is an error, never
+  "empty". A request cancelled by typing or leaving the tab shows no error and
+  runs again; pull to refresh keeps the rows until the new page arrives, and a
+  failed refresh keeps them with a notice.
+- Covers: `coverImageUrl` (`/covers/{id}/{hash}.{jpg,jpeg,png,webp}` only)
+  on `NOVELS_BASE_URL`, else an `https` `coverUrl` (never cleartext), else (and when the
+  image fails) a generated cover with the title's initials and the web app's
+  colours. Images load without a token.
+- Novel page: metadata, synopsis as plain text, genres, tags, chapter and
+  library counts, the table of contents, "Start reading" or "Continue
+  reading · Chapter N" (the progress chapter while it is still published),
+  and Add to library / In library (`PUT`/`DELETE /library/{id}/favorite`,
+  then the novel reloads for the new count; if only that reload fails, the
+  change still shows). `404` shows "Novel not found"; a failed refresh keeps
+  the page and shows a notice.
+- Reader: "Chapter N of M", the title, the body split into paragraphs at
+  blank lines (always plain text), previous/next, a contents sheet, and
+  "End of published chapters — check back soon" on the latest chapter.
+  Reader settings (dark, light or sepia theme, text size, serif or sans,
+  line spacing) are stored on the device. The chosen text size is scaled by
+  the system Dynamic Type setting, and line spacing gives the web's CSS
+  line-height ratios.
+- Progress (`AlbedoKit.ReaderProgressState`, `ProgressSchedule`,
+  `ProgressSaver`): until a chapter has been shown, the reader reads
+  `GET /novels/{id}/progress` (`204` or `404` mean none, an unreadable `200`
+  is an error). Opening the saved chapter restores its scroll fraction and
+  sends nothing; opening another chapter saves it at `0`. Nothing is saved
+  until the chapter is on screen at its starting place, so a failed load and
+  "Try again" never overwrite the saved place. Scrolling saves at most every
+  15 seconds; changing chapter, leaving the reader, and the app leaving or
+  returning to the foreground send a position the server does not have yet.
+  Saves go out one at a time in order, rounded to four decimals. A failed
+  save stays unsaved and the next trigger sends the latest position again
+  (a failure for a chapter already left is dropped, since a newer save
+  replaces it). When the progress cannot be read, opening a chapter saves
+  nothing.
+
+### Reading screenshots
+
+iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`):
+
+| Catalog | No match | Error |
+| --- | --- | --- |
+| ![Catalog](docs/screenshots/catalog.png) | ![No match](docs/screenshots/catalog-no-match.png) | ![Error](docs/screenshots/catalog-error.png) |
+
+| Novel page | Reader | Latest chapter |
+| --- | --- | --- |
+| ![Novel page](docs/screenshots/novel-page.png) | ![Reader](docs/screenshots/reader.png) | ![Latest chapter](docs/screenshots/reader-last-chapter.png) |
+
+| Sepia theme | Novel page (Sinhala) |
+| --- | --- |
+| ![Sepia](docs/screenshots/reader-sepia.png) | ![Sinhala](docs/screenshots/novel-page-si.png) |
+
 ### Debug fixtures
 
 Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 (and optionally `ALBEDO_FIXTURE_AREA=<area>`,
 `ALBEDO_FIXTURE_REQUEST=pending|rejected|approved`,
-`ALBEDO_FIXTURE_SHEET=register`) run offline with canned responses. CI uses
+`ALBEDO_FIXTURE_SHEET=register`, and for reading
+`ALBEDO_FIXTURE_CATALOG=empty|error`, `ALBEDO_FIXTURE_SEARCH=<text>`,
+`ALBEDO_FIXTURE_NOVEL=n1|missing`, `ALBEDO_FIXTURE_CHAPTER=c1|c2|c3|gone`,
+`ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`) run offline with canned
+responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.
 

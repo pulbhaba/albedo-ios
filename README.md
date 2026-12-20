@@ -7,7 +7,7 @@ requests, and administration.
 
 > Status: sign-in, session, account, writer requests, the catalog, novel
 > pages, the reader, reading progress, the library, writing, and the Admin
-> area's Users and Writer requests work; novel moderation and genres follow.
+> area (users, writer requests, novel moderation and genres) work.
 
 ## Stack
 
@@ -315,7 +315,7 @@ another author's novel is `404`).
 
 Administrators (`ROLE_ADMIN`) get the Admin tab, its own navigation stack
 inside the role guard; `ROLE_ADMIN` grants no reading or writing. The Admin
-home lists the sections; the tab and the Writer requests row show the number
+home lists Users, Writer requests, Novels and Genres; the tab and the Writer requests row show the number
 of pending writer requests.
 
 - Users: `GET /admin/users` with search (`query`, trimmed, at most 100
@@ -335,6 +335,24 @@ of pending writer requests.
   optional reason (up to 1024 characters) and send
   `POST /admin/promotions/{id}/approve|reject`; the request moves only when
   the service confirms, and a request resolved elsewhere reloads the list.
+- Novels: `GET /moderation/novels` (novels published at least once, never
+  drafts) with search by title, author, or exact novel or author ID (`q`), a
+  state filter (Published, Taken down), 20 per page with load more. A novel
+  shows its moderation state with the acting administrator and time, the
+  reason the author sees, details and its published chapters; a chapter
+  opens its published text (`GET .../chapters/{cid}`) with Previous and Next.
+  Take down asks for a reason (trimmed, 1–500 characters; line breaks and
+  tabs allowed, other control or invisible characters refused, as the
+  service does) and sends `POST .../takedown`; on a taken-down novel Change
+  reason sends the same, and Restore sends `POST .../restore`. Each opens a
+  confirmation sheet; a refused action keeps the sheet and its reason.
+- Genres: `GET /moderation/genres` (retired ones too, with novel counts). Add
+  a genre checks the name (whitespace collapsed, 1–60 characters) and the
+  slug (lower-case words joined by single hyphens, at most 40; suggested from
+  the name until edited) before `POST`; a `409` marks the slug as taken.
+  Rename and Retired send `PATCH /moderation/genres/{slug}` with only that
+  field; retiring a genre that novels use asks first. A change shows only
+  when the service confirms it; a refusal shows on its row.
 - Lists are read strictly: `204`, `[]` or an explicit `{"items": []}` is
   empty; an empty `200`, `null` or any other body is an error with Try again.
   A failed refresh keeps the rows with a notice, and an answer that may
@@ -353,6 +371,18 @@ of pending writer requests.
 | Writer requests | Reject with a reason | Users error |
 | --- | --- | --- |
 | ![Writer requests](docs/screenshots/admin-requests.png) | ![Reject](docs/screenshots/admin-request-reject.png) | ![Users error](docs/screenshots/admin-users-error.png) |
+
+| Novels | Novel | Taken down |
+| --- | --- | --- |
+| ![Novels](docs/screenshots/admin-novels.png) | ![Novel](docs/screenshots/admin-novel.png) | ![Taken down](docs/screenshots/admin-novel-taken-down.png) |
+
+| Take down | Chapter | Novel (Sinhala) |
+| --- | --- | --- |
+| ![Take down](docs/screenshots/admin-novel-takedown.png) | ![Chapter](docs/screenshots/admin-chapter.png) | ![Novel in Sinhala](docs/screenshots/admin-novel-si.png) |
+
+| Genres | Retire a genre | No novels |
+| --- | --- | --- |
+| ![Genres](docs/screenshots/admin-genres.png) | ![Retire](docs/screenshots/admin-genre-retire.png) | ![No novels](docs/screenshots/admin-novels-empty.png) |
 
 ### Reading screenshots
 
@@ -387,10 +417,12 @@ Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 `ALBEDO_FIXTURE_WRITER=empty|error`, `ALBEDO_FIXTURE_MANUSCRIPT=w1|w2|w3|new`,
 `ALBEDO_FIXTURE_SECTION=settings`, `ALBEDO_FIXTURE_DRAFT=<chapter>`,
 `ALBEDO_FIXTURE_DRAFT_COPY=1`, and for administration
-`ALBEDO_FIXTURE_ADMIN=users|requests|user:<username>`,
+`ALBEDO_FIXTURE_ADMIN=users|requests|user:<username>|novels|genres|novel:<id>[:<chapter>]`,
 `ALBEDO_FIXTURE_ADMIN_LIST=empty|error`,
 `ALBEDO_FIXTURE_USER_CHANGE=disable|disable-sent`,
-`ALBEDO_FIXTURE_RESOLVE=approve:<id>|reject:<id>`) run offline with canned
+`ALBEDO_FIXTURE_RESOLVE=approve:<id>|reject:<id>`,
+`ALBEDO_FIXTURE_MODERATION=takedown|restore`,
+`ALBEDO_FIXTURE_GENRE=retire:<slug>`) run offline with canned
 responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.

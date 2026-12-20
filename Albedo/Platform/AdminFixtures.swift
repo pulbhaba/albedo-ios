@@ -4,11 +4,13 @@ import Foundation
 
 /// Canned administration answers (`/admin/...`) for the Debug fixtures.
 ///
-/// `ALBEDO_FIXTURE_ADMIN=users|requests|user:<username>` opens Users, Writer
-/// requests or an account; `ALBEDO_FIXTURE_ADMIN_LIST=empty|error` changes the
-/// list answers. On an account, `ALBEDO_FIXTURE_USER_CHANGE=disable` asks to
-/// disable it and `disable-sent` also confirms (the signed-in `ana` is the
-/// last enabled administrator, so that answers `409`). On Writer requests,
+/// `ALBEDO_FIXTURE_ADMIN=users|requests|user:<username>|novels|genres|novel:<id>[:<chapter>]`
+/// opens Users, Writer requests, an account, Novels, Genres, a novel or one of
+/// its chapters (novels and genres come from `ModerationFixtures`);
+/// `ALBEDO_FIXTURE_ADMIN_LIST=empty|error` changes the list answers. On an
+/// account, `ALBEDO_FIXTURE_USER_CHANGE=disable` asks to disable it and
+/// `disable-sent` also confirms (the signed-in `ana` is the last enabled
+/// administrator, so that answers `409`). On Writer requests,
 /// `ALBEDO_FIXTURE_RESOLVE=reject:<id>` opens the reason sheet.
 enum AdminFixtures {
     static func path(_ environment: [String: String]) -> [AdminRoute] {
@@ -19,6 +21,15 @@ enum AdminFixtures {
             return [.writerRequests]
         case let value? where value.hasPrefix("user:"):
             return [.users, .user(username: String(value.dropFirst(5)))]
+        case "novels"?:
+            return [.novels]
+        case "genres"?:
+            return [.genres]
+        case let value? where value.hasPrefix("novel:"):
+            let parts = value.split(separator: ":").map(String.init)
+            var path: [AdminRoute] = [.novels, .novel(id: parts[1])]
+            if parts.count > 2 { path.append(.chapter(novelId: parts[1], chapterId: parts[2])) }
+            return path
         default:
             return []
         }
@@ -181,7 +192,7 @@ enum AdminFixtures {
 }
 
 /// Each fixture action runs once per launch, not on every appearance.
-@MainActor private var appliedFixtures: Set<String> = []
+@MainActor var appliedFixtures: Set<String> = []
 
 extension AdminUserModel {
     /// `ALBEDO_FIXTURE_USER_CHANGE`, once the account shows.

@@ -180,6 +180,22 @@ jobs:
             -AppleLanguages "(si)" -AppleLocale si_LK
           sleep 5
           xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/44-admin-users-si.png
+          admin 45-admin-novels SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novels
+          admin 46-admin-novel SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m1
+          admin 47-admin-novel-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2
+          admin 48-admin-novel-takedown SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m1 \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_MODERATION=takedown
+          admin 49-admin-chapter SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2:mc2
+          admin 50-admin-genres SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=genres
+          admin 51-admin-genre-retire SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=genres \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_GENRE=retire:fantasy
+          admin 52-admin-novels-empty SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novels SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN_LIST=empty
+          # The novel's moderation page in Sinhala.
+          env SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2 \
+            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
+            -AppleLanguages "(si)" -AppleLocale si_LK
+          sleep 5
+          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/53-admin-novel-si.png
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

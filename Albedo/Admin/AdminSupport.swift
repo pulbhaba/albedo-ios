@@ -6,6 +6,10 @@ enum AdminRoute: Hashable {
     case users
     case user(username: String)
     case writerRequests
+    case novels
+    case novel(id: String)
+    case chapter(novelId: String, chapterId: String)
+    case genres
 }
 
 extension AdminRoute {
@@ -14,6 +18,8 @@ extension AdminRoute {
         switch self {
         case .users, .user: "person.2"
         case .writerRequests: "pencil.and.outline"
+        case .novels, .novel, .chapter: "books.vertical"
+        case .genres: "tag"
         }
     }
 }
@@ -29,6 +35,14 @@ extension View {
                 AdminUserView(model: model, username: username)
             case .writerRequests:
                 WriterRequestsView(model: model)
+            case .novels:
+                AdminNovelsView(model: model)
+            case .novel(let id):
+                AdminNovelView(model: model, novelId: id)
+            case .chapter(let novelId, let chapterId):
+                AdminChapterView(model: model, novelId: novelId, chapterId: chapterId)
+            case .genres:
+                AdminGenresView(model: model)
             }
         }
     }

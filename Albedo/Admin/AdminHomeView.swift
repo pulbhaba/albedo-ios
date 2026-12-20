@@ -8,7 +8,10 @@ struct AdminHomeView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
-                Text("Manage accounts and writer requests. Administration does not include reading or writing.")
+                Text("""
+                    Manage accounts, writer requests, published novels and genres. \
+                    Administration does not include reading or writing.
+                    """)
                     .font(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -22,6 +25,18 @@ struct AdminHomeView: View {
                     title: String(localized: "Writer requests"),
                     detail: String(localized: "Approve or reject readers who asked to write."),
                     count: model.pendingRequests.count
+                )
+                section(
+                    .novels,
+                    title: String(localized: "Novels"),
+                    detail: String(localized: """
+                        Search published novels, read their chapters, take them down or restore them.
+                        """)
+                )
+                section(
+                    .genres,
+                    title: String(localized: "Genres"),
+                    detail: String(localized: "Add, rename, retire or bring back the genres writers choose from.")
                 )
             }
             .padding(.horizontal, 16)

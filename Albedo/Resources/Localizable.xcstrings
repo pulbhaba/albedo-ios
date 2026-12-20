@@ -17,6 +17,22 @@
         }
       }
     },
+    "%@ retired" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ retired"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ විශ්‍රාමිකයි"
+          }
+        }
+      }
+    },
     "%@ role for %@" : {
       "localizations" : {
         "en" : {
@@ -138,6 +154,86 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "කෙටුම්පත් %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld favorites" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld favorite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld favorites"
+                }
+              }
+            }
+          }
+        },
+        "si" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ප්‍රියතම %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ප්‍රියතම %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld novels use this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld novel uses this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld novels use this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later."
+                }
+              }
+            }
+          }
+        },
+        "si" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "නවකතා %lld ක් මෙම ප්‍රභේදය භාවිත කරයි. පවතින නවකතා එය තබා ගන්නා අතර පාඨකයන්ට තවමත් එයින් පෙරීමට හැකි නමුත්, ලේඛකයින්ට තවදුරටත් නවකතාවක් සඳහා එය තෝරා ගත නොහැක. පසුව එය නැවත ගෙන ආ හැක."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "නවකතා %lld ක් මෙම ප්‍රභේදය භාවිත කරයි. පවතින නවකතා එය තබා ගන්නා අතර පාඨකයන්ට තවමත් එයින් පෙරීමට හැකි නමුත්, ලේඛකයින්ට තවදුරටත් නවකතාවක් සඳහා එය තෝරා ගත නොහැක. පසුව එය නැවත ගෙන ආ හැක."
                 }
               }
             }
@@ -401,6 +497,22 @@
         }
       }
     },
+    "A genre with the slug “%@” already exists." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A genre with the slug “%@” already exists."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ස්ලග් එක සහිත ප්‍රභේදයක් දැනටමත් පවතී."
+          }
+        }
+      }
+    },
     "A new chapter opens in an editor that saves as you type." : {
       "localizations" : {
         "en" : {
@@ -561,6 +673,38 @@
         }
       }
     },
+    "Add a genre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a genre"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේදයක් එක් කරන්න"
+          }
+        }
+      }
+    },
+    "Add genre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add genre"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේදය එක් කරන්න"
+          }
+        }
+      }
+    },
     "Add the novel to your library to find it again when chapters arrive." : {
       "localizations" : {
         "en" : {
@@ -589,6 +733,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පුස්තකාලයට එක් කරන්න"
+          }
+        }
+      }
+    },
+    "Add, rename, retire or bring back the genres writers choose from." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add, rename, retire or bring back the genres writers choose from."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛකයින් තෝරන ප්‍රභේද එක් කරන්න, නැවත නම් කරන්න, විශ්‍රාම ගන්වන්න හෝ නැවත ගෙන එන්න."
           }
         }
       }
@@ -669,6 +829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "සියලු භූමිකා"
+          }
+        }
+      }
+    },
+    "All states" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All states"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සියලු තත්ත්ව"
           }
         }
       }
@@ -913,6 +1089,22 @@
         }
       }
     },
+    "Author ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Author ID"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කතෘ හැඳුනුම්පත"
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "en" : {
@@ -1037,6 +1229,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මුරපදය වෙනස් කරන්න"
+          }
+        }
+      }
+    },
+    "Change reason" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change reason"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හේතුව වෙනස් කරන්න"
+          }
+        }
+      }
+    },
+    "Change the takedown reason" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the takedown reason"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවත් කිරීමේ හේතුව වෙනස් කරන්න"
+          }
+        }
+      }
+    },
+    "Change the takedown reason of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the takedown reason of %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ඉවත් කිරීමේ හේතුව වෙනස් කරන්න"
           }
         }
       }
@@ -1169,6 +1409,22 @@
         }
       }
     },
+    "Chapter not found" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter not found"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේදය හමු නොවීය"
+          }
+        }
+      }
+    },
     "Chapter text" : {
       "localizations" : {
         "en" : {
@@ -1213,6 +1469,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පරිච්ඡේද"
+          }
+        }
+      }
+    },
+    "Chapters and favorites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapters and favorites"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේද සහ ප්‍රියතම"
           }
         }
       }
@@ -1633,6 +1905,38 @@
         }
       }
     },
+    "Could not load genres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load genres"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේද පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not load novels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load novels"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතා පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
     "Could not load the saved version." : {
       "localizations" : {
         "en" : {
@@ -1661,6 +1965,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මෙම ගිණුම පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not load this chapter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load this chapter"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not load this novel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load this novel"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම නවකතාව පූරණය කළ නොහැකි විය"
           }
         }
       }
@@ -1825,6 +2161,22 @@
         }
       }
     },
+    "Could not refresh the genres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh the genres"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේද යාවත්කාලීන කළ නොහැකි විය"
+          }
+        }
+      }
+    },
     "Could not refresh the list" : {
       "localizations" : {
         "en" : {
@@ -1837,6 +2189,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ලැයිස්තුව නැවුම් කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not refresh the novels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh the novels"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතා යාවත්කාලීන කළ නොහැකි විය"
           }
         }
       }
@@ -1900,7 +2268,7 @@
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "මෙම නවකතාව නැවුම් කළ නොහැකි විය"
+            "value" : "මෙම නවකතාව යාවත්කාලීන කළ නොහැකි විය"
           }
         }
       }
@@ -2817,6 +3185,38 @@
         }
       }
     },
+    "Enter a name." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නමක් ඇතුළත් කරන්න."
+          }
+        }
+      }
+    },
+    "Enter a slug." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a slug."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ස්ලග් එකක් ඇතුළත් කරන්න."
+          }
+        }
+      }
+    },
     "Enter a title." : {
       "localizations" : {
         "en" : {
@@ -2961,6 +3361,22 @@
         }
       }
     },
+    "Every novel that has been published. Open one to read its chapters, take it down, or restore it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every novel that has been published. Open one to read its chapters, take it down, or restore it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පළ කර ඇති සෑම නවකතාවක්ම. පරිච්ඡේද කියවීමට, ඉවත් කිරීමට හෝ ප්‍රතිසාධනය කිරීමට එකක් විවෘත කරන්න."
+          }
+        }
+      }
+    },
     "Find accounts, change their roles, or disable them." : {
       "localizations" : {
         "en" : {
@@ -3021,6 +3437,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අකුරු වර්ගය"
+          }
+        }
+      }
+    },
+    "For example: copied from another author’s work" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: copied from another author’s work"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "උදාහරණයක් ලෙස: වෙනත් කතෘවරයෙකුගේ කෘතියකින් පිටපත් කර ඇත"
           }
         }
       }
@@ -3105,6 +3537,38 @@
         }
       }
     },
+    "Genres writers choose for their novels. Add new ones, rename them, or retire those that should no longer be chosen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genres writers choose for their novels. Add new ones, rename them, or retire those that should no longer be chosen."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛකයින් තම නවකතා සඳහා තෝරන ප්‍රභේද. නව ඒවා එක් කරන්න, නැවත නම් කරන්න, නැතහොත් තවදුරටත් තෝරා නොගත යුතු ඒවා විශ්‍රාම ගන්වන්න."
+          }
+        }
+      }
+    },
+    "Give a reason. The author sees it on their novel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give a reason. The author sees it on their novel."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හේතුවක් දෙන්න. කතෘට එය තම නවකතාවේ පෙනේ."
+          }
+        }
+      }
+    },
     "Give this chapter a title before publishing it." : {
       "localizations" : {
         "en" : {
@@ -3133,6 +3597,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ මුල් පිටුවට යන්න"
+          }
+        }
+      }
+    },
+    "ISBN" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISBN"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISBN"
           }
         }
       }
@@ -3273,6 +3753,22 @@
         }
       }
     },
+    "Keep the name to %lld characters or fewer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the name to %lld characters or fewer."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නම අක්ෂර %lld කට හෝ ඊට අඩුවෙන් තබන්න."
+          }
+        }
+      }
+    },
     "Keep the reason to %lld characters or fewer." : {
       "localizations" : {
         "en" : {
@@ -3285,6 +3781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "හේතුව අක්ෂර %lld කට හෝ ඊට අඩුවෙන් තබන්න."
+          }
+        }
+      }
+    },
+    "Keep the slug to %lld characters or fewer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the slug to %lld characters or fewer."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ස්ලග් එක අක්ෂර %lld කට හෝ ඊට අඩුවෙන් තබන්න."
           }
         }
       }
@@ -3333,6 +3845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අවසන් යාවත්කාලීනය"
+          }
+        }
+      }
+    },
+    "Latest chapter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest chapter"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවතම පරිච්ඡේදය"
           }
         }
       }
@@ -3657,6 +4185,22 @@
         }
       }
     },
+    "Lower-case letters and digits, with hyphens between words." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lower-case letters and digits, with hyphens between words."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කුඩා අකුරු සහ ඉලක්කම්, වචන අතර හයිෆන් සමඟ."
+          }
+        }
+      }
+    },
     "Manage %@" : {
       "localizations" : {
         "en" : {
@@ -3669,22 +4213,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ කළමනාකරණය කරන්න"
-          }
-        }
-      }
-    },
-    "Manage accounts and writer requests. Administration does not include reading or writing." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage accounts and writer requests. Administration does not include reading or writing."
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ගිණුම් සහ ලේඛක ඉල්ලීම් කළමනාකරණය කරන්න. පරිපාලනයට කියවීම හෝ ලිවීම ඇතුළු නොවේ."
           }
         }
       }
@@ -3705,6 +4233,22 @@
         }
       }
     },
+    "Manage accounts, writer requests, published novels and genres. Administration does not include reading or writing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage accounts, writer requests, published novels and genres. Administration does not include reading or writing."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම්, ලේඛක ඉල්ලීම්, පළ කළ නවකතා සහ ප්‍රභේද කළමනාකරණය කරන්න. පරිපාලනයට කියවීම හෝ ලිවීම ඇතුළු නොවේ."
+          }
+        }
+      }
+    },
     "Member since" : {
       "localizations" : {
         "en" : {
@@ -3717,6 +4261,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "සාමාජිකත්වය ආරම්භය"
+          }
+        }
+      }
+    },
+    "Moderation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderation"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මධ්‍යස්ථකරණය"
           }
         }
       }
@@ -3865,6 +4425,38 @@
         }
       }
     },
+    "New genres appear at the end of the list. The slug is permanent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New genres appear at the end of the list. The slug is permanent."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නව ප්‍රභේද ලැයිස්තුවේ අගට එක් වේ. ස්ලග් එක ස්ථිරයි."
+          }
+        }
+      }
+    },
+    "New name for %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New name for %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ සඳහා නව නම"
+          }
+        }
+      }
+    },
     "New novel" : {
       "localizations" : {
         "en" : {
@@ -3929,6 +4521,22 @@
         }
       }
     },
+    "Next chapter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next chapter"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඊළඟ පරිච්ඡේදය"
+          }
+        }
+      }
+    },
     "No account is named %@." : {
       "localizations" : {
         "en" : {
@@ -3957,6 +4565,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අනුමත ඉල්ලීම් නැත"
+          }
+        }
+      }
+    },
+    "No chapters are published right now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No chapters are published right now"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "දැනට පළ කළ පරිච්ඡේද නැත"
           }
         }
       }
@@ -4009,6 +4633,22 @@
         }
       }
     },
+    "No genres yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No genres yet"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "තවම ප්‍රභේද නැත"
+          }
+        }
+      }
+    },
     "No novels match" : {
       "localizations" : {
         "en" : {
@@ -4025,6 +4665,22 @@
         }
       }
     },
+    "No novels match these filters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No novels match these filters"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පෙරහන්වලට ගැළපෙන නවකතා නැත"
+          }
+        }
+      }
+    },
     "No novels yet" : {
       "localizations" : {
         "en" : {
@@ -4037,6 +4693,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "තවම නවකතා නැත"
+          }
+        }
+      }
+    },
+    "No published novel has this ID. Novels that were never published do not appear in administration." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No published novel has this ID. Novels that were never published do not appear in administration."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම හැඳුනුම්පත සහිත පළ කළ නවකතාවක් නැත. කිසිදා පළ නොකළ නවකතා පරිපාලනයේ නොපෙනේ."
+          }
+        }
+      }
+    },
+    "No published novels yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No published novels yet"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "තවම පළ කළ නවකතා නැත"
           }
         }
       }
@@ -4169,6 +4857,38 @@
         }
       }
     },
+    "Novel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novel"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාව"
+          }
+        }
+      }
+    },
+    "Novel ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novel ID"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතා හැඳුනුම්පත"
+          }
+        }
+      }
+    },
     "Novel details saved. Readers see the changes at once." : {
       "localizations" : {
         "en" : {
@@ -4229,6 +4949,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවකතා"
+          }
+        }
+      }
+    },
+    "Novels appear here once their first chapter is published. Drafts never do." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novels appear here once their first chapter is published. Drafts never do."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පළමු පරිච්ඡේදය පළ කළ පසු නවකතා මෙහි පෙනේ. කෙටුම්පත් කිසිවිටෙක නොපෙනේ."
           }
         }
       }
@@ -4297,6 +5033,22 @@
         }
       }
     },
+    "Only published text is shown; drafts and unpublished edits stay private to the author." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only published text is shown; drafts and unpublished edits stay private to the author."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පෙන්වන්නේ පළ කළ පාඨය පමණි; කෙටුම්පත් සහ පළ නොකළ සංස්කරණ කතෘට පමණක් පෞද්ගලික වේ."
+          }
+        }
+      }
+    },
     "Only you can see this chapter until you publish it." : {
       "localizations" : {
         "en" : {
@@ -4309,6 +5061,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබ ප්‍රකාශයට පත් කරන තුරු මෙම පරිච්ඡේදය ඔබට පමණක් පෙනේ."
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ විවෘත කරන්න"
           }
         }
       }
@@ -4489,6 +5257,22 @@
         }
       }
     },
+    "Previous chapter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous chapter"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පෙර පරිච්ඡේදය"
+          }
+        }
+      }
+    },
     "Profile" : {
       "localizations" : {
         "en" : {
@@ -4665,6 +5449,22 @@
         }
       }
     },
+    "Published chapters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published chapters"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පළ කළ පරිච්ඡේද"
+          }
+        }
+      }
+    },
     "Published novels appear here as soon as writers release their first chapter." : {
       "localizations" : {
         "en" : {
@@ -4709,6 +5509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවකතාව ඉවත් කර ඇති අතරතුර ප්‍රකාශනය අක්‍රියයි."
+          }
+        }
+      }
+    },
+    "Read chapter %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read chapter %lld, %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld වන පරිච්ඡේදය, %2$@ කියවන්න"
           }
         }
       }
@@ -4809,6 +5625,22 @@
         }
       }
     },
+    "Readers can open the novel and its published chapters again, and it returns to the catalog and to readers’ libraries. The author can publish again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers can open the novel and its published chapters again, and it returns to the catalog and to readers’ libraries. The author can publish again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට නවකතාව සහ එහි පළ කළ පරිච්ඡේද නැවත විවෘත කළ හැකි අතර, එය නාමාවලියට සහ පාඨකයන්ගේ පුස්තකාලවලට නැවත පැමිණේ. කතෘට නැවත පළ කළ හැක."
+          }
+        }
+      }
+    },
     "Readers can open this chapter right away, as chapter %lld." : {
       "localizations" : {
         "en" : {
@@ -4869,6 +5701,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පාඨකයන්ට දැනට එය විවෘත කළ නොහැක. ඔබට සංස්කරණය දිගටම කළ හැකි නමුත්, පරිපාලකයෙක් එය යථා තත්ත්වයට පත් කරන තුරු ප්‍රකාශනය අක්‍රියයි."
+          }
+        }
+      }
+    },
+    "Readers cannot open this novel or its chapters, and it is left out of the catalog and libraries. The author can still edit it but cannot publish until it is restored." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers cannot open this novel or its chapters, and it is left out of the catalog and libraries. The author can still edit it but cannot publish until it is restored."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට මෙම නවකතාව හෝ එහි පරිච්ඡේද විවෘත කළ නොහැකි අතර, එය නාමාවලියෙන් සහ පුස්තකාලවලින් ඉවත් කර ඇත. කතෘට තවමත් එය සංස්කරණය කළ හැකි නමුත් ප්‍රතිසාධනය කරන තෙක් පළ කළ නොහැක."
+          }
+        }
+      }
+    },
+    "Readers lose access at once. The author sees the reason on their novel and cannot publish until an administrator restores it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readers lose access at once. The author sees the reason on their novel and cannot publish until an administrator restores it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට වහාම ප්‍රවේශය අහිමි වේ. කතෘට තම නවකතාවේ හේතුව පෙනෙන අතර පරිපාලකයෙකු ප්‍රතිසාධනය කරන තෙක් පළ කළ නොහැක."
           }
         }
       }
@@ -5045,6 +5909,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "හේතුව (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Reason shown to the author" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason shown to the author"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කතෘට පෙන්වන හේතුව"
           }
         }
       }
@@ -5241,6 +6121,38 @@
         }
       }
     },
+    "Remove control or invisible formatting characters (line breaks and tabs are fine)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove control or invisible formatting characters (line breaks and tabs are fine)."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාලන හෝ අදෘශ්‍යමාන හැඩතල අක්ෂර ඉවත් කරන්න (පේළි බිඳීම් සහ ටැබ් කමක් නැත)."
+          }
+        }
+      }
+    },
+    "Remove control or invisible formatting characters." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove control or invisible formatting characters."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාලන හෝ අදෘශ්‍යමාන හැඩතල අක්ෂර ඉවත් කරන්න."
+          }
+        }
+      }
+    },
     "Remove cover" : {
       "localizations" : {
         "en" : {
@@ -5385,6 +6297,38 @@
         }
       }
     },
+    "Rename" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නැවත නම් කරන්න"
+          }
+        }
+      }
+    },
+    "Rename %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ නැවත නම් කරන්න"
+          }
+        }
+      }
+    },
     "Request pending" : {
       "localizations" : {
         "en" : {
@@ -5465,6 +6409,54 @@
         }
       }
     },
+    "Restore" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රතිසාධනය කරන්න"
+          }
+        }
+      }
+    },
+    "Restore %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ප්‍රතිසාධනය කරන්න"
+          }
+        }
+      }
+    },
+    "Restore %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore %@?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ප්‍රතිසාධනය කරන්නද?"
+          }
+        }
+      }
+    },
     "Restore it" : {
       "localizations" : {
         "en" : {
@@ -5477,6 +6469,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "එය නැවත ලබා ගන්න"
+          }
+        }
+      }
+    },
+    "Retire %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire %@?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ විශ්‍රාම ගන්වන්නද?"
+          }
+        }
+      }
+    },
+    "Retire genre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire genre"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේදය විශ්‍රාම ගන්වන්න"
+          }
+        }
+      }
+    },
+    "Retired" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retired"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "විශ්‍රාමික"
           }
         }
       }
@@ -5529,6 +6569,22 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සුරකින්න"
+          }
+        }
+      }
+    },
     "Save changes" : {
       "localizations" : {
         "en" : {
@@ -5573,6 +6629,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පැතිකඩ සුරකින්න"
+          }
+        }
+      }
+    },
+    "Save reason" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save reason"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හේතුව සුරකින්න"
           }
         }
       }
@@ -5641,6 +6713,22 @@
         }
       }
     },
+    "Search by title or author, or enter a novel or author ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by title or author, or enter a novel or author ID"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මාතෘකාව හෝ කතෘ අනුව සොයන්න, නැතහොත් නවකතා හෝ කතෘ හැඳුනුම්පතක් ඇතුළත් කරන්න"
+          }
+        }
+      }
+    },
     "Search by username, name, or email" : {
       "localizations" : {
         "en" : {
@@ -5653,6 +6741,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පරිශීලක නාමය, නම හෝ ඊමේල් අනුව සොයන්න"
+          }
+        }
+      }
+    },
+    "Search published novels, read their chapters, take them down or restore them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search published novels, read their chapters, take them down or restore them."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පළ කළ නවකතා සොයා, ඒවායේ පරිච්ඡේද කියවා, ඒවා ඉවත් කරන්න හෝ ප්‍රතිසාධනය කරන්න."
           }
         }
       }
@@ -5977,6 +7081,38 @@
         }
       }
     },
+    "Slice of Life" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slice of Life"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "එදිනෙදා ජීවිතය"
+          }
+        }
+      }
+    },
+    "Slug" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slug"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ස්ලග්"
+          }
+        }
+      }
+    },
     "Smaller text" : {
       "localizations" : {
         "en" : {
@@ -6265,6 +7401,54 @@
         }
       }
     },
+    "Take down" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take down"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවත් කරන්න"
+          }
+        }
+      }
+    },
+    "Take down %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take down %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ඉවත් කරන්න"
+          }
+        }
+      }
+    },
+    "Take down %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take down %@?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ඉවත් කරන්නද?"
+          }
+        }
+      }
+    },
     "Taken down" : {
       "localizations" : {
         "en" : {
@@ -6293,6 +7477,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඉවත් කළේ %@"
+          }
+        }
+      }
+    },
+    "Taken down by %@ on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken down by %@ on %@."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ දින %1$@ විසින් ඉවත් කරන ලදී."
+          }
+        }
+      }
+    },
+    "Taken down." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken down."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවත් කර ඇත."
+          }
+        }
+      }
+    },
+    "Taking the novel down hides it from readers at once. Favorites, reading progress, and chapters are kept, so restoring it brings everything back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taking the novel down hides it from readers at once. Favorites, reading progress, and chapters are kept, so restoring it brings everything back."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාව ඉවත් කිරීම එය වහාම පාඨකයන්ගෙන් සඟවයි. ප්‍රියතම, කියවීමේ ප්‍රගතිය සහ පරිච්ඡේද තබා ගන්නා බැවින්, ප්‍රතිසාධනය කිරීමෙන් සියල්ල නැවත ලැබේ."
           }
         }
       }
@@ -6361,6 +7593,22 @@
         }
       }
     },
+    "The author has unpublished or deleted every chapter. Readers cannot open this novel until one is published again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The author has unpublished or deleted every chapter. Readers cannot open this novel until one is published again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කතෘ සියලු පරිච්ඡේද පළ කිරීම ඉවත් කර හෝ මකා ඇත. එකක් නැවත පළ කරන තෙක් පාඨකයන්ට මෙම නවකතාව විවෘත කළ නොහැක."
+          }
+        }
+      }
+    },
     "The change could not be saved." : {
       "localizations" : {
         "en" : {
@@ -6409,6 +7657,38 @@
         }
       }
     },
+    "The genre could not be added." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The genre could not be added."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේදය එක් කළ නොහැකි විය."
+          }
+        }
+      }
+    },
+    "The genre is now called “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The genre is now called “%@”."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රභේදය දැන් “%@” ලෙස හැඳින්වේ."
+          }
+        }
+      }
+    },
     "The image is deleted. Readers see a generated cover until you add another." : {
       "localizations" : {
         "en" : {
@@ -6453,6 +7733,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අවසන් සක්‍රිය පරිපාලකට පරිපාලක ප්‍රවේශය අහිමි කළ හෝ අක්‍රිය කළ නොහැක."
+          }
+        }
+      }
+    },
+    "The novel could not be restored." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The novel could not be restored."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාව ප්‍රතිසාධනය කළ නොහැකි විය."
+          }
+        }
+      }
+    },
+    "The novel could not be taken down." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The novel could not be taken down."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාව ඉවත් කළ නොහැකි විය."
+          }
+        }
+      }
+    },
+    "The novel is restored. Readers can open it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The novel is restored. Readers can open it again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාව ප්‍රතිසාධනය කළා. පාඨකයන්ට එය නැවත විවෘත කළ හැක."
+          }
+        }
+      }
+    },
+    "The novel is taken down. Readers can no longer open it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The novel is taken down. Readers can no longer open it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාව ඉවත් කළා. පාඨකයන්ට තවදුරටත් එය විවෘත කළ නොහැක."
           }
         }
       }
@@ -6553,6 +7897,22 @@
         }
       }
     },
+    "The takedown reason was updated." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The takedown reason was updated."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවත් කිරීමේ හේතුව යාවත්කාලීන කළා."
+          }
+        }
+      }
+    },
     "Their roles stay as they are. They can see the reason on their Become a writer page." : {
       "localizations" : {
         "en" : {
@@ -6644,7 +8004,23 @@
         "si" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "මෙම පරිච්ඡේදයේ පෙළක් නැත."
+            "value" : "මෙම පරිච්ඡේදයේ පාඨයක් නැත."
+          }
+        }
+      }
+    },
+    "This chapter is not published, or the novel is not available to administrators." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This chapter is not published, or the novel is not available to administrators."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පරිච්ඡේදය පළ කර නැත, නැතහොත් නවකතාව පරිපාලකයින්ට ලබා ගත නොහැක."
           }
         }
       }
@@ -6709,6 +8085,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මෙම ගොනුව හිස්ය. වෙනත් රූපයක් තෝරන්න."
+          }
+        }
+      }
+    },
+    "This genre no longer exists. The list was reloaded." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This genre no longer exists. The list was reloaded."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම ප්‍රභේදය තවදුරටත් නොපවතී. ලැයිස්තුව නැවත පූරණය කළා."
           }
         }
       }
@@ -7545,6 +8937,22 @@
         }
       }
     },
+    "Use lower-case letters and digits, with single hyphens between words." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use lower-case letters and digits, with single hyphens between words."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කුඩා අකුරු සහ ඉලක්කම් භාවිත කරන්න, වචන අතර තනි හයිෆන් සමඟ."
+          }
+        }
+      }
+    },
     "Use up to %lld tags." : {
       "localizations" : {
         "en" : {
@@ -7557,6 +8965,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ටැග් %lld ක් දක්වා භාවිත කරන්න."
+          }
+        }
+      }
+    },
+    "Used by %lld novels" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used by %lld novel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Used by %lld novels"
+                }
+              }
+            }
+          }
+        },
+        "si" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "නවකතා %lld ක් භාවිත කරයි"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "නවකතා %lld ක් භාවිත කරයි"
+                }
+              }
+            }
           }
         }
       }
@@ -7653,6 +9101,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පාඨකයෙකු ලෙස බලන්න"
+          }
+        }
+      }
+    },
+    "Visible to readers. No administrator has acted on this novel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible to readers. No administrator has acted on this novel."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට පෙනේ. කිසිදු පරිපාලකයෙකු මෙම නවකතාව සම්බන්ධයෙන් ක්‍රියා කර නැත."
+          }
+        }
+      }
+    },
+    "Visible to readers. Restored by %@ on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible to readers. Restored by %@ on %@."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයන්ට පෙනේ. %2$@ දින %1$@ විසින් ප්‍රතිසාධනය කරන ලදී."
           }
         }
       }
@@ -7813,6 +9293,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ලේඛකයින් නවකතා නිර්මාණය කර පරිච්ඡේදයෙන් පරිච්ඡේදය ප්‍රකාශයට පත් කරයි. සෑම ඉල්ලීමක්ම පරිපාලකයෙකු සමාලෝචනය කරයි."
+          }
+        }
+      }
+    },
+    "Writers pick from this list when they describe a novel. Add the first genre with the form above." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writers pick from this list when they describe a novel. Add the first genre with the form above."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛකයින් නවකතාවක් විස්තර කරන විට මෙම ලැයිස්තුවෙන් තෝරති. ඉහත පෝරමයෙන් පළමු ප්‍රභේදය එක් කරන්න."
           }
         }
       }
@@ -8153,6 +9649,22 @@
         }
       }
     },
+    "“%@” is back. Writers can choose it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is back. Writers can choose it again."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” නැවත පැමිණ ඇත. ලේඛකයින්ට එය නැවත තෝරා ගත හැක."
+          }
+        }
+      }
+    },
     "“%@” is published. Readers see it now." : {
       "localizations" : {
         "en" : {
@@ -8169,6 +9681,22 @@
         }
       }
     },
+    "“%@” is retired. Writers can no longer choose it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is retired. Writers can no longer choose it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” විශ්‍රාම ගන්වා ඇත. ලේඛකයින්ට තවදුරටත් එය තෝරා ගත නොහැක."
+          }
+        }
+      }
+    },
     "“%@” is unpublished and hidden from readers." : {
       "localizations" : {
         "en" : {
@@ -8181,6 +9709,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” ප්‍රකාශනයෙන් ඉවත් කර පාඨකයන්ගෙන් සඟවා ඇත."
+          }
+        }
+      }
+    },
+    "“%@” was added. Writers can choose it now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was added. Writers can choose it now."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” එක් කළා. ලේඛකයින්ට දැන් එය තෝරා ගත හැක."
           }
         }
       }

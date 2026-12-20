@@ -60,8 +60,21 @@ public enum AdminRules {
         text.unicodeScalars.count
     }
 
-    /// Text trimmed of leading and trailing whitespace and line breaks.
+    /// Whitespace as the services' Python `str.split()` and `strip()` see
+    /// it: the Unicode White_Space characters plus U+001C–U+001F.
+    public static func isServiceWhitespace(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.isWhitespace || (0x1C...0x1F).contains(scalar.value)
+    }
+
+    /// Text trimmed of leading and trailing whitespace, by code point, as
+    /// the services trim it.
     public static func trimmed(_ text: String) -> String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let scalars = Array(text.unicodeScalars)
+        guard let first = scalars.firstIndex(where: { !isServiceWhitespace($0) }),
+              let last = scalars.lastIndex(where: { !isServiceWhitespace($0) })
+        else { return "" }
+        var view = String.UnicodeScalarView()
+        view.append(contentsOf: scalars[first...last])
+        return String(view)
     }
 }

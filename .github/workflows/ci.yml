@@ -163,6 +163,23 @@ jobs:
             -AppleLanguages "(si)" -AppleLocale si_LK
           sleep 5
           xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/36-chapter-editor-si.png
+          admin() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=admin; }
+          admin 37-admin-users SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users
+          admin 38-admin-user SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:nila
+          admin 39-admin-user-confirm-disable SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:nila \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_USER_CHANGE=disable
+          admin 40-admin-user-last-admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:ana \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_USER_CHANGE=disable-sent
+          admin 41-admin-requests SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=requests
+          admin 42-admin-request-reject SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=requests \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_RESOLVE=reject:11
+          admin 43-admin-users-error SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN_LIST=error
+          # Users in Sinhala.
+          env SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users \
+            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
+            -AppleLanguages "(si)" -AppleLocale si_LK
+          sleep 5
+          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/44-admin-users-si.png
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

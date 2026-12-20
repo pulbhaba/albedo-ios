@@ -46,11 +46,16 @@ final class AppModel {
     var libraryPath: [NovelsRoute] = []
     /// The screens pushed on the My novels tab (a novel's page, New novel).
     var writerPath: [WriterRoute] = []
+    /// The screens pushed on the Admin tab.
+    var adminPath: [AdminRoute] = []
+    /// Pending writer requests, for the Admin tab's badge.
+    private(set) var pendingRequests = PendingRequestCount()
 
     private(set) var sessions: SessionManager?
     private(set) var accounts: AccountService?
     private(set) var novels: NovelsService?
     private(set) var manuscripts: ManuscriptsService?
+    private(set) var admin: AdminService?
     /// The filters the catalog starts with.
     let initialCatalogFilters: CatalogFilters
     /// Whether the next sign-in must show the hosted login form.
@@ -88,6 +93,7 @@ final class AppModel {
         accounts = AccountService(configuration: configuration, session: sessions, transport: services.transport)
         novels = NovelsService(configuration: configuration, session: sessions)
         manuscripts = ManuscriptsService(configuration: configuration, session: sessions)
+        admin = AdminService(configuration: configuration, session: sessions)
         if let session = sessions.initialSession, sessions.initialSessionNeedsRefresh {
             state = .restoring
             Task { await self.renewRestoredSession(session) }
@@ -100,13 +106,7 @@ final class AppModel {
         if let area = services.initialArea {
             open(area)
         }
-        if session.map({ AppArea.novels.isAllowed(for: $0.roles) }) == true {
-            novelsPath = services.initialNovelsPath
-            libraryPath = services.initialLibraryPath
-        }
-        if session.map({ AppArea.myNovels.isAllowed(for: $0.roles) }) == true {
-            writerPath = services.initialWriterPath
-        }
+        openInitialScreens(services)
         changesTask = Task { [weak self, changes = sessions.changes] in
             for await change in changes {
                 self?.apply(change)
@@ -247,7 +247,10 @@ final class AppModel {
     private func signedIn(_ session: Session) {
         let wasSignedIn = self.session != nil
         // Unpublished covers of another account never stay in memory.
-        if self.session?.username != session.username { OwnerCoverCache.removeAll() }
+        if self.session?.username != session.username {
+            OwnerCoverCache.removeAll()
+            pendingRequests.reset()
+        }
         state = .signedIn(session)
         if !wasSignedIn || !selectedArea.isAllowed(for: session.roles) {
             selectedArea = AppArea.start(for: session.roles)
@@ -260,6 +263,11 @@ final class AppModel {
         // Writer screens need `ROLE_EDITOR`.
         if !AppArea.myNovels.isAllowed(for: session.roles) {
             writerPath = []
+        }
+        // Administration screens need `ROLE_ADMIN`.
+        if !AppArea.admin.isAllowed(for: session.roles) {
+            adminPath = []
+            pendingRequests.reset()
         }
     }
 
@@ -274,6 +282,8 @@ final class AppModel {
             novelsPath = []
             libraryPath = []
             writerPath = []
+            adminPath = []
+            pendingRequests.reset()
             switch reason {
             case .signedOut: notice = nil
             case .expired: notice = .sessionExpired
@@ -296,6 +306,8 @@ extension AppModel {
         var initialLibraryPath: [NovelsRoute] = []
         /// My novels screens to open at launch (Debug fixtures for screenshots).
         var initialWriterPath: [WriterRoute] = []
+        /// Admin screens to open at launch (Debug fixtures for screenshots).
+        var initialAdminPath: [AdminRoute] = []
         /// Catalog filters at launch (Debug fixtures for screenshots).
         var initialCatalogFilters = CatalogFilters()
         /// Where small preferences live, such as the sign-in prompt flag.
@@ -310,6 +322,46 @@ extension AppModel {
             let keychain = KeychainTokenStore()
             keychain.clearOnFirstLaunch()
             return Services(transport: URLSessionTransport(), store: keychain)
+        }
+    }
+}
+
+extension AppModel {
+    // MARK: Admin
+
+    /// Loads the number of pending writer requests for the Admin tab. A
+    /// failed count keeps the last known one.
+    func refreshPendingRequests() async {
+        guard let admin, let session, AppArea.admin.isAllowed(for: session.roles) else { return }
+        let request = pendingRequests.load()
+        do {
+            let requests = try await admin.writerRequests(status: .pending)
+            guard self.session?.username == session.username else { return }
+            pendingRequests.receive(requests, for: request)
+        } catch {
+            // The badge keeps the last known number.
+        }
+    }
+
+    /// The Pending list just loaded with `count` requests.
+    func pendingRequestsLoaded(_ count: Int) {
+        pendingRequests.set(count)
+    }
+
+    // MARK: Launch
+
+    /// The screens Debug fixtures open at launch, on the tabs the roles allow.
+    private func openInitialScreens(_ services: Services) {
+        guard let roles = session?.roles else { return }
+        if AppArea.novels.isAllowed(for: roles) {
+            novelsPath = services.initialNovelsPath
+            libraryPath = services.initialLibraryPath
+        }
+        if AppArea.myNovels.isAllowed(for: roles) {
+            writerPath = services.initialWriterPath
+        }
+        if AppArea.admin.isAllowed(for: roles) {
+            adminPath = services.initialAdminPath
         }
     }
 }

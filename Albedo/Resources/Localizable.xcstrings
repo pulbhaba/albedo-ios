@@ -1,6 +1,70 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is now a writer. The role applies at their next sign-in or session refresh." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is now a writer. The role applies at their next sign-in or session refresh."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ දැන් ලේඛකයෙකි. භූමිකාව ඊළඟ පුරනයේදී හෝ සැසි යාවත්කාලීනයේදී ක්‍රියාත්මක වේ."
+          }
+        }
+      }
+    },
+    "%@ role for %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ role for %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ සඳහා %1$@ භූමිකාව"
+          }
+        }
+      }
+    },
+    "%@ will no longer be able to manage accounts or writer requests after their session refreshes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will no longer be able to manage accounts or writer requests after their session refreshes."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සැසිය යාවත්කාලීන වූ පසු %@ ට තවදුරටත් ගිණුම් හෝ ලේඛක ඉල්ලීම් කළමනාකරණය කළ නොහැක."
+          }
+        }
+      }
+    },
+    "%@ will not be able to sign in. Their current session ends when it next refreshes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will not be able to sign in. Their current session ends when it next refreshes."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ට පුරනය විය නොහැක. ඔවුන්ගේ වත්මන් සැසිය ඊළඟ යාවත්කාලීනයේදී අවසන් වේ."
+          }
+        }
+      }
+    },
     "%lld chapters" : {
       "localizations" : {
         "en" : {
@@ -93,6 +157,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld න් %1$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld characters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld characters"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අක්ෂර %2$lld න් %1$lld"
+          }
+        }
+      }
+    },
+    "%lld pending writer requests" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pending writer request"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pending writer requests"
+                }
+              }
+            }
+          }
+        },
+        "si" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "පොරොත්තු ලේඛක ඉල්ලීම් %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "පොරොත්තු ලේඛක ඉල්ලීම් %lld"
+                }
+              }
+            }
           }
         }
       }
@@ -265,6 +385,22 @@
         }
       }
     },
+    "A disabled account cannot sign in or refresh its session." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A disabled account cannot sign in or refresh its session."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අක්‍රිය ගිණුමකට පුරනය වීමට හෝ සැසිය යාවත්කාලීන කිරීමට නොහැක."
+          }
+        }
+      }
+    },
     "A new chapter opens in an editor that saves as you type." : {
       "localizations" : {
         "en" : {
@@ -341,6 +477,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ගිණුම"
+          }
+        }
+      }
+    },
+    "Account enabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account enabled"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම සක්‍රියයි"
+          }
+        }
+      }
+    },
+    "Account enabled for %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account enabled for %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ සඳහා ගිණුම සක්‍රියයි"
+          }
+        }
+      }
+    },
+    "Account not found" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account not found"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම හමු නොවීය"
+          }
+        }
+      }
+    },
+    "Accounts appear here once people sign up." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts appear here once people sign up."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අය ලියාපදිංචි වූ පසු ගිණුම් මෙහි පෙනේ."
           }
         }
       }
@@ -453,6 +653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "සියලු ප්‍රභේද"
+          }
+        }
+      }
+    },
+    "All roles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All roles"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සියලු භූමිකා"
           }
         }
       }
@@ -601,6 +817,102 @@
         }
       }
     },
+    "Approve" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අනුමත කරන්න"
+          }
+        }
+      }
+    },
+    "Approve %@ as a writer?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve %@ as a writer?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ලේඛකයෙකු ලෙස අනුමත කරන්නද?"
+          }
+        }
+      }
+    },
+    "Approve a request to give the reader writer access. Their other roles are kept, and the new role applies at their next sign-in or session refresh." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve a request to give the reader writer access. Their other roles are kept, and the new role applies at their next sign-in or session refresh."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයාට ලේඛක ප්‍රවේශය දීමට ඉල්ලීමක් අනුමත කරන්න. ඔවුන්ගේ අනෙක් භූමිකා තබා ගන්නා අතර, නව භූමිකාව ඊළඟ පුරනයේදී හෝ සැසි යාවත්කාලීනයේදී ක්‍රියාත්මක වේ."
+          }
+        }
+      }
+    },
+    "Approve or reject readers who asked to write." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve or reject readers who asked to write."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලිවීමට ඉල්ලූ පාඨකයන් අනුමත කරන්න හෝ ප්‍රතික්ෂේප කරන්න."
+          }
+        }
+      }
+    },
+    "Approve the writer request from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve the writer request from %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ගේ ලේඛක ඉල්ලීම අනුමත කරන්න"
+          }
+        }
+      }
+    },
+    "Approved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අනුමතයි"
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "en" : {
@@ -645,6 +957,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවකතා පිරික්සන්න"
+          }
+        }
+      }
+    },
+    "Browse the catalog, read published chapters, and keep a library." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse the catalog, read published chapters, and keep a library."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නාමාවලිය පිරික්සීම, පළ කළ පරිච්ඡේද කියවීම සහ පුස්තකාලයක් තබා ගැනීම."
           }
         }
       }
@@ -709,6 +1037,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මුරපදය වෙනස් කරන්න"
+          }
+        }
+      }
+    },
+    "Changes apply when this person next signs in or their session refreshes. Until then, their current session keeps its old roles and access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes apply when this person next signs in or their session refreshes. Until then, their current session keeps its old roles and access."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පුද්ගලයා ඊළඟට පුරනය වූ විට හෝ ඔවුන්ගේ සැසිය යාවත්කාලීන වූ විට වෙනස්කම් ක්‍රියාත්මක වේ. එතෙක් ඔවුන්ගේ වත්මන් සැසිය පැරණි භූමිකා සහ ප්‍රවේශය තබා ගනී."
           }
         }
       }
@@ -1305,6 +1649,54 @@
         }
       }
     },
+    "Could not load this account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load this account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම ගිණුම පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not load users" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load users"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලකයින් පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not load writer requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load writer requests"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ඉල්ලීම් පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
     "Could not load your account" : {
       "localizations" : {
         "en" : {
@@ -1445,6 +1837,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ලැයිස්තුව නැවුම් කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not refresh the users" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh the users"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලකයින් යාවත්කාලීන කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not refresh the writer requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh the writer requests"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ඉල්ලීම් යාවත්කාලීන කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not refresh this account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh this account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම ගිණුම යාවත්කාලීන කළ නොහැකි විය"
           }
         }
       }
@@ -1737,6 +2177,22 @@
         }
       }
     },
+    "Create novels and write, publish, and edit their own chapters. Does not include reading other novels." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create novels and write, publish, and edit their own chapters. Does not include reading other novels."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතා සාදා තමන්ගේම පරිච්ඡේද ලිවීම, පළ කිරීම සහ සංස්කරණය. වෙනත් නවකතා කියවීම ඇතුළු නොවේ."
+          }
+        }
+      }
+    },
     "Create your account" : {
       "localizations" : {
         "en" : {
@@ -1765,6 +2221,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබේ පළමු නවකතාව සාදන්න"
+          }
+        }
+      }
+    },
+    "Created" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සාදන ලද්දේ"
           }
         }
       }
@@ -1865,6 +2337,22 @@
         }
       }
     },
+    "Decisions on writer requests are listed here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decisions on writer requests are listed here."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ඉල්ලීම් පිළිබඳ තීරණ මෙහි ලැයිස්තුගත වේ."
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "en" : {
@@ -1957,6 +2445,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "නවකතාව මැකීමෙන් සියලු පරිච්ඡේද, සුරැකි සියලු සංස්කරණ සහ පාඨකයන්ගේ පුස්තකාල ඇතුළු කිරීම් ඉවත් වේ. මෙය අහෝසි කළ නොහැක."
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "විස්තර"
+          }
+        }
+      }
+    },
+    "Disable account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම අක්‍රිය කරන්න"
+          }
+        }
+      }
+    },
+    "Disable this account?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable this account?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම ගිණුම අක්‍රිය කරන්නද?"
+          }
+        }
+      }
+    },
+    "Disabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabled"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අක්‍රිය"
+          }
+        }
+      }
+    },
+    "Disabled only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabled only"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අක්‍රිය පමණි"
           }
         }
       }
@@ -2089,6 +2657,22 @@
         }
       }
     },
+    "Each role is separate; none includes another." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each role is separate; none includes another."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සෑම භූමිකාවක්ම වෙනම ය; කිසිවක් තවත් එකක් ඇතුළු නොකරයි."
+          }
+        }
+      }
+    },
     "Each tag must be %lld characters or fewer." : {
       "localizations" : {
         "en" : {
@@ -2137,6 +2721,22 @@
         }
       }
     },
+    "Email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "විද්‍යුත් තැපෑල"
+          }
+        }
+      }
+    },
     "Email address" : {
       "localizations" : {
         "en" : {
@@ -2149,6 +2749,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "විද්‍යුත් තැපැල් ලිපිනය"
+          }
+        }
+      }
+    },
+    "Enabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සක්‍රිය"
+          }
+        }
+      }
+    },
+    "Enabled and disabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled and disabled"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සක්‍රිය සහ අක්‍රිය"
+          }
+        }
+      }
+    },
+    "Enabled only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled only"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සක්‍රිය පමණි"
           }
         }
       }
@@ -2309,6 +2957,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ පරිශීලක නාමය ඇතුළු කරන්න. ගිණුම තිබේ නම්, මුරපදය යළි සැකසීමට සබැඳියක් එහි විද්‍යුත් තැපැල් ලිපිනයට යවන්නෙමු."
+          }
+        }
+      }
+    },
+    "Find accounts, change their roles, or disable them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find accounts, change their roles, or disable them."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම් සොයා, ඒවායේ භූමිකා වෙනස් කරන්න, නැතහොත් ඒවා අක්‍රිය කරන්න."
+          }
+        }
+      }
+    },
+    "Find accounts, see their roles, and open an account to change its roles or disable it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find accounts, see their roles, and open an account to change its roles or disable it."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම් සොයා, ඒවායේ භූමිකා බලා, භූමිකා වෙනස් කිරීමට හෝ අක්‍රිය කිරීමට ගිණුමක් විවෘත කරන්න."
           }
         }
       }
@@ -2593,6 +3273,22 @@
         }
       }
     },
+    "Keep the reason to %lld characters or fewer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the reason to %lld characters or fewer."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හේතුව අක්ෂර %lld කට හෝ ඊට අඩුවෙන් තබන්න."
+          }
+        }
+      }
+    },
     "Larger text" : {
       "localizations" : {
         "en" : {
@@ -2621,6 +3317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අවසන් නම (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Last updated" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අවසන් යාවත්කාලීනය"
           }
         }
       }
@@ -2753,6 +3465,22 @@
         }
       }
     },
+    "Loading account…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading account…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම පූරණය වෙමින්…"
+          }
+        }
+      }
+    },
     "Loading chapter…" : {
       "localizations" : {
         "en" : {
@@ -2849,6 +3577,38 @@
         }
       }
     },
+    "Loading users…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading users…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලකයින් පූරණය වෙමින්…"
+          }
+        }
+      }
+    },
+    "Loading writer requests…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading writer requests…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ඉල්ලීම් පූරණය වෙමින්…"
+          }
+        }
+      }
+    },
     "Loading your library…" : {
       "localizations" : {
         "en" : {
@@ -2877,6 +3637,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබේ නවකතා පූරණය වෙමින්…"
+          }
+        }
+      }
+    },
+    "Locked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locked"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අගුළු දමා ඇත"
+          }
+        }
+      }
+    },
+    "Manage %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ කළමනාකරණය කරන්න"
+          }
+        }
+      }
+    },
+    "Manage accounts and writer requests. Administration does not include reading or writing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage accounts and writer requests. Administration does not include reading or writing."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම් සහ ලේඛක ඉල්ලීම් කළමනාකරණය කරන්න. පරිපාලනයට කියවීම හෝ ලිවීම ඇතුළු නොවේ."
+          }
+        }
+      }
+    },
+    "Manage accounts, roles, writer requests, novels and genres. Does not include reading or writing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage accounts, roles, writer requests, novels and genres. Does not include reading or writing."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ගිණුම්, භූමිකා, ලේඛක ඉල්ලීම්, නවකතා සහ ප්‍රභේද කළමනාකරණය. කියවීම හෝ ලිවීම ඇතුළු නොවේ."
           }
         }
       }
@@ -3009,6 +3833,22 @@
         }
       }
     },
+    "Name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නම"
+          }
+        }
+      }
+    },
     "New chapter" : {
       "localizations" : {
         "en" : {
@@ -3085,6 +3925,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඊළඟ"
+          }
+        }
+      }
+    },
+    "No account is named %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account is named %@."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ නමින් ගිණුමක් නැත."
+          }
+        }
+      }
+    },
+    "No approved requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No approved requests"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අනුමත ඉල්ලීම් නැත"
           }
         }
       }
@@ -3169,6 +4041,22 @@
         }
       }
     },
+    "No rejected requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rejected requests"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රතික්ෂේප කළ ඉල්ලීම් නැත"
+          }
+        }
+      }
+    },
     "No roles" : {
       "localizations" : {
         "en" : {
@@ -3181,6 +4069,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "භූමිකා නැත"
+          }
+        }
+      }
+    },
+    "No users match these filters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No users match these filters"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම පෙරහන්වලට ගැළපෙන පරිශීලකයින් නැත"
+          }
+        }
+      }
+    },
+    "No users yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No users yet"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "තවම පරිශීලකයින් නැත"
           }
         }
       }
@@ -3229,6 +4149,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "තවම කියවීම අරඹා නැත"
+          }
+        }
+      }
+    },
+    "Nothing waiting for review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing waiting for review"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සමාලෝචනය සඳහා කිසිවක් රැඳී නැත"
           }
         }
       }
@@ -3489,6 +4425,22 @@
         }
       }
     },
+    "Pen name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pen name"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කතෘ නාමය"
+          }
+        }
+      }
+    },
     "Pen name (optional)" : {
       "localizations" : {
         "en" : {
@@ -3501,6 +4453,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "කතෘ නාමය (විකල්ප)"
+          }
+        }
+      }
+    },
+    "Pending" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පොරොත්තුවෙන්"
           }
         }
       }
@@ -4065,6 +5033,22 @@
         }
       }
     },
+    "Reason (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason (optional)"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "හේතුව (විකල්ප)"
+          }
+        }
+      }
+    },
     "Reason: %@" : {
       "localizations" : {
         "en" : {
@@ -4145,6 +5129,70 @@
         }
       }
     },
+    "Reject" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රතික්ෂේප කරන්න"
+          }
+        }
+      }
+    },
+    "Reject the request from %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject the request from %@?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ගේ ඉල්ලීම ප්‍රතික්ෂේප කරන්නද?"
+          }
+        }
+      }
+    },
+    "Reject the writer request from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject the writer request from %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ගේ ලේඛක ඉල්ලීම ප්‍රතික්ෂේප කරන්න"
+          }
+        }
+      }
+    },
+    "Rejected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ප්‍රතික්ෂේපිතයි"
+          }
+        }
+      }
+    },
     "Relaxed" : {
       "localizations" : {
         "en" : {
@@ -4157,6 +5205,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ලිහිල්"
+          }
+        }
+      }
+    },
+    "Remove administrator" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove administrator"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිපාලක ඉවත් කරන්න"
+          }
+        }
+      }
+    },
+    "Remove administrator access?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove administrator access?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිපාලක ප්‍රවේශය ඉවත් කරන්නද?"
           }
         }
       }
@@ -4289,6 +5369,22 @@
         }
       }
     },
+    "Removing your administrator role or disabling your account locks you out of administration once your session refreshes. The last enabled administrator cannot do either." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing your administrator role or disabling your account locks you out of administration once your session refreshes. The last enabled administrator cannot do either."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පරිපාලක භූමිකාව ඉවත් කිරීම හෝ ගිණුම අක්‍රිය කිරීම, ඔබගේ සැසිය යාවත්කාලීන වූ පසු ඔබව පරිපාලනයෙන් ඉවත් කරයි. අවසන් සක්‍රිය පරිපාලකට මේ දෙකම කළ නොහැක."
+          }
+        }
+      }
+    },
     "Request pending" : {
       "localizations" : {
         "en" : {
@@ -4353,6 +5449,22 @@
         }
       }
     },
+    "Resolved %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolved %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "විසඳුවේ %@"
+          }
+        }
+      }
+    },
     "Restore it" : {
       "localizations" : {
         "en" : {
@@ -4365,6 +5477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "එය නැවත ලබා ගන්න"
+          }
+        }
+      }
+    },
+    "Role" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "භූමිකාව"
           }
         }
       }
@@ -4513,6 +5641,22 @@
         }
       }
     },
+    "Search by username, name, or email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by username, name, or email"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලක නාමය, නම හෝ ඊමේල් අනුව සොයන්න"
+          }
+        }
+      }
+    },
     "Search titles, authors and tags" : {
       "localizations" : {
         "en" : {
@@ -4589,6 +5733,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "යවමින්…"
+          }
+        }
+      }
+    },
+    "Sent %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "යවන ලද්දේ %@"
           }
         }
       }
@@ -4689,6 +5849,22 @@
         }
       }
     },
+    "Showing %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %lld of %lld"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld න් %1$lld ක් පෙන්වයි"
+          }
+        }
+      }
+    },
     "Shown as the author name on your novels. Up to 50 characters; leave empty to use your username." : {
       "localizations" : {
         "en" : {
@@ -4765,6 +5941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඇතුළු වීම සම්පූර්ණ නොවීය. කරුණාකර නැවත උත්සාහ කරන්න."
+          }
+        }
+      }
+    },
+    "Sign-in is temporarily locked after repeated failed attempts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in is temporarily locked after repeated failed attempts."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නැවත නැවත අසාර්ථක උත්සාහයන්ගෙන් පසු පුරනය තාවකාලිකව අගුළු දමා ඇත."
           }
         }
       }
@@ -5169,6 +6361,22 @@
         }
       }
     },
+    "The change could not be saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change could not be saved."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වෙනස සුරැකිය නොහැකි විය."
+          }
+        }
+      }
+    },
     "The chapter order could not be saved." : {
       "localizations" : {
         "en" : {
@@ -5249,6 +6457,38 @@
         }
       }
     },
+    "The request from %@ was not resolved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request from %@ was not resolved."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ගේ ඉල්ලීම විසඳුණේ නැත."
+          }
+        }
+      }
+    },
+    "The request from %@ was rejected." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request from %@ was rejected."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ගේ ඉල්ලීම ප්‍රතික්ෂේප කළා."
+          }
+        }
+      }
+    },
     "The service sent an unexpected response. Try again in a moment." : {
       "localizations" : {
         "en" : {
@@ -5281,6 +6521,22 @@
         }
       }
     },
+    "Their roles stay as they are. They can see the reason on their Become a writer page." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their roles stay as they are. They can see the reason on their Become a writer page."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔවුන්ගේ භූමිකා එලෙසම පවතී. ලේඛකයෙකු වන්න පිටුවේ ඔවුන්ට හේතුව දැකිය හැක."
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "en" : {
@@ -5297,6 +6553,22 @@
         }
       }
     },
+    "They get the writer role and keep their other roles. It applies at their next sign-in or session refresh." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They get the writer role and keep their other roles. It applies at their next sign-in or session refresh."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔවුන්ට ලේඛක භූමිකාව ලැබෙන අතර අනෙක් භූමිකා තබා ගනී. එය ඊළඟ පුරනයේදී හෝ සැසි යාවත්කාලීනයේදී ක්‍රියාත්මක වේ."
+          }
+        }
+      }
+    },
     "This also publishes the novel, so it appears in the catalog." : {
       "localizations" : {
         "en" : {
@@ -5309,22 +6581,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මෙයින් නවකතාවද ප්‍රකාශයට පත් වන නිසා එය නාමාවලියේ පෙනේ."
-          }
-        }
-      }
-    },
-    "This area is on its way in a coming update." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This area is on its way in a coming update."
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "මෙම කොටස ඉදිරි යාවත්කාලීනයකින් ලැබේ."
           }
         }
       }
@@ -5521,6 +6777,22 @@
         }
       }
     },
+    "This is your account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your account"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙය ඔබගේ ගිණුමයි"
+          }
+        }
+      }
+    },
     "This item could not be found." : {
       "localizations" : {
         "en" : {
@@ -5533,6 +6805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මෙය සොයා ගත නොහැකි විය."
+          }
+        }
+      }
+    },
+    "This item no longer exists. Go back and reload the list." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item no longer exists. Go back and reload the list."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙය තවදුරටත් නොපවතී. ආපසු ගොස් ලැයිස්තුව නැවත පූරණය කරන්න."
           }
         }
       }
@@ -5773,6 +7061,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "වෙනත් සෙවුම් පෙළක්, වෙනත් ප්‍රභේදයක් හෝ තත්ත්වයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න."
+          }
+        }
+      }
+    },
+    "Try other search text, or clear the filters." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try other search text, or clear the filters."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "වෙනත් සෙවුම් පාඨයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න."
           }
         }
       }
@@ -6289,6 +7593,22 @@
         }
       }
     },
+    "Users" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Users"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිශීලකයින්"
+          }
+        }
+      }
+    },
     "View as reader" : {
       "localizations" : {
         "en" : {
@@ -6317,6 +7637,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "කතාව කුමක් ගැනද? පාඨකයන්ට මෙය නවකතා පිටුවේ පෙනේ."
+          }
+        }
+      }
+    },
+    "When a reader asks to become a writer, the request appears here for review." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a reader asks to become a writer, the request appears here for review."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පාඨකයෙකු ලේඛකයෙකු වීමට ඉල්ලූ විට, ඉල්ලීම සමාලෝචනය සඳහා මෙහි පෙනේ."
           }
         }
       }
@@ -6413,6 +7749,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ලේඛක ප්‍රවේශය තවම සක්‍රිය නැත. ඉවත් වී නැවත ඇතුළු වන්න."
+          }
+        }
+      }
+    },
+    "Writer requests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writer requests"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලේඛක ඉල්ලීම්"
           }
         }
       }
@@ -6561,6 +7913,22 @@
         }
       }
     },
+    "Your account no longer has administrator access. Sign in again if your roles changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account no longer has administrator access. Sign in again if your roles changed."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ ගිණුමට තවදුරටත් පරිපාලක ප්‍රවේශය නැත. ඔබගේ භූමිකා වෙනස් වී ඇත්නම් නැවත පුරනය වන්න."
+          }
+        }
+      }
+    },
     "Your changes to the novel details have not been saved." : {
       "localizations" : {
         "en" : {
@@ -6701,6 +8069,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබේ පාඨය මෙම උපාංගයේ රැකේ."
+          }
+        }
+      }
+    },
+    "by %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ විසින්"
           }
         }
       }

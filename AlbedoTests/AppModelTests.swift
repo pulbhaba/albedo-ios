@@ -109,6 +109,23 @@ struct AppModelTests {
         #expect(!editor.allowedAreas.contains(.library))
     }
 
+    @Test func adminScreensOpenOnlyForAdministrators() async {
+        var services = AppModel.Services.offline(roles: ["ROLE_ADMIN"])
+        services.initialAdminPath = [.users, .user(username: "nila")]
+        let model = AppModel(infoDictionary: info, services: services)
+        #expect(model.adminPath == [.users, .user(username: "nila")])
+        // `204` from the writer request list is an explicit empty list.
+        await model.refreshPendingRequests()
+        #expect(model.pendingRequests.count == 0)
+
+        var readerServices = AppModel.Services.offline(roles: ["ROLE_USER"])
+        readerServices.initialAdminPath = [.users]
+        let reader = AppModel(infoDictionary: info, services: readerServices)
+        #expect(reader.adminPath.isEmpty)
+        await reader.refreshPendingRequests()
+        #expect(reader.pendingRequests.count == nil)
+    }
+
     @Test func signOutReturnsToTheSignedOutScreen() async {
         let model = AppModel(infoDictionary: info, services: .offline(roles: ["ROLE_USER"]))
         await model.signOut(reason: .passwordChanged)

@@ -7,7 +7,8 @@ public enum FormMessage: Equatable, Sendable {
     case usernameNotAvailable
     case usernameRule
     case tooLong(maximum: Int)
-    /// Account: control, line-breaking or invisible formatting characters.
+    /// Account and sign-up: control, line-breaking or invisible formatting
+    /// characters in a pen name, first name or last name.
     case invisibleCharacters
     /// Sign-up: the display name must be one line.
     case singleLine
@@ -164,8 +165,9 @@ public enum AccountRules {
 
     /// True when an email address has any hidden character, joiners included:
     /// none belongs in an address.
+    /// Unlike names, unassigned code points (Cn) are refused too, as the web app does.
     public static func hasHiddenCharacter(inEmail email: String) -> Bool {
-        email.unicodeScalars.contains(where: HiddenCharacters.isHidden)
+        email.unicodeScalars.contains { HiddenCharacters.isHidden($0) || $0.properties.generalCategory == .unassigned }
     }
 
     static func isValidEmail(_ email: String) -> Bool {
@@ -176,13 +178,17 @@ public enum AccountRules {
             && !hasHiddenCharacter(inEmail: email)
     }
 
-    /// Trims Unicode white space by code point. Foundation's whitespace set
-    /// also drops a leading zero-width space, which would hide it from the
-    /// hidden-character checks while the service still sees it.
+    /// Trims white space by code point: Unicode White_Space plus
+    /// U+001C–U+001F, which Java's `String.strip()` also removes. Foundation's
+    /// whitespace set would also remove a leading zero-width space; this keeps
+    /// it, so the hidden-character checks refuse it as the service does.
     static func trimmed(_ value: String) -> String {
+        func isSpace(_ scalar: Unicode.Scalar) -> Bool {
+            scalar.properties.isWhitespace || (0x1C...0x1F).contains(scalar.value)
+        }
         let scalars = Array(value.unicodeScalars)
-        guard let first = scalars.firstIndex(where: { !$0.properties.isWhitespace }),
-              let last = scalars.lastIndex(where: { !$0.properties.isWhitespace })
+        guard let first = scalars.firstIndex(where: { !isSpace($0) }),
+              let last = scalars.lastIndex(where: { !isSpace($0) })
         else { return "" }
         var view = String.UnicodeScalarView()
         view.append(contentsOf: scalars[first...last])

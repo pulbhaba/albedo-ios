@@ -112,6 +112,7 @@ private struct FixtureTransport: HTTPTransport {
         let method = request.httpMethod ?? "GET"
         let (status, body): (Int, String)
         if let answer = AdminFixtures.answer(request, option: admin)
+            ?? ModerationFixtures.answer(request, option: admin)
             ?? WriterFixtures.answer(method: method, path: path, option: writer)
             ?? NovelFixtures.answer(method: method, path: path, options: novels) {
             (status, body) = answer

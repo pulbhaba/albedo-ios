@@ -25,6 +25,7 @@ public enum NovelFieldError: Equatable, Sendable {
 public enum JSONValue: Encodable, Equatable, Sendable {
     case string(String)
     case strings([String])
+    case bool(Bool)
     case null
 
     public func encode(to encoder: Encoder) throws {
@@ -32,6 +33,7 @@ public enum JSONValue: Encodable, Equatable, Sendable {
         switch self {
         case .string(let value): try container.encode(value)
         case .strings(let values): try container.encode(values)
+        case .bool(let value): try container.encode(value)
         case .null: try container.encodeNil()
         }
     }

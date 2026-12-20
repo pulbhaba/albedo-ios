@@ -56,6 +56,7 @@ final class AppModel {
     private(set) var novels: NovelsService?
     private(set) var manuscripts: ManuscriptsService?
     private(set) var admin: AdminService?
+    private(set) var moderation: ModerationService?
     /// The filters the catalog starts with.
     let initialCatalogFilters: CatalogFilters
     /// Whether the next sign-in must show the hosted login form.
@@ -94,6 +95,7 @@ final class AppModel {
         novels = NovelsService(configuration: configuration, session: sessions)
         manuscripts = ManuscriptsService(configuration: configuration, session: sessions)
         admin = AdminService(configuration: configuration, session: sessions)
+        moderation = ModerationService(configuration: configuration, session: sessions)
         if let session = sessions.initialSession, sessions.initialSessionNeedsRefresh {
             state = .restoring
             Task { await self.renewRestoredSession(session) }

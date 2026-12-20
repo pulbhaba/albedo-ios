@@ -206,6 +206,8 @@ struct ReaderView: View {
         .toolbarBackground(Color(palette.background), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(palette.isDark ? .dark : .light, for: .navigationBar)
+        // The whole screen is for the text while reading.
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {

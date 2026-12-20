@@ -5,8 +5,9 @@ provide the same features as the web frontend (`albedo-fe`): browsing and
 reading novels and chapters, the personal library, writing novels, editor role
 requests, and administration.
 
-> Status: sign-in, session, account and writer requests work; the reading,
-> library, writing and admin areas follow in the open issues.
+> Status: sign-in, session, account, writer requests, the catalog, novel
+> pages, the reader and reading progress work; the library, writing and admin
+> areas follow in the open issues.
 
 ## Stack
 
@@ -120,12 +121,57 @@ iPhone simulator, from the Debug fixtures below (CI artifact
 | --- | --- | --- |
 | ![Become a writer](docs/screenshots/become-writer-pending.png) | ![Forbidden](docs/screenshots/forbidden.png) | ![Editor start](docs/screenshots/editor-start.png) |
 
+## Reading
+
+Readers (`ROLE_USER`) get the Novels tab; accounts without the role never
+see the catalog, novel pages or the reader, and the screens close when the
+role or the session goes. `AlbedoKit/Novels/` holds the logic, tested on
+Linux; the SwiftUI screens are in `Albedo/Novels/`.
+
+- Catalog: `GET /novels` with `q` (trimmed, at most 100 characters, applied
+  after a short pause), `genre`, `status`, `sort` and `limit=20`/`offset`,
+  loading more as the list scrolls. Answers to outdated requests are dropped
+  and novels already shown are not repeated. The genre menu hides when
+  `GET /genres` fails; a `400` naming `genre` clears that filter and one
+  naming `offset` ends the list.
+- States: loading, empty ("No novels yet", or "No novels match" with Clear
+  filters when filtered) and error with Try again are separate. A response
+  without a body (`204`) is an empty list; a body without an `items` array,
+  an HTML error page or an unreadable item is an error, never "empty".
+- Covers: `coverImageUrl` (`/covers/{id}/{hash}.{jpg,jpeg,png,webp}` only)
+  on `NOVELS_BASE_URL`, else an `http`/`https` `coverUrl`, else (and when the
+  image fails) a generated cover with the title's initials and the web app's
+  colours. Images load without a token.
+- Novel page: metadata, synopsis as plain text, genres, tags, chapter and
+  library counts, the table of contents, "Start reading" or "Continue
+  reading · Chapter N" (the progress chapter while it is still published),
+  and Add to library / In library (`PUT`/`DELETE /library/{id}/favorite`,
+  then the novel reloads for the new count). `404` shows "Novel not found".
+- Reader: "Chapter N of M", the title, the body split into paragraphs at
+  blank lines (always plain text), previous/next, a contents sheet, and
+  "End of published chapters — check back soon" on the latest chapter.
+  Reader settings (dark, light or sepia theme, text size, serif or sans,
+  line spacing) are stored on the device.
+- Progress (`AlbedoKit.ProgressSchedule`, `ProgressSaver`): the first chapter
+  opened reads `GET /novels/{id}/progress` (`204` or `404` mean none, an
+  unreadable `200` is an error). Opening the saved chapter restores its
+  scroll fraction and sends nothing; opening another chapter saves it at `0`;
+  scrolling saves at most every 15 seconds; changing chapter, leaving the
+  reader and the app leaving the foreground send a pending position. Saves go
+  out one at a time in order, rounded to four decimals, and failures are
+  ignored (the next save repeats them). When the progress cannot be read,
+  opening a chapter saves nothing, so an error never overwrites real progress.
+
 ### Debug fixtures
 
 Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 (and optionally `ALBEDO_FIXTURE_AREA=<area>`,
 `ALBEDO_FIXTURE_REQUEST=pending|rejected|approved`,
-`ALBEDO_FIXTURE_SHEET=register`) run offline with canned responses. CI uses
+`ALBEDO_FIXTURE_SHEET=register`, and for reading
+`ALBEDO_FIXTURE_CATALOG=empty|error`, `ALBEDO_FIXTURE_SEARCH=<text>`,
+`ALBEDO_FIXTURE_NOVEL=n1|missing`, `ALBEDO_FIXTURE_CHAPTER=c1|c2|c3|gone`,
+`ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`) run offline with canned
+responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.
 

@@ -30,6 +30,23 @@ struct OAuthClientTests {
         #expect(url.absoluteString.contains("redirect_uri=org.akbo.albedo.novels%3A%2Foauth2redirect"))
     }
 
+    @Test func asksForTheLoginFormWhenForced() throws {
+        let forced = AuthorizationRequest(
+            configuration: testConfiguration, pkce: pkce, state: "state-1", forceLogin: true
+        )
+        let items = try #require(URLComponents(url: forced.url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(items.filter { $0.name == "prompt" }.map(\.value) == ["login"])
+        #expect(forced.forcesLogin)
+        // Everything else is the same request.
+        let plain = try #require(URLComponents(url: request.url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(items.filter { $0.name != "prompt" } == plain)
+        #expect(!plain.contains { $0.name == "prompt" })
+        #expect(!request.forcesLogin)
+        #expect(AuthorizationRequest.make(configuration: testConfiguration, forceLogin: true).url.query?
+            .hasSuffix("&prompt=login") == true)
+        #expect(AuthorizationRequest.make(configuration: testConfiguration).url.query?.contains("prompt") == false)
+    }
+
     @Test func neverAsksForOpenIDOrSendsASecret() {
         let requests = OAuthRequests(configuration: testConfiguration)
         let all = [

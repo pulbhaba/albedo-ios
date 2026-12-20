@@ -31,12 +31,19 @@ public struct AuthorizationRequest: Equatable, Sendable, CustomStringConvertible
     public let state: String
     public let pkce: PKCE
     public let redirectURI: URL
+    /// The request asks the auth service to show its login form even when the
+    /// browser is still signed in (`prompt=login`).
+    public let forcesLogin: Bool
 
-    public init(configuration: AppConfiguration, pkce: PKCE, state: String) {
+    /// `forceLogin` adds `prompt=login`, so after a sign-out the hosted login
+    /// form shows (to sign in as someone else) instead of the previous
+    /// account being signed in again without a prompt.
+    public init(configuration: AppConfiguration, pkce: PKCE, state: String, forceLogin: Bool = false) {
         self.state = state
         self.pkce = pkce
+        forcesLogin = forceLogin
         redirectURI = configuration.oauthRedirectURI
-        let query = FormEncoding.encode([
+        var parameters = [
             ("response_type", "code"),
             ("client_id", configuration.oauthClientID),
             ("redirect_uri", configuration.oauthRedirectURI.absoluteString),
@@ -44,18 +51,23 @@ public struct AuthorizationRequest: Equatable, Sendable, CustomStringConvertible
             ("code_challenge", pkce.challenge),
             ("code_challenge_method", PKCE.challengeMethod),
             ("state", state)
-        ])
+        ]
+        if forceLogin {
+            parameters.append(("prompt", "login"))
+        }
+        let query = FormEncoding.encode(parameters)
         let base = configuration.authBaseURL.appending(apiPath: "/oauth2/authorize")
         url = URL(string: base.absoluteString + "?" + query) ?? base
     }
 
     /// A new attempt with a fresh verifier and `state`.
-    public static func make(configuration: AppConfiguration) -> AuthorizationRequest {
+    public static func make(configuration: AppConfiguration, forceLogin: Bool = false) -> AuthorizationRequest {
         var generator = SystemRandomNumberGenerator()
         return AuthorizationRequest(
             configuration: configuration,
             pkce: .generate(using: &generator),
-            state: PKCE.randomToken(byteCount: 16, using: &generator)
+            state: PKCE.randomToken(byteCount: 16, using: &generator),
+            forceLogin: forceLogin
         )
     }
 

@@ -45,6 +45,18 @@ enum ResponseReading {
         }
     }
 
+    /// A bare JSON array body (`[...]`); `204` is an empty list, any other
+    /// shape (an empty `200`, `null`, an object) is an error.
+    static func array<Item: Decodable>(_ data: Data, status: Int, of _: Item.Type) throws(APIError) -> [Item] {
+        if hasNoBody(data, status: status) { return [] }
+        guard (try? JSONSerialization.jsonObject(with: data)) is [Any] else { throw .invalidResponse }
+        do {
+            return try JSONDecoder().decode([Item].self, from: data)
+        } catch {
+            throw .invalidResponse
+        }
+    }
+
     /// A single object the endpoint must answer with.
     static func object<Value: Decodable>(_ data: Data, status: Int, as _: Value.Type) throws(APIError) -> Value {
         guard !hasNoBody(data, status: status) else { throw .invalidResponse }

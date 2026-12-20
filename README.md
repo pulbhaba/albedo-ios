@@ -6,8 +6,8 @@ reading novels and chapters, the personal library, writing novels, editor role
 requests, and administration.
 
 > Status: sign-in, session, account, writer requests, the catalog, novel
-> pages, the reader, reading progress and the library work; writing and admin
-> areas follow in the open issues.
+> pages, the reader, reading progress, the library, writing, and the Admin
+> area's Users and Writer requests work; novel moderation and genres follow.
 
 ## Stack
 
@@ -311,6 +311,49 @@ another author's novel is `404`).
 | --- | --- | --- | --- |
 | ![Editor](docs/screenshots/chapter-editor.png) | ![Restore](docs/screenshots/editor-restore.png) | ![Taken down](docs/screenshots/editor-taken-down.png) | ![Sinhala](docs/screenshots/chapter-editor-si.png) |
 
+## Administration
+
+Administrators (`ROLE_ADMIN`) get the Admin tab, its own navigation stack
+inside the role guard; `ROLE_ADMIN` grants no reading or writing. The Admin
+home lists the sections; the tab and the Writer requests row show the number
+of pending writer requests.
+
+- Users: `GET /admin/users` with search (`query`, trimmed, at most 100
+  characters, applied after a short pause), a role filter, an enabled filter,
+  20 per page with "Showing n of total" and load more. Each row shows the
+  username, name, roles, Disabled and Locked.
+- An account: a switch per role (Reader, Writer, Administrator) with what it
+  grants, and Account enabled. Switches show only what the service answered
+  (`PUT`/`DELETE /admin/users/{username}/roles/{role}`,
+  `PUT /admin/users/{username}/enabled` with a JSON boolean); one change runs
+  at a time and the others wait. Removing Administrator and disabling ask
+  first. A refused change (`409` for the last enabled administrator) shows
+  the service's message under its switch and leaves the account as it was.
+  Your own account carries a warning.
+- Writer requests: Pending, Approved and Rejected
+  (`GET /admin/promotions?status=`). Approve and Reject open a sheet with an
+  optional reason (up to 1024 characters) and send
+  `POST /admin/promotions/{id}/approve|reject`; the request moves only when
+  the service confirms, and a request resolved elsewhere reloads the list.
+- Lists are read strictly: `204`, `[]` or an explicit `{"items": []}` is
+  empty; an empty `200`, `null` or any other body is an error with Try again.
+  A failed refresh keeps the rows with a notice, and an answer that may
+  predate a confirmed change is loaded again.
+
+### Admin screenshots
+
+| Admin home | Users | Users (Sinhala) |
+| --- | --- | --- |
+| ![Admin home](docs/screenshots/admin-home.png) | ![Users](docs/screenshots/admin-users.png) | ![Users in Sinhala](docs/screenshots/admin-users-si.png) |
+
+| Account | Confirm disable | Last administrator |
+| --- | --- | --- |
+| ![Account](docs/screenshots/admin-user.png) | ![Confirm disable](docs/screenshots/admin-user-confirm-disable.png) | ![Last administrator](docs/screenshots/admin-user-last-admin.png) |
+
+| Writer requests | Reject with a reason | Users error |
+| --- | --- | --- |
+| ![Writer requests](docs/screenshots/admin-requests.png) | ![Reject](docs/screenshots/admin-request-reject.png) | ![Users error](docs/screenshots/admin-users-error.png) |
+
 ### Reading screenshots
 
 iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`):
@@ -343,7 +386,11 @@ Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 `ALBEDO_FIXTURE_LIBRARY=empty|error`, and for writing
 `ALBEDO_FIXTURE_WRITER=empty|error`, `ALBEDO_FIXTURE_MANUSCRIPT=w1|w2|w3|new`,
 `ALBEDO_FIXTURE_SECTION=settings`, `ALBEDO_FIXTURE_DRAFT=<chapter>`,
-`ALBEDO_FIXTURE_DRAFT_COPY=1`) run offline with canned
+`ALBEDO_FIXTURE_DRAFT_COPY=1`, and for administration
+`ALBEDO_FIXTURE_ADMIN=users|requests|user:<username>`,
+`ALBEDO_FIXTURE_ADMIN_LIST=empty|error`,
+`ALBEDO_FIXTURE_USER_CHANGE=disable|disable-sent`,
+`ALBEDO_FIXTURE_RESOLVE=approve:<id>|reject:<id>`) run offline with canned
 responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.

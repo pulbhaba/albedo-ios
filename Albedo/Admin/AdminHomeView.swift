@@ -40,7 +40,7 @@ struct AdminHomeView: View {
         count: Int? = nil
     ) -> some View {
         NavigationLink(value: route) {
-            AdminSectionRow(systemImage: route.systemImage, title: title, detail: detail, count: count)
+            AdminSectionRow(systemImage: route.systemImage, title: title, detail: detail, pending: count)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)

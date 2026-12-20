@@ -134,7 +134,7 @@ struct AdminSectionRow: View {
     let systemImage: String
     let title: String
     let detail: String
-    var count: Int?
+    var pending: Int?
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -148,8 +148,8 @@ struct AdminSectionRow: View {
                     Text(verbatim: title)
                         .font(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
-                    if let count, count > 0 {
-                        BadgeView(text: count.formatted(), color: Color.Theme.warning)
+                    if let pending, pending > 0 {
+                        BadgeView(text: pending.formatted(), color: Color.Theme.warning)
                     }
                 }
                 Text(verbatim: detail)

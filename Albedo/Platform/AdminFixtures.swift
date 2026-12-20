@@ -47,29 +47,37 @@ enum AdminFixtures {
             let items = list.map(\.json).joined(separator: ",")
             return (200, #"{"items":[\#(items)],"total":\#(list.count),"page":0,"size":20}"#)
         }
-        guard var account = accounts.first(where: { $0.username == parts[2] }) else {
+        guard let account = accounts.first(where: { $0.username == parts[2] }) else {
             return (404, #"{"message":"User not found.","statusCode":404}"#)
         }
         switch (method, parts.count) {
         case ("PUT", 5), ("DELETE", 5):
-            let granted = method == "PUT"
-            if !granted, parts[4] == Role.admin.rawValue, account.username == "ana" {
-                return lastAdmin("The last enabled administrator cannot lose ROLE_ADMIN.")
-            }
-            account.roles.removeAll { $0 == parts[4] }
-            if granted { account.roles.append(parts[4]) }
+            return role(parts[4], granted: method == "PUT", account: account)
         case ("PUT", 4):
-            let enabled = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Bool])?[
-                "enabled"
-            ] ?? true
-            if !enabled, account.username == "ana" {
-                return lastAdmin("The last enabled administrator cannot be disabled.")
-            }
-            account.enabled = enabled
+            let body = try? JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Bool]
+            return enabled(body?["enabled"] ?? true, account: account)
         default:
-            break
+            return (200, account.json)
         }
-        return (200, account.json)
+    }
+
+    private static func role(_ role: String, granted: Bool, account: Account) -> (Int, String) {
+        if !granted, role == Role.admin.rawValue, account.username == "ana" {
+            return lastAdmin("The last enabled administrator cannot lose ROLE_ADMIN.")
+        }
+        var changed = account
+        changed.roles.removeAll { $0 == role }
+        if granted { changed.roles.append(role) }
+        return (200, changed.json)
+    }
+
+    private static func enabled(_ enabled: Bool, account: Account) -> (Int, String) {
+        if !enabled, account.username == "ana" {
+            return lastAdmin("The last enabled administrator cannot be disabled.")
+        }
+        var changed = account
+        changed.enabled = enabled
+        return (200, changed.json)
     }
 
     private static func lastAdmin(_ message: String) -> (Int, String) {

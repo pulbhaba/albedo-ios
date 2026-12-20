@@ -116,7 +116,8 @@ struct AppModelTests {
         #expect(model.adminPath == [.users, .user(username: "nila")])
         // `204` from the writer request list is an explicit empty list.
         await model.refreshPendingRequests()
-        #expect(model.pendingRequests.count == 0)
+        let pending = model.pendingRequests.count
+        #expect(pending == 0)
 
         var readerServices = AppModel.Services.offline(roles: ["ROLE_USER"])
         readerServices.initialAdminPath = [.users]

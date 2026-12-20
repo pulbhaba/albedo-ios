@@ -13,6 +13,10 @@ struct ModerationActionSheet: View {
         NavigationStack {
             Form {
                 Section {
+                    Text(verbatim: sheetTitle)
+                        .font(.headline)
+                        .foregroundStyle(Color.Theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     Text(verbatim: explanation)
                         .font(.subheadline)
                         .foregroundStyle(Color.Theme.textSecondary)
@@ -27,7 +31,7 @@ struct ModerationActionSheet: View {
                     }
                 }
             }
-            .navigationTitle(Text(verbatim: sheetTitle))
+            .navigationTitle(Text(verbatim: confirmLabel))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

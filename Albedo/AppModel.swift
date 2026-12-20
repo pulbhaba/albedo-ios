@@ -60,7 +60,8 @@ final class AppModel {
         services: Services = .live
     ) {
         initialCatalogFilters = services.initialCatalogFilters
-        loginPrompt = LoginPrompt(defaults: services.defaults)
+        let loginPrompt = LoginPrompt(defaults: services.defaults)
+        self.loginPrompt = loginPrompt
         let configuration: AppConfiguration
         do {
             configuration = try AppConfiguration(infoDictionary: infoDictionary, requiresHTTPS: requiresHTTPS)
@@ -74,7 +75,12 @@ final class AppModel {
             configuration: configuration,
             transport: services.transport,
             store: services.store
-        )
+        ) {
+            // Every end of a session, including a stored session that cannot
+            // be used at launch, asks for the login form at the next sign-in.
+            // The flag is written before the tokens are cleared.
+            loginPrompt.require()
+        }
         self.sessions = sessions
         accounts = AccountService(configuration: configuration, session: sessions, transport: services.transport)
         novels = NovelsService(configuration: configuration, session: sessions)
@@ -171,7 +177,6 @@ final class AppModel {
         do {
             signedIn(try await sessions.refresh())
         } catch APIError.signedOut {
-            loginPrompt.require()
             state = .signedOut
             notice = .sessionExpired
         } catch {
@@ -243,7 +248,6 @@ final class AppModel {
         case .updated(let session):
             signedIn(session)
         case .ended(let reason):
-            loginPrompt.require()
             state = .signedOut
             forbiddenArea = nil
             novelsPath = []

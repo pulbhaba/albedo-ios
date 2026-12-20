@@ -5,7 +5,6 @@ import SwiftUI
 struct ResolutionSheet: View {
     let resolution: Resolution
     let model: WriterRequestsModel
-    @FocusState private var focused: Bool
 
     private var username: String { resolution.request.username }
 
@@ -13,6 +12,10 @@ struct ResolutionSheet: View {
         NavigationStack {
             Form {
                 Section {
+                    Text(verbatim: title)
+                        .font(.headline)
+                        .foregroundStyle(Color.Theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     Text(verbatim: resolution.approve
                         ? String(localized: """
                             They get the writer role and keep their other roles. \
@@ -32,7 +35,6 @@ struct ResolutionSheet: View {
                         Text("Reason (optional)")
                     }
                     .lineLimit(3...8)
-                    .focused($focused)
                     .accessibilityIdentifier("admin.resolution.reason")
                 } header: {
                     Text("Reason (optional)")
@@ -40,14 +42,14 @@ struct ResolutionSheet: View {
                     reasonFooter
                 }
             }
-            .navigationTitle(Text(verbatim: title))
+            .navigationTitle(Text(verbatim: actionLabel))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { model.cancelResolution() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(resolution.approve ? String(localized: "Approve") : String(localized: "Reject")) {
+                    Button(actionLabel) {
                         model.submitResolution()
                     }
                     .disabled(resolution.reasonTooLong)
@@ -56,6 +58,10 @@ struct ResolutionSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var actionLabel: String {
+        resolution.approve ? String(localized: "Approve") : String(localized: "Reject")
     }
 
     private var title: String {

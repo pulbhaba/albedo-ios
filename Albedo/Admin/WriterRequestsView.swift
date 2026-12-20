@@ -319,6 +319,7 @@ private struct WriterRequestCard: View {
             Label("Reject", systemImage: "xmark")
         }
         .buttonStyle(.bordered)
+        .tint(Color.Theme.error)
         .accessibilityLabel(Text(verbatim: String(localized: "Reject the writer request from \(request.username)")))
         .accessibilityIdentifier("admin.request.\(request.id).reject")
     }

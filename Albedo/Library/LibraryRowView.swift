@@ -139,12 +139,17 @@ struct LibraryRowView: View {
             }
             .buttonStyle(CompactButtonStyle(prominent: true))
             .disabled(isOpening)
+            // Each row has the same buttons: VoiceOver names the novel.
+            .accessibilityLabel(Text(verbatim: reading.continueChapterId == nil
+                ? String(localized: "Start reading “\(novel.title)”")
+                : String(localized: "Continue reading “\(novel.title)”")))
             .accessibilityIdentifier("library.read.\(novel.id)")
             Button(role: .destructive, action: remove) {
                 Text("Remove from library")
             }
             .buttonStyle(CompactButtonStyle(prominent: false))
             .disabled(!canRemove)
+            .accessibilityLabel(Text(verbatim: String(localized: "Remove “\(novel.title)” from library")))
             .accessibilityIdentifier("library.remove.\(novel.id)")
         }
         // Both buttons as tall as the taller one.

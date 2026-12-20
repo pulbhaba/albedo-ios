@@ -148,10 +148,14 @@ public struct LibraryState: Equatable, Sendable {
         let revision: Int
     }
 
-    /// A removed novel and where its row was.
+    /// A removed novel and where its row was: the novels that followed it,
+    /// so it goes back before the first of them still listed, even after a
+    /// refresh changed the list.
     public struct Removal: Equatable, Sendable {
         public let item: LibraryNovel
-        public let index: Int
+        let following: [String]
+        /// The screen visit it started in (see `leave()`).
+        let visit: Int
     }
 
     /// A failed action, shown above the list.
@@ -177,16 +181,20 @@ public struct LibraryState: Equatable, Sendable {
     public private(set) var actionError: ActionFailure?
 
     private var token = 0
+    /// Bumped each time the screen is left.
+    private var visit = 0
     /// Bumped whenever the service confirms a change to the library.
     private var revision = 0
 
     public init() {}
 
+    /// An empty library stays empty while it refreshes (the refresh control
+    /// shows progress); a first load, or a retry after an error, shows loading.
     public var phase: ListPhase {
         if !items.isEmpty { return .ready }
-        if isLoading || !loaded && error == nil { return .loading }
+        if isLoading { return loaded && error == nil ? .empty : .loading }
         if let error { return .error(error) }
-        return .empty
+        return loaded ? .empty : .loading
     }
 
     /// Whether a row may be removed now (no removal or Undo is running).
@@ -200,7 +208,6 @@ public struct LibraryState: Equatable, Sendable {
     public mutating func load() -> Request {
         token += 1
         isLoading = true
-        if items.isEmpty { error = nil }
         return Request(token: token, revision: revision)
     }
 
@@ -244,18 +251,19 @@ public struct LibraryState: Equatable, Sendable {
     public mutating func remove(_ novelId: String) -> LibraryNovel? {
         guard canRemove, let index = items.firstIndex(where: { $0.id == novelId }) else { return nil }
         let item = items.remove(at: index)
-        pendingRemoval = Removal(item: item, index: index)
+        pendingRemoval = Removal(item: item, following: items[index...].map(\.id), visit: visit)
         actionError = nil
         // A new removal replaces the previous Undo offer.
         undo = nil
         return item
     }
 
-    /// The service removed the novel: offer Undo.
+    /// The service removed the novel: offer Undo, unless the screen was left
+    /// since the removal started (leaving ends the offer).
     public mutating func removeSucceeded(_ novelId: String) {
         guard let removal = pendingRemoval, removal.item.id == novelId else { return }
         pendingRemoval = nil
-        undo = removal
+        if removal.visit == visit { undo = removal }
         revision += 1
     }
 
@@ -295,6 +303,7 @@ public struct LibraryState: Equatable, Sendable {
     /// The screen was left: the Undo offer and action messages go away
     /// (an Undo already running still finishes).
     public mutating func leave() {
+        visit += 1
         if !isUndoing { undo = nil }
         actionError = nil
     }
@@ -310,8 +319,12 @@ public struct LibraryState: Equatable, Sendable {
         actionError = nil
     }
 
+    /// Puts the row back before the first novel that followed it and is still
+    /// listed, else at the end.
     private mutating func insert(_ removal: Removal) {
         guard !items.contains(where: { $0.id == removal.item.id }) else { return }
-        items.insert(removal.item, at: min(max(removal.index, 0), items.count))
+        let listed = items.map(\.id)
+        let next = removal.following.lazy.compactMap { listed.firstIndex(of: $0) }.first
+        items.insert(removal.item, at: next ?? items.count)
     }
 }

@@ -245,3 +245,66 @@ struct LibraryStateTests {
         #expect(state.actionError == nil)
     }
 }
+
+/// Refreshing an empty library, leaving during a removal, and where a failed removal goes back.
+struct LibraryRestoreTests {
+    private func loaded(_ ids: [String]) -> LibraryState {
+        var state = LibraryState()
+        let request = state.load()
+        _ = state.receive(ids.map { row($0) }, for: request)
+        return state
+    }
+
+    @Test func refreshingAnEmptyLibraryKeepsTheEmptyState() {
+        var state = loaded([])
+        var request = state.load()
+        #expect(state.phase == .empty)
+        state.fail(.unreachable, for: request)
+        #expect(state.phase == .error(.unreachable))
+        // Try again after an error shows loading, not a stale empty state.
+        request = state.load()
+        #expect(state.phase == .loading)
+        let stale = state.receive([], for: request)
+        #expect(!stale)
+        #expect(state.phase == .empty)
+    }
+
+    @Test func aRemovalFinishingAfterLeavingOffersNoUndo() {
+        var state = loaded(["n1", "n2"])
+        _ = state.remove("n1")
+        state.leave()
+        state.removeSucceeded("n1")
+        #expect(state.undo == nil)
+        #expect(state.canRemove)
+        #expect(state.items.map(\.id) == ["n2"])
+    }
+
+    @Test func aFailedRemovalGoesBackBeforeTheNovelThatFollowedIt() {
+        var state = loaded(["n1", "n2", "n3"])
+        _ = state.remove("n2")
+        // A refresh lands while the DELETE runs and changes the list.
+        let request = state.load()
+        let stale = state.receive([row("n0"), row("n1"), row("n2"), row("n3")], for: request)
+        #expect(!stale)
+        #expect(state.items.map(\.id) == ["n0", "n1", "n3"])
+        state.removeFailed("n2", error: .unreachable)
+        #expect(state.items.map(\.id) == ["n0", "n1", "n2", "n3"])
+    }
+
+    @Test func aFailedRemovalSkipsFollowersThatAreGone() {
+        var state = loaded(["n1", "n2", "n3", "n4"])
+        _ = state.remove("n2")
+        let request = state.load()
+        let stale = state.receive([row("n1"), row("n4"), row("n5")], for: request)
+        #expect(!stale)
+        state.removeFailed("n2", error: .unreachable)
+        #expect(state.items.map(\.id) == ["n1", "n2", "n4", "n5"])
+    }
+
+    @Test func aFailedRemovalOfTheLastRowGoesBackAtTheEnd() {
+        var state = loaded(["n1", "n2"])
+        _ = state.remove("n2")
+        state.removeFailed("n2", error: .unreachable)
+        #expect(state.items.map(\.id) == ["n1", "n2"])
+    }
+}

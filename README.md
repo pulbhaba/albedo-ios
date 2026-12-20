@@ -103,7 +103,10 @@ which reads the `//` in URLs as comments, so the files stay separate.
   next authorization request adds `prompt=login`, so the hosted login form
   shows and another account can sign in. The flag (`AlbedoKit.LoginPrompt`,
   in `UserDefaults`) survives restarts and is cleared by the next successful
-  sign-in. The web authentication session stays ephemeral.
+  sign-in. `SessionManager` sets it through its `sessionEnding` hook before
+  the tokens are cleared, on every end: sign-out, a rejected refresh, a
+  password change, and a stored session that cannot be used at launch (an
+  empty store on a fresh install does not set it). The web authentication session stays ephemeral.
 - Areas follow the token's roles (`AlbedoKit.AppArea`): `ROLE_USER` gets
   Novels, Library and Become a writer (without `ROLE_EDITOR`), `ROLE_EDITOR`
   My novels, `ROLE_ADMIN` Admin; everyone gets Account. A link to an area the
@@ -196,13 +199,20 @@ relation a favorite.
   `DELETE /library/{id}/favorite`; a failure puts the row back where it was
   with a message. Once the removal is confirmed, Undo sends
   `PUT /library/{id}/favorite` and puts the row back. One removal or Undo
-  runs at a time, and leaving the screen ends the Undo offer.
+  runs at a time, and leaving the screen ends the Undo offer (also for a
+  removal that finishes after leaving).
 - The list loads again whenever the screen appears, so a change on a novel
   page shows on return. A failed refresh keeps the rows with a notice, a
   cancelled load shows no error, stale answers are dropped, and an answer that
   may predate a confirmed removal or Undo is loaded again.
 - Loading, empty ("Your library is empty" with Browse novels) and error
-  (with Try again) states are separate; only `204` is an empty library.
+  (with Try again) states are separate. `204` or `{"items": []}` is an empty
+  library; an empty `200` body, a body without `items` or an unreadable item
+  is an error with Try again. Refreshing an empty library keeps the empty
+  state while the refresh control spins.
+- Buttons name their novel for VoiceOver ("Continue reading “…”"). A removed
+  row that comes back after a failure goes before the novel that followed
+  it, even if a refresh changed the list meanwhile.
 
 ### Reading screenshots
 

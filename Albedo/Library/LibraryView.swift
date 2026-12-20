@@ -211,9 +211,14 @@ struct LibraryView: View {
     private func read(_ item: LibraryNovel) {
         if let chapterId = item.reading.continueChapterId {
             // The reader restores the server-saved position in this chapter.
-            model.libraryPath.append(.chapter(novelId: item.id, chapterId: chapterId))
+            // A second tap before the push lands opens it once.
+            let route = NovelsRoute.chapter(novelId: item.id, chapterId: chapterId)
+            guard model.libraryPath.last != route else { return }
+            model.libraryPath.append(route)
         } else {
-            library.startReading(item) { model.libraryPath.append($0) }
+            library.startReading(item) { route in
+                if model.libraryPath.last != route { model.libraryPath.append(route) }
+            }
         }
     }
 }

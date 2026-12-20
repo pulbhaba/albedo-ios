@@ -24,11 +24,18 @@ final class NovelDashboardModel {
     private(set) var isDeleting = false
     private(set) var deleteError: ContentError?
 
+    let cover: CoverUploadModel
     private let service: ManuscriptsService?
+    private let username: String
+    private let drafts: (any DraftStore)?
 
-    init(novelId: String, service: ManuscriptsService?) {
+    init(novelId: String, service: ManuscriptsService?, username: String = "",
+         drafts: (any DraftStore)? = FileDraftStore.standard()) {
         self.novelId = novelId
         self.service = service
+        self.username = username
+        self.drafts = drafts
+        cover = CoverUploadModel(novelId: novelId, service: service)
         #if DEBUG
         // Debug fixtures for screenshots (`ALBEDO_FIXTURE_SECTION=settings`).
         if ProcessInfo.processInfo.environment["ALBEDO_FIXTURE_SECTION"] == "settings" {
@@ -98,6 +105,7 @@ final class NovelDashboardModel {
                     state.succeeded(action, chapterId: chapterId, updated: chapter)
                 case .delete:
                     try await service.deleteChapter(novelId: novelId, chapterId: chapterId)
+                    removeCopies(of: [chapterId])
                     state.succeeded(action, chapterId: chapterId, updated: nil)
                 }
             } catch {
@@ -168,6 +176,15 @@ final class NovelDashboardModel {
         }
     }
 
+    /// The cover was uploaded (the novel the service returned) or removed.
+    func coverChanged(_ novel: Manuscript?) {
+        if let novel {
+            state.updateNovel(novel)
+            form?.adopt(novel)
+        }
+        reload()
+    }
+
     /// Deletes the novel; `true` once the service confirmed it.
     func deleteNovel() async -> Bool {
         guard let service, !isDeleting else { return false }
@@ -176,6 +193,7 @@ final class NovelDashboardModel {
         defer { isDeleting = false }
         do throws(ManuscriptRequestError) {
             try await service.delete(novelId)
+            removeCopies(of: state.chapters.map(\.chapterId))
             return true
         } catch {
             if error.error != .signedOut { deleteError = ContentError(error.error) }
@@ -185,6 +203,13 @@ final class NovelDashboardModel {
 
     func clearDeleteError() {
         deleteError = nil
+    }
+
+    /// Local copies of deleted chapters have nothing to go back to.
+    private func removeCopies(of chapterIds: [String]) {
+        for chapterId in chapterIds {
+            drafts?.removeCopies(for: DraftKey(username: username, novelId: novelId, chapterId: chapterId))
+        }
     }
 
     private func announce(_ text: String) {

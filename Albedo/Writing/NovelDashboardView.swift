@@ -19,7 +19,9 @@ struct NovelDashboardView: View {
 
     init(model: AppModel, novelId: String) {
         self.model = model
-        _page = State(initialValue: NovelDashboardModel(novelId: novelId, service: model.manuscripts))
+        _page = State(initialValue: NovelDashboardModel(
+            novelId: novelId, service: model.manuscripts, username: model.session?.username ?? ""
+        ))
         _genres = State(initialValue: GenreChoices(service: model.novels))
     }
 
@@ -109,7 +111,7 @@ struct NovelDashboardView: View {
         .accessibilityIdentifier("dashboard.section")
         switch page.section {
         case .chapters:
-            ChapterListSection(page: page, pending: $pending, newChapter: newChapter)
+            ChapterListSection(page: page, pending: $pending, newChapter: newChapter, open: open)
         case .settings:
             settings
         }
@@ -129,7 +131,11 @@ struct NovelDashboardView: View {
                 submitLabel: page.form?.isSaving == true
                     ? String(localized: "Saving…") : String(localized: "Save changes"),
                 submit: page.saveSettings
-            )
+            ) {
+                if let novel = state.novel {
+                    CoverUploadField(novel: novel, model: model, cover: page.cover, changed: page.coverChanged)
+                }
+            }
             if page.form?.hasChanges == true {
                 Button("Discard changes") { page.form?.reset() }
                     .disabled(page.form?.isSaving == true)
@@ -139,8 +145,19 @@ struct NovelDashboardView: View {
         }
     }
 
+    /// A new chapter opens in the editor.
     private func newChapter() {
-        Task { _ = await page.newChapter() }
+        Task {
+            guard let chapter = await page.newChapter() else { return }
+            open(chapter.chapterId)
+        }
+    }
+
+    private func open(_ chapterId: String) {
+        let route = WriterRoute.chapter(novelId: page.novelId, chapterId: chapterId)
+        // A second tap before the push lands opens the editor once.
+        guard model.writerPath.last != route else { return }
+        model.writerPath.append(route)
     }
 
     // MARK: Confirmation text

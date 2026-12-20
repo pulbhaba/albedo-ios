@@ -52,6 +52,7 @@ struct ChapterListSection: View {
     let page: NovelDashboardModel
     @Binding var pending: PendingChapterAction?
     let newChapter: () -> Void
+    let open: (String) -> Void
 
     private var state: NovelDashboardState { page.state }
 
@@ -97,6 +98,7 @@ struct ChapterListSection: View {
                     canAct: state.isIdle,
                     isTakenDown: state.isTakenDown,
                     ask: { pending = PendingChapterAction(action: $0, chapter: chapter) },
+                    edit: { open(chapter.chapterId) },
                     move: { page.move(from: index, to: $0) }
                 )
             }
@@ -114,46 +116,16 @@ private struct ManuscriptChapterRow: View {
     let canAct: Bool
     let isTakenDown: Bool
     let ask: (ChapterAction) -> Void
+    let edit: () -> Void
     let move: (Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(verbatim: "\(index + 1)")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.Theme.textSecondary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: chapter.title)
-                        .font(.headline)
-                        .foregroundStyle(Color.Theme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    BadgeView(text: chapter.state.label, color: chapter.state.color)
-                    Text(verbatim: WriterFormat.chapterLine(chapter))
-                        .font(.caption)
-                        .foregroundStyle(Color.Theme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text(verbatim: summary))
-                Spacer(minLength: 0)
-                if isBusy { ProgressView() }
-            }
-            HStack(spacing: 10) {
-                if let publish = chapter.publishAction {
-                    Button(publish.label) { ask(publish.action) }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color.Theme.primary)
-                        .disabled(!canAct || isTakenDown)
-                        .accessibilityLabel(Text(verbatim: publishLabel(publish)))
-                        .accessibilityHint(isTakenDown
-                            ? Text("Publishing is disabled while the novel is taken down.")
-                            : Text(verbatim: ""))
-                        .accessibilityIdentifier("chapter.publish.\(chapter.chapterId)")
-                }
-                Spacer(minLength: 0)
-                menu
-            }
+            Button(action: edit) { summaryRow }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens the chapter in the editor"))
+                .accessibilityIdentifier("chapter.open.\(chapter.chapterId)")
+            actionRow
         }
         .padding(12)
         .background(Color.Theme.surface, in: RoundedRectangle(cornerRadius: ThemeTokens.cornerRadius))
@@ -168,6 +140,58 @@ private struct ManuscriptChapterRow: View {
             }
         }
         .accessibilityIdentifier("chapter.\(chapter.chapterId)")
+    }
+
+    private var summaryRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(verbatim: "\(index + 1)")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Color.Theme.textSecondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: chapter.title)
+                    .font(.headline)
+                    .foregroundStyle(Color.Theme.textPrimary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                BadgeView(text: chapter.state.label, color: chapter.state.color)
+                Text(verbatim: WriterFormat.chapterLine(chapter))
+                    .font(.caption)
+                    .foregroundStyle(Color.Theme.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if isBusy { ProgressView() }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.Theme.textSecondary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: summary))
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 10) {
+            Button("Edit", action: edit)
+                .buttonStyle(.bordered)
+                .accessibilityLabel(Text(verbatim: String(localized: "Edit “\(chapter.title)”")))
+            if let publish = chapter.publishAction {
+                Button(publish.label) { ask(publish.action) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.Theme.primary)
+                    .disabled(!canAct || isTakenDown)
+                    .accessibilityLabel(Text(verbatim: publishLabel(publish)))
+                    .accessibilityHint(isTakenDown
+                        ? Text("Publishing is disabled while the novel is taken down.")
+                        : Text(verbatim: ""))
+                    .accessibilityIdentifier("chapter.publish.\(chapter.chapterId)")
+            }
+            Spacer(minLength: 0)
+            menu
+        }
     }
 
     private var summary: String {

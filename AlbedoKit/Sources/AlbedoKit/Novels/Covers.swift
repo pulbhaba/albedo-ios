@@ -56,7 +56,7 @@ public enum Covers {
     }
 
     /// Only absolute `https` URLs with a host are used.
-    static func externalURL(_ value: String?) -> URL? {
+    public static func externalURL(_ value: String?) -> URL? {
         guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty,
               let components = URLComponents(string: value),
               components.scheme?.lowercased() == "https",

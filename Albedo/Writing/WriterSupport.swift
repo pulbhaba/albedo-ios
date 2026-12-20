@@ -6,6 +6,7 @@ import UIKit
 enum WriterRoute: Hashable {
     case newNovel
     case novel(id: String)
+    case chapter(novelId: String, chapterId: String)
 }
 
 extension View {
@@ -17,6 +18,8 @@ extension View {
                 NewNovelView(model: model)
             case .novel(let id):
                 NovelDashboardView(model: model, novelId: id)
+            case .chapter(let novelId, let chapterId):
+                ChapterEditorView(model: model, novelId: novelId, chapterId: chapterId)
             }
         }
     }

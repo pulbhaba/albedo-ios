@@ -7,7 +7,10 @@ import Foundation
 /// Launch with `ALBEDO_FIXTURE=reader|editor|admin|writer` (and optionally
 /// `ALBEDO_FIXTURE_AREA=<area>` and `ALBEDO_FIXTURE_REQUEST=pending|rejected`)
 /// to start signed in with canned responses instead of the network.
-/// `ALBEDO_FIXTURE=signed-out` starts signed out. Release builds do not
+/// `ALBEDO_FIXTURE=signed-out` starts signed out. Novels, novel pages and the
+/// reader use `NovelFixtures` (`ALBEDO_FIXTURE_CATALOG`, `ALBEDO_FIXTURE_SEARCH`,
+/// `ALBEDO_FIXTURE_NOVEL`, `ALBEDO_FIXTURE_CHAPTER`, and
+/// `ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`). Release builds do not
 /// contain this code.
 enum Fixtures {
     static func services(environment: [String: String]) -> AppModel.Services? {
@@ -26,10 +29,23 @@ enum Fixtures {
             expiresAt: Date().addingTimeInterval(3600)
         ))
         let request = environment["ALBEDO_FIXTURE_REQUEST"] ?? ""
+        let novels = NovelFixtures.Options(catalog: environment["ALBEDO_FIXTURE_CATALOG"] ?? "")
+        var path: [NovelsRoute] = []
+        if let novel = environment["ALBEDO_FIXTURE_NOVEL"] {
+            path.append(.novel(id: novel))
+            if let chapter = environment["ALBEDO_FIXTURE_CHAPTER"] {
+                path.append(.chapter(novelId: novel, chapterId: chapter))
+            }
+        }
+        // Each fixture launch starts from known reader settings.
+        let theme = environment["ALBEDO_FIXTURE_READER_THEME"].flatMap(ReaderSettings.Theme.init(rawValue:)) ?? .dark
+        UserDefaults.standard.set(ReaderSettings(theme: theme).encoded(), forKey: ReaderSettings.storageKey)
         return AppModel.Services(
-            transport: FixtureTransport(roles: roles, roleRequest: request),
+            transport: FixtureTransport(roles: roles, roleRequest: request, novels: novels),
             store: store,
-            initialArea: environment["ALBEDO_FIXTURE_AREA"].flatMap(AppArea.init(rawValue:))
+            initialArea: environment["ALBEDO_FIXTURE_AREA"].flatMap(AppArea.init(rawValue:)),
+            initialNovelsPath: path,
+            initialCatalogFilters: CatalogFilters(query: environment["ALBEDO_FIXTURE_SEARCH"] ?? "")
         )
     }
 
@@ -50,11 +66,17 @@ enum Fixtures {
 private struct FixtureTransport: HTTPTransport {
     let roles: [String]
     let roleRequest: String
+    let novels: NovelFixtures.Options
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let path = request.url?.path ?? ""
+        let method = request.httpMethod ?? "GET"
         let (status, body): (Int, String)
-        switch (request.httpMethod ?? "GET", path) {
+        if let answer = NovelFixtures.answer(method: method, path: path, options: novels) {
+            (status, body) = answer
+            return Self.response(request, status, body)
+        }
+        switch (method, path) {
         case ("GET", "/user/me"), ("PATCH", "/user/me"):
             status = 200
             body = account
@@ -71,6 +93,10 @@ private struct FixtureTransport: HTTPTransport {
             status = 204
             body = ""
         }
+        return Self.response(request, status, body)
+    }
+
+    private static func response(_ request: URLRequest, _ status: Int, _ body: String) -> (Data, HTTPURLResponse) {
         let url = request.url ?? URL(fileURLWithPath: "/")
         let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: nil)
         return (Data(body.utf8), response ?? HTTPURLResponse())

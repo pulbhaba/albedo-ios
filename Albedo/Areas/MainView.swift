@@ -9,8 +9,16 @@ struct MainView: View {
     var body: some View {
         TabView(selection: $model.selectedArea) {
             ForEach(AppArea.allowed(for: session.roles)) { area in
-                NavigationStack {
-                    AreaScreen(model: model, session: session, area: area)
+                Group {
+                    if area == .novels {
+                        NavigationStack(path: $model.novelsPath) {
+                            AreaScreen(model: model, session: session, area: area)
+                        }
+                    } else {
+                        NavigationStack {
+                            AreaScreen(model: model, session: session, area: area)
+                        }
+                    }
                 }
                 .tabItem { Label(area.title, systemImage: area.systemImage) }
                 .tag(area)
@@ -53,7 +61,9 @@ struct AreaScreen: View {
                     AccountView(model: model)
                 case .becomeWriter:
                     BecomeWriterView(model: model)
-                case .novels, .library, .myNovels, .admin:
+                case .novels:
+                    CatalogView(model: model)
+                case .library, .myNovels, .admin:
                     UpcomingAreaView(area: area)
                 }
             }

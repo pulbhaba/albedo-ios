@@ -52,6 +52,31 @@ struct AppModelTests {
         #expect(model.selectedArea == .account)
     }
 
+    @Test func readerScreensNeedTheReaderRole() {
+        var services = AppModel.Services.offline(roles: ["ROLE_EDITOR", "ROLE_ADMIN"])
+        services.initialNovelsPath = [.novel(id: "n1"), .chapter(novelId: "n1", chapterId: "c1")]
+        let editor = AppModel(infoDictionary: info, services: services)
+        #expect(editor.novelsPath.isEmpty)
+        #expect(!editor.allowedAreas.contains(.novels))
+
+        var readerServices = AppModel.Services.offline(roles: ["ROLE_USER"])
+        readerServices.initialNovelsPath = [.novel(id: "n1")]
+        let reader = AppModel(infoDictionary: info, services: readerServices)
+        #expect(reader.novelsPath == [.novel(id: "n1")])
+        #expect(reader.novels != nil)
+    }
+
+    @Test func signOutClosesTheReaderScreens() async {
+        var services = AppModel.Services.offline(roles: ["ROLE_USER"])
+        services.initialNovelsPath = [.novel(id: "n1")]
+        let model = AppModel(infoDictionary: info, services: services)
+        await model.signOut()
+        for _ in 0..<50 where model.state != .signedOut {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(model.novelsPath.isEmpty)
+    }
+
     @Test func signOutReturnsToTheSignedOutScreen() async {
         let model = AppModel(infoDictionary: info, services: .offline(roles: ["ROLE_USER"]))
         await model.signOut(reason: .passwordChanged)

@@ -40,9 +40,14 @@ final class AppModel {
     var selectedArea: AppArea = .account
     /// An area a link asked for that the account's roles do not allow.
     var forbiddenArea: AppArea?
+    /// The screens pushed on the Novels tab (novel pages and the reader).
+    var novelsPath: [NovelsRoute] = []
 
     private(set) var sessions: SessionManager?
     private(set) var accounts: AccountService?
+    private(set) var novels: NovelsService?
+    /// The filters the catalog starts with.
+    let initialCatalogFilters: CatalogFilters
     private var changesTask: Task<Void, Never>?
 
     init(
@@ -50,6 +55,7 @@ final class AppModel {
         requiresHTTPS: Bool = AppModel.requiresHTTPS,
         services: Services = .live
     ) {
+        initialCatalogFilters = services.initialCatalogFilters
         let configuration: AppConfiguration
         do {
             configuration = try AppConfiguration(infoDictionary: infoDictionary, requiresHTTPS: requiresHTTPS)
@@ -66,6 +72,7 @@ final class AppModel {
         )
         self.sessions = sessions
         accounts = AccountService(configuration: configuration, session: sessions, transport: services.transport)
+        novels = NovelsService(configuration: configuration, session: sessions)
         if let session = sessions.initialSession, sessions.initialSessionNeedsRefresh {
             state = .restoring
             Task { await self.renewRestoredSession(session) }
@@ -77,6 +84,9 @@ final class AppModel {
         }
         if let area = services.initialArea {
             open(area)
+        }
+        if session.map({ AppArea.novels.isAllowed(for: $0.roles) }) == true {
+            novelsPath = services.initialNovelsPath
         }
         changesTask = Task { [weak self, changes = sessions.changes] in
             for await change in changes {
@@ -187,6 +197,10 @@ final class AppModel {
         if !wasSignedIn || !selectedArea.isAllowed(for: session.roles) {
             selectedArea = AppArea.start(for: session.roles)
         }
+        // Reader screens need `ROLE_USER`; drop them when the role is gone.
+        if !AppArea.novels.isAllowed(for: session.roles) {
+            novelsPath = []
+        }
     }
 
     private func apply(_ change: SessionChange) {
@@ -196,6 +210,7 @@ final class AppModel {
         case .ended(let reason):
             state = .signedOut
             forbiddenArea = nil
+            novelsPath = []
             switch reason {
             case .signedOut: notice = nil
             case .expired: notice = .sessionExpired
@@ -212,6 +227,10 @@ extension AppModel {
         var store: any TokenStore
         /// An area to open at launch (Debug fixtures for screenshots).
         var initialArea: AppArea?
+        /// Novel screens to open at launch (Debug fixtures for screenshots).
+        var initialNovelsPath: [NovelsRoute] = []
+        /// Catalog filters at launch (Debug fixtures for screenshots).
+        var initialCatalogFilters = CatalogFilters()
 
         static var live: Services {
             #if DEBUG

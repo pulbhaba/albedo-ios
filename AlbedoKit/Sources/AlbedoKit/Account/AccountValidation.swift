@@ -7,7 +7,8 @@ public enum FormMessage: Equatable, Sendable {
     case usernameNotAvailable
     case usernameRule
     case tooLong(maximum: Int)
-    /// Account: control, line-breaking or invisible formatting characters.
+    /// Account and sign-up: control, line-breaking or invisible formatting
+    /// characters in a pen name, first name or last name.
     case invisibleCharacters
     /// Sign-up: the display name must be one line.
     case singleLine
@@ -131,28 +132,21 @@ public enum AccountRules {
         value.unicodeScalars.count
     }
 
-    /// True when the text has a character the service refuses in a one-line
-    /// name: control characters, line or paragraph separators, or format
-    /// characters (bidi controls, zero-width spaces, BOM). A zero-width joiner
-    /// is allowed between two visible characters, so emoji sequences work.
+    /// True when a name (pen name, first or last name) has a hidden
+    /// character the services refuse. The shared rule in `HiddenCharacters`:
+    /// zero-width joiners are accepted after a virama (Sinhala conjuncts such
+    /// as "ශ්‍රී") or between visible characters (emoji sequences); other
+    /// control, format, private-use and surrogate characters and line or
+    /// paragraph separators are refused; unassigned code points are accepted.
     public static func hasDisallowedCharacter(_ value: String) -> Bool {
-        let scalars = Array(value.unicodeScalars)
-        func isFormat(_ scalar: Unicode.Scalar) -> Bool {
-            scalar.properties.generalCategory == .format
-        }
-        return scalars.indices.contains { index in
-            let scalar = scalars[index]
-            switch scalar.properties.generalCategory {
-            case .control, .lineSeparator, .paragraphSeparator, .surrogate:
-                return true
-            case .format:
-                let isJoinerBetweenVisible = scalar == "\u{200D}" && index > 0 && index < scalars.count - 1
-                    && !isFormat(scalars[index - 1]) && !isFormat(scalars[index + 1])
-                return !isJoinerBetweenVisible
-            default:
-                return false
-            }
-        }
+        HiddenCharacters.contains(value)
+    }
+
+    /// True when an email address has any hidden character, joiners included:
+    /// none belongs in an address.
+    /// Unlike names, unassigned code points (Cn) are refused too, as the web app does.
+    public static func hasHiddenCharacter(inEmail email: String) -> Bool {
+        email.unicodeScalars.contains { HiddenCharacters.isHidden($0) || $0.properties.generalCategory == .unassigned }
     }
 
     static func isValidEmail(_ email: String) -> Bool {
@@ -160,9 +154,23 @@ public enum AccountRules {
         let parts = email.split(separator: "@", omittingEmptySubsequences: false)
         return parts.count == 2 && !parts[0].isEmpty && !parts[1].isEmpty
             && !email.unicodeScalars.contains(where: isJavaScriptWhitespace)
+            && !hasHiddenCharacter(inEmail: email)
     }
 
+    /// Trims white space by code point: Unicode White_Space plus
+    /// U+001C–U+001F, which Java's `String.strip()` also removes. Foundation's
+    /// whitespace set would also remove a leading zero-width space; this keeps
+    /// it, so the hidden-character checks refuse it as the service does.
     static func trimmed(_ value: String) -> String {
-        value.trimmingCharacters(in: .whitespacesAndNewlines)
+        func isSpace(_ scalar: Unicode.Scalar) -> Bool {
+            scalar.properties.isWhitespace || (0x1C...0x1F).contains(scalar.value)
+        }
+        let scalars = Array(value.unicodeScalars)
+        guard let first = scalars.firstIndex(where: { !isSpace($0) }),
+              let last = scalars.lastIndex(where: { !isSpace($0) })
+        else { return "" }
+        var view = String.UnicodeScalarView()
+        view.append(contentsOf: scalars[first...last])
+        return String(view)
     }
 }

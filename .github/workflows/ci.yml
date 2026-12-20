@@ -41,14 +41,15 @@ jobs:
           curl -fsSL -o "$tools/xcodegen.zip" \
             "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
           echo "${XCODEGEN_SHA256}  $tools/xcodegen.zip" | shasum -a 256 -c -
+          # Run from its own bin/: XcodeGen finds its setting presets in ../share beside it.
           unzip -q "$tools/xcodegen.zip" -d "$tools"
-          ln -s "$tools/xcodegen/bin/xcodegen" "$tools/bin/xcodegen"
+          echo "$tools/xcodegen/bin" >> "$GITHUB_PATH"
           curl -fsSL -o "$tools/swiftlint.zip" \
             "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip"
           echo "${SWIFTLINT_SHA256}  $tools/swiftlint.zip" | shasum -a 256 -c -
           unzip -q "$tools/swiftlint.zip" swiftlint -d "$tools/bin"
           echo "$tools/bin" >> "$GITHUB_PATH"
-          "$tools/bin/xcodegen" --version
+          "$tools/xcodegen/bin/xcodegen" --version
           "$tools/bin/swiftlint" version
 
       - name: Lint

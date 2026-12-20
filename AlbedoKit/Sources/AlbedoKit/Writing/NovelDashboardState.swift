@@ -211,17 +211,19 @@ public struct NovelDashboardState: Equatable, Sendable {
 
     /// Moves a chapter at once and returns the order to save, or `nil` when
     /// the move is not possible now.
-    public mutating func move(from: Int, to: Int) -> Reorder? {
-        guard isIdle, from != to, chapters.indices.contains(from), chapters.indices.contains(to) else { return nil }
+    public mutating func move(from: Int, to target: Int) -> Reorder? {
+        guard isIdle, from != target, chapters.indices.contains(from), chapters.indices.contains(target) else {
+            return nil
+        }
         let previous = chapters
         let title = chapters[from].title
-        chapters = Self.renumbered(ChapterOrder.move(chapters, from: from, to: to))
+        chapters = Self.renumbered(ChapterOrder.move(chapters, from: from, to: target))
         isReordering = true
         notice = nil
         reorderToken += 1
         return Reorder(
             chapterIds: chapters.map(\.chapterId), token: reorderToken, previous: previous,
-            title: title, position: to + 1
+            title: title, position: target + 1
         )
     }
 

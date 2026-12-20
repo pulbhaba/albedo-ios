@@ -20,16 +20,26 @@ enum WriterFixtures {
         case (_, 2):
             guard let novel = novels.first(where: { $0.id == parts[1] }) else { return notFound }
             return method == "DELETE" ? (204, "") : (200, novel.json)
-        case ("GET", 3) where parts[2] == "cover":
+        case (_, 3), (_, 4), (_, 5):
+            return novelPart(method: method, parts: parts)
+        default:
+            return nil
+        }
+    }
+
+    /// The cover, the chapter list, New chapter and the order of a novel.
+    private static func novelPart(method: String, parts: [String]) -> (Int, String)? {
+        let list = #"{"items":[\#(chapters(of: parts[1]).map(\.json).joined(separator: ","))]}"#
+        switch (method, parts[2], parts.count) {
+        case ("GET", "cover", 3):
             return notFound
-        case ("GET", 3) where parts[2] == "chapters":
-            let items = chapters(of: parts[1]).map(\.json).joined(separator: ",")
-            return (200, #"{"items":[\#(items)]}"#)
-        case ("POST", 3) where parts[2] == "chapters":
+        case ("GET", "chapters", 3):
+            return (200, list)
+        case ("POST", "chapters", 3):
             return (201, FixtureChapter(id: "new", title: "Untitled chapter", order: 4, status: "draft").json)
-        case ("PUT", 4) where parts[3] == "order":
-            return (200, #"{"items":[\#(chapters(of: parts[1]).map(\.json).joined(separator: ","))]}"#)
-        case (_, 4), (_, 5):
+        case ("PUT", "chapters", 4) where parts[3] == "order":
+            return (200, list)
+        case (_, "chapters", 4), (_, "chapters", 5):
             return chapterAnswer(method: method, parts: parts)
         default:
             return nil

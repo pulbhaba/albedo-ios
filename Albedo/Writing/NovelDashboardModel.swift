@@ -106,8 +106,8 @@ final class NovelDashboardModel {
         }
     }
 
-    func move(from: Int, to: Int) {
-        guard let service, let reorder = state.move(from: from, to: to) else { return }
+    func move(from: Int, to target: Int) {
+        guard let service, let reorder = state.move(from: from, to: target) else { return }
         let novelId = novelId
         Task {
             do throws(ManuscriptRequestError) {

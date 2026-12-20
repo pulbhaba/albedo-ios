@@ -65,7 +65,7 @@ struct NovelDashboardView: View {
         }
         .sheet(isPresented: $confirmsDelete) {
             if let novel = state.novel {
-                DeleteNovelSheet(novel: novel, chapterCount: state.chapters.count, page: page) {
+                DeleteNovelSheet(novel: novel, page: page) {
                     confirmsDelete = false
                     model.writerPath = []
                 }
@@ -116,13 +116,15 @@ struct NovelDashboardView: View {
         if page.form != nil {
             let form = Binding { page.form ?? NovelFormState() } set: { page.form = $0 }
             if page.form?.didSave == true {
-                NoticeView(tone: .success, message: String(localized: "Novel details saved. Readers see the changes at once."))
+                NoticeView(tone: .success,
+                           message: String(localized: "Novel details saved. Readers see the changes at once."))
                     .accessibilityIdentifier("settings.saved")
             }
             NovelFormView(
                 state: form,
                 genres: genres,
-                submitLabel: page.form?.isSaving == true ? String(localized: "Saving…") : String(localized: "Save changes"),
+                submitLabel: page.form?.isSaving == true
+                    ? String(localized: "Saving…") : String(localized: "Save changes"),
                 submit: page.saveSettings
             )
             if page.form?.hasChanges == true {
@@ -162,11 +164,15 @@ struct NovelDashboardView: View {
     private func confirmMessage(_ pending: PendingChapterAction) -> String {
         switch pending.action {
         case .publish:
-            var parts = [String(localized: "Readers can open this chapter right away, as chapter \(state.readerNumber(of: pending.id)).")]
+            let number = state.readerNumber(of: pending.id)
+            var parts = [String(localized: "Readers can open this chapter right away, as chapter \(number).")]
             if state.novel?.isPublished == false {
                 parts.append(String(localized: "This also publishes the novel, so it appears in the catalog."))
             }
-            parts.append(String(localized: "You can keep editing afterwards. Readers see edits only after you publish the changes."))
+            parts.append(String(localized: """
+                You can keep editing afterwards. \
+                Readers see edits only after you publish the changes.
+                """))
             return parts.joined(separator: " ")
         case .publishChanges:
             return String(localized: "Readers will see the latest saved text instead of the version they see now.")
@@ -228,6 +234,10 @@ private struct NovelDashboardHeader: View {
         }
     }
 
+    private var isReader: Bool {
+        model.session.map { AppArea.novels.isAllowed(for: $0.roles) } ?? false
+    }
+
     @ViewBuilder private var buttons: some View {
         Button(action: newChapter) {
             HStack(spacing: 6) {
@@ -239,7 +249,7 @@ private struct NovelDashboardHeader: View {
         .fixedSize()
         .disabled(!canCreate)
         .accessibilityIdentifier("dashboard.newChapter")
-        if novel.isPublished, !novel.isTakenDown, model.session.map({ AppArea.novels.isAllowed(for: $0.roles) }) == true {
+        if novel.isPublished, !novel.isTakenDown, isReader {
             Button("View as reader") { model.openAsReader(novelId: novel.id) }
                 .fixedSize()
                 .accessibilityIdentifier("dashboard.viewAsReader")
@@ -277,7 +287,6 @@ private struct DangerZone: View {
 /// Deleting a novel needs its title typed.
 private struct DeleteNovelSheet: View {
     let novel: Manuscript
-    let chapterCount: Int
     let page: NovelDashboardModel
     let deleted: () -> Void
 
@@ -289,7 +298,7 @@ private struct DeleteNovelSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(verbatim: String(localized: """
-                        This permanently deletes “\(novel.title)”, its \(chapterCount) chapters, and every saved version.
+                        This permanently deletes “\(novel.title)”, all its chapters, and every saved version.
                         """))
                         .foregroundStyle(Color.Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)

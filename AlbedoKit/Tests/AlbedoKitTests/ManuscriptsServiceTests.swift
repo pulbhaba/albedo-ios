@@ -142,7 +142,8 @@ struct ManuscriptsServiceTests {
         let (service, _) = makeManuscriptsService { _ in
             response(400, #"{"error":"validation_error","message":"List every chapter.","field":"chapterIds"}"#)
         }
-        await #expect(throws: ManuscriptRequestError(.status(400, message: "List every chapter."), field: "chapterIds")) {
+        let refused = ManuscriptRequestError(.status(400, message: "List every chapter."), field: "chapterIds")
+        await #expect(throws: refused) {
             _ = try await service.reorder(novelId: "n1", chapterIds: ["a"])
         }
     }
@@ -164,7 +165,8 @@ struct ManuscriptCoverTests {
     private let base = URL(string: "http://localhost:8000")!
 
     @Test func anUnpublishedUploadNeedsTheOwnerRoute() {
-        let novel = Manuscript(id: "n1", title: "T", coverUrl: "https://x.test/c.jpg", coverImageUrl: "/covers/n1/ab.webp")
+        let novel = Manuscript(id: "n1", title: "T", coverUrl: "https://x.test/c.jpg",
+                               coverImageUrl: "/covers/n1/ab.webp")
         #expect(ManuscriptCoverSource(novel, novelsBaseURL: base) == .owner(novelId: "n1", path: "/covers/n1/ab.webp"))
     }
 

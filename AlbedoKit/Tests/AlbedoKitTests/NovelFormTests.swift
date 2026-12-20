@@ -24,7 +24,8 @@ struct ManuscriptModelTests {
     }
 
     @Test func requiresIdAndTitle() {
-        #expect(throws: (any Error).self) { try JSONDecoder().decode(Manuscript.self, from: Data(#"{"id":"n1"}"#.utf8)) }
+        let data = Data(#"{"id":"n1"}"#.utf8)
+        #expect(throws: (any Error).self) { try JSONDecoder().decode(Manuscript.self, from: data) }
     }
 
     @Test func chapterStatesAndPublishActions() throws {

@@ -12,13 +12,15 @@ extension NovelDashboardState.Notice {
     var text: String {
         switch self {
         case .done(.publish, let title): String(localized: "“\(title)” is published. Readers see it now.")
-        case .done(.publishChanges, let title): String(localized: "Changes to “\(title)” are published. Readers see them now.")
+        case .done(.publishChanges, let title):
+            String(localized: "Changes to “\(title)” are published. Readers see them now.")
         case .done(.unpublish, let title): String(localized: "“\(title)” is unpublished and hidden from readers.")
         case .done(.delete, let title): String(localized: "“\(title)” was deleted.")
         case .failed(let action, let title, let failure): Self.failure(action, title: title, failure)
         case .moved(let title, let position): String(localized: "Moved “\(title)” to position \(position).")
         case .reorderFailed(let error):
-            String(localized: "Could not save the new order. The previous order was restored.") + " " + error.writerMessage
+            String(localized: "Could not save the new order. The previous order was restored.")
+                + " " + error.writerMessage
         case .createFailed(let error): String(localized: "Could not create a chapter.") + " " + error.writerMessage
         }
     }
@@ -68,7 +70,10 @@ struct ChapterListSection: View {
             EmptyStateView(
                 systemImage: "square.and.pencil",
                 title: String(localized: "No chapters yet"),
-                message: String(localized: "A new chapter opens in the editor. It stays a private draft until you publish it.")
+                message: String(localized: """
+                    A new chapter opens in the editor. \
+                    It stays a private draft until you publish it.
+                    """)
             ) {
                 Button("Write the first chapter", action: newChapter)
                     .buttonStyle(PrimaryButtonStyle())
@@ -141,7 +146,9 @@ private struct ManuscriptChapterRow: View {
                         .tint(Color.Theme.primary)
                         .disabled(!canAct || isTakenDown)
                         .accessibilityLabel(Text(verbatim: publishLabel(publish)))
-                        .accessibilityHint(isTakenDown ? Text("Publishing is disabled while the novel is taken down.") : Text(verbatim: ""))
+                        .accessibilityHint(isTakenDown
+                            ? Text("Publishing is disabled while the novel is taken down.")
+                            : Text(verbatim: ""))
                         .accessibilityIdentifier("chapter.publish.\(chapter.chapterId)")
                 }
                 Spacer(minLength: 0)
@@ -157,7 +164,8 @@ private struct ManuscriptChapterRow: View {
     }
 
     private var summary: String {
-        [String(localized: "Chapter \(index + 1)"), chapter.title, chapter.state.label, WriterFormat.chapterLine(chapter)]
+        let number = String(localized: "Chapter \(index + 1)")
+        return [number, chapter.title, chapter.state.label, WriterFormat.chapterLine(chapter)]
             .joined(separator: ", ")
     }
 

@@ -128,7 +128,7 @@ struct TakedownNoticeView: View {
                     .font(.subheadline)
                     .foregroundStyle(Color.Theme.textPrimary)
             }
-            if let time = WriterFormat.dateTime(moderation.at) {
+            if let time = WriterFormat.dateTime(moderation.takenDownAt) {
                 Text(verbatim: String(localized: "Taken down \(time)"))
                     .font(.caption)
                     .foregroundStyle(Color.Theme.textSecondary)

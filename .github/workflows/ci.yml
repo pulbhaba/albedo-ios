@@ -136,6 +136,22 @@ jobs:
             -AppleLanguages "(si)" -AppleLocale si_LK
           sleep 5
           xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/23-library-si.png
+          writer() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=writer SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=my-novels; }
+          writer 24-writer-novels
+          writer 25-writer-empty SIMCTL_CHILD_ALBEDO_FIXTURE_WRITER=empty
+          writer 26-writer-error SIMCTL_CHILD_ALBEDO_FIXTURE_WRITER=error
+          writer 27-novel-dashboard SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1
+          writer 28-novel-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w3
+          writer 29-novel-no-chapters SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w2
+          writer 30-novel-settings SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_SECTION=settings
+          writer 31-new-novel SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=new
+          # A novel's page in Sinhala.
+          env SIMCTL_CHILD_ALBEDO_FIXTURE=writer SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=my-novels \
+            SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 \
+            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
+            -AppleLanguages "(si)" -AppleLocale si_LK
+          sleep 5
+          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/32-novel-dashboard-si.png
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

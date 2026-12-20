@@ -41,12 +41,6 @@ enum Fixtures {
                 path.append(.chapter(novelId: novel, chapterId: chapter))
             }
         }
-        var writerPath: [WriterRoute] = []
-        switch environment["ALBEDO_FIXTURE_MANUSCRIPT"] {
-        case nil: break
-        case "new": writerPath = [.newNovel]
-        case let id?: writerPath = [.novel(id: id)]
-        }
         // Each fixture launch starts from known reader settings.
         let theme = environment["ALBEDO_FIXTURE_READER_THEME"].flatMap(ReaderSettings.Theme.init(rawValue:)) ?? .dark
         UserDefaults.standard.set(ReaderSettings(theme: theme).encoded(), forKey: ReaderSettings.storageKey)
@@ -57,9 +51,18 @@ enum Fixtures {
             store: store,
             initialArea: environment["ALBEDO_FIXTURE_AREA"].flatMap(AppArea.init(rawValue:)),
             initialNovelsPath: path,
-            initialWriterPath: writerPath,
+            initialWriterPath: writerPath(environment["ALBEDO_FIXTURE_MANUSCRIPT"]),
             initialCatalogFilters: CatalogFilters(query: environment["ALBEDO_FIXTURE_SEARCH"] ?? "")
         )
+    }
+
+    /// `new` opens New novel; any other value opens that novel's page.
+    private static func writerPath(_ value: String?) -> [WriterRoute] {
+        switch value {
+        case nil: []
+        case "new": [.newNovel]
+        case let id?: [.novel(id: id)]
+        }
     }
 
     static func accessToken(roles: [String], expiresIn: TimeInterval = 3600) -> String {

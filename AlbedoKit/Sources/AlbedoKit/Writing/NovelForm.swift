@@ -116,7 +116,7 @@ public struct NovelForm: Equatable, Sendable {
 
     /// Collapses whitespace in a tag; empty when nothing is left.
     public static func normalizedTag(_ value: String) -> String {
-        value.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        value.split { $0.isWhitespace }.joined(separator: " ")
     }
 
     // MARK: Validation
@@ -186,13 +186,14 @@ public struct NovelForm: Equatable, Sendable {
         if trimmed(title) != trimmed(original.title) {
             body["title"] = .string(trimmed(title))
         }
-        let clearable: [(String, String, String)] = [
-            ("synopsis", synopsis, original.synopsis),
-            ("coverUrl", coverUrl, original.coverUrl),
-            ("isbn", isbn, original.isbn)
+        // `null` clears these.
+        let clearable: [String: (now: String, before: String)] = [
+            "synopsis": (synopsis, original.synopsis),
+            "coverUrl": (coverUrl, original.coverUrl),
+            "isbn": (isbn, original.isbn)
         ]
-        for (key, value, before) in clearable where trimmed(value) != trimmed(before) {
-            body[key] = trimmed(value).isEmpty ? .null : .string(trimmed(value))
+        for (key, pair) in clearable where trimmed(pair.now) != trimmed(pair.before) {
+            body[key] = trimmed(pair.now).isEmpty ? .null : .string(trimmed(pair.now))
         }
         if genres != original.genres {
             body["genres"] = .strings(genres)

@@ -113,7 +113,10 @@ private struct WriterEmptyView: View {
         (String(localized: "Write chapters"),
          String(localized: "A new chapter opens in an editor that saves as you type.")),
         (String(localized: "Publish"),
-         String(localized: "Readers see a chapter once you publish it. Edits stay private until you publish the changes."))
+         String(localized: """
+            Readers see a chapter once you publish it. \
+            Edits stay private until you publish the changes.
+            """))
     ]
 
     var body: some View {

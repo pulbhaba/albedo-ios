@@ -6,22 +6,26 @@ public struct Moderation: Decodable, Equatable, Sendable {
     public let state: String
     /// Why, in the administrator's words; empty when none was given.
     public let reason: String
-    public let at: String?
+    /// When it happened (`at`).
+    public let takenDownAt: String?
 
-    public init(state: String, reason: String = "", at: String? = nil) {
+    public init(state: String, reason: String = "", takenDownAt: String? = nil) {
         self.state = state
         self.reason = reason
-        self.at = at
+        self.takenDownAt = takenDownAt
     }
 
-    enum CodingKeys: String, CodingKey { case state, reason, at }
+    enum CodingKeys: String, CodingKey {
+        case state, reason
+        case takenDownAt = "at"
+    }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         state = try container.decode(String.self, forKey: .state)
         reason = ((try? container.decodeIfPresent(String.self, forKey: .reason)) ?? nil)?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        at = try? container.decodeIfPresent(String.self, forKey: .at)
+        takenDownAt = try? container.decodeIfPresent(String.self, forKey: .takenDownAt)
     }
 
     public var isTakenDown: Bool {
@@ -240,11 +244,11 @@ public struct ManuscriptChapter: Decodable, Equatable, Identifiable, Sendable {
 /// Chapter order helpers, as the web app's `manuscripts.ts`.
 public enum ChapterOrder {
     /// Moves one item; out-of-range positions return the list unchanged.
-    public static func move<Item>(_ items: [Item], from: Int, to: Int) -> [Item] {
-        guard from != to, items.indices.contains(from), items.indices.contains(to) else { return items }
+    public static func move<Item>(_ items: [Item], from: Int, to target: Int) -> [Item] {
+        guard from != target, items.indices.contains(from), items.indices.contains(target) else { return items }
         var copy = items
         let item = copy.remove(at: from)
-        copy.insert(item, at: to)
+        copy.insert(item, at: target)
         return copy
     }
 

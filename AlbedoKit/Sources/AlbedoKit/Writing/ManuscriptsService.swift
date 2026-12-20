@@ -116,7 +116,10 @@ public struct ManuscriptsService: Sendable {
                          as: ManuscriptChapter.self)
     }
 
-    public func unpublish(novelId: String, chapterId: String) async throws(ManuscriptRequestError) -> ManuscriptChapter {
+    public func unpublish(
+        novelId: String,
+        chapterId: String
+    ) async throws(ManuscriptRequestError) -> ManuscriptChapter {
         try await object(.json("POST", url(["manuscripts", novelId, "chapters", chapterId, "unpublish"])),
                          as: ManuscriptChapter.self)
     }
@@ -178,7 +181,10 @@ public struct ManuscriptsService: Sendable {
         return (data, response)
     }
 
-    func object<Value: Decodable>(_ request: URLRequest, as type: Value.Type) async throws(ManuscriptRequestError) -> Value {
+    func object<Value: Decodable>(
+        _ request: URLRequest,
+        as type: Value.Type
+    ) async throws(ManuscriptRequestError) -> Value {
         let (data, response) = try await send(request)
         do {
             return try ResponseReading.object(data, status: response.statusCode, as: type)

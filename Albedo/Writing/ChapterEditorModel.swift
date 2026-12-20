@@ -36,7 +36,7 @@ final class ChapterEditorModel {
     /// Stored copies that could not be opened (kept; Try again reads them again).
     private(set) var unreadableCopies = 0
     /// The service refused the title; body saves go on without it.
-    private(set) var titleError: String?
+    private(set) var isTitleRefused = false
     /// Words in the body, counted shortly after typing stops, off the main actor.
     private(set) var wordCount = 0
     /// The service's version while a conflict is shown.
@@ -102,7 +102,7 @@ final class ChapterEditorModel {
         }
         saver.onState = { [weak self, weak saver] state in
             self?.autosave = state
-            self?.titleError = saver?.titleError
+            self?.isTitleRefused = saver?.isTitleRefused ?? false
         }
         saver.onSaved = { [weak self] in self?.chapter = $0.chapter }
         saver.onConflict = { [weak self] in self?.conflictFound() }
@@ -131,7 +131,7 @@ final class ChapterEditorModel {
     func setTitle(_ value: String) {
         title = ChapterSaver.limitedTitle(value)
         saver?.edit(EditorText(title: title, body: body))
-        titleError = saver?.titleError
+        isTitleRefused = saver?.isTitleRefused ?? false
     }
 
     func setBody(_ value: String) {

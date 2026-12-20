@@ -48,7 +48,7 @@ extension FormMessage {
         if let maximum, text.contains("at most") || text.contains("too long") || text.contains("characters or fewer") {
             return .tooLong(maximum: maximum)
         }
-        if text.contains("control") || text.contains("invisible") || text.contains("format") {
+        if text.contains("control") || text.contains("invisible") || text.contains("formatting character") {
             return .invisibleCharacters
         }
         if text.contains("line break") || text.contains("single line") {

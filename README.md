@@ -448,7 +448,9 @@ shows the choice). Any other language gets English.
 - `StringCatalogTests` (AlbedoKit tests) fail on a key missing in either
   language, mismatched placeholders, incomplete plurals, avoided spellings,
   "book" or "manuscript" in English, a localized literal in the sources
-  without a catalog entry, and English shown with `Text(verbatim:)`.
+  without a catalog entry, English in `Text(verbatim:)`, and an English
+  sentence passed as a shown `String` argument (`title:`, `message:`,
+  `label:`, `text:`, `detail:`, `hint:`, `prompt:`, `placeholder:`).
 - CI takes every screenshot again in Sinhala (`-AppleLanguages "(si)"`);
   they are under `docs/screenshots/si/`.
 

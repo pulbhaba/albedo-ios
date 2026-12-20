@@ -33,10 +33,7 @@ extension CoverUploadFailure {
         switch self {
         case .tooLarge: String(localized: "This image is larger than 2 MB. Choose a smaller one.")
         case .unsupportedType: String(localized: "Covers must be JPEG, PNG, or WebP images.")
-        case .rejected(let message):
-            message.isEmpty
-                ? String(localized: "This image cannot be used. Choose another JPEG, PNG, or WebP file.")
-                : message
+        case .rejected: String(localized: "This image cannot be used. Choose another JPEG, PNG, or WebP file.")
         case .other(let error): error.writerMessage
         }
     }

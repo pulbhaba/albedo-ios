@@ -120,10 +120,8 @@ struct ChapterEditorView: View {
             .focused($titleFocused)
             .submitLabel(.next)
             .accessibilityIdentifier("editor.title")
-            if let error = editor.titleError {
-                Text(verbatim: error.isEmpty
-                     ? String(localized: "This title cannot be saved. Use 255 characters or fewer.")
-                     : error)
+            if editor.isTitleRefused {
+                Text("This title cannot be saved. Use 255 characters or fewer.")
                     .font(.caption)
                     .foregroundStyle(Color.Theme.error)
                     .accessibilityIdentifier("editor.titleError")

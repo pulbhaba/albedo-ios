@@ -144,7 +144,8 @@ struct StringCatalogTests {
         }
         // Older or competing spellings of the same terms.
         let avoided = [
-            "ප්‍රකාශයට පත්", "ප්‍රකාශිත", "ඇතුළු කරන්න", "ඇතුලු", "පාඨකයින්", "ලේඛකයන්", "කතුවරයා", "සෙවීම් පාඨ"
+            "ප්‍රකාශයට පත්", "ප්‍රකාශිත", "ඇතුළු කරන්න", "ඇතුලු", "පාඨකයින්", "ලේඛකයන්", "කතුවරයා", "සෙවීම් පාඨ",
+            "පුරනය"
         ]
         var found: [String] = []
         for key in AppSources.catalog.keys.sorted() {
@@ -165,6 +166,12 @@ struct StringCatalogTests {
 
 struct SourceStringTests {
     /// Every localized literal in the app's sources has a catalog entry.
+    @Test func theSourcesAreFound() {
+        // The checks below would pass on no files at all (the app has 50 today).
+        #expect(AppSources.swiftFiles.count >= 40)
+        #expect(AppSources.swiftFiles.contains { $0.name == "AppModel.swift" })
+    }
+
     @Test func everyLocalizedLiteralIsInTheCatalog() {
         let shapes = Set(AppSources.catalog.keys.map(keyShape))
         var missing: [String] = []
@@ -207,6 +214,9 @@ struct SourceStringTests {
         #expect(!SwiftLiterals.hasHardCodedText(#"Text(verbatim: "\(count)")"#))
         #expect(!SwiftLiterals.hasHardCodedText(#".accessibilityIdentifier("writer.new")"#))
         #expect(!SwiftLiterals.hasHardCodedText(#"Text(verbatim: "https://…")"#))
+        #expect(SwiftLiterals.hasHardCodedText(#"NoticeView(tone: .error, title: "Could not save")"#))
+        #expect(!SwiftLiterals.hasHardCodedText(#"GenreField(prompt: "slice-of-life")"#))
+        #expect(!SwiftLiterals.hasHardCodedText(#"subtitle: "x y""#))
     }
 }
 
@@ -323,15 +333,36 @@ enum SwiftLiterals {
         }
     }
 
+    /// Labels of `String` parameters that views show as is.
+    private static let shownLabels = ["text", "title", "message", "label", "detail", "hint", "prompt", "placeholder"]
+
     /// A line showing an English literal as is: `Text(verbatim: "…")` with
-    /// words outside interpolations.
+    /// words outside interpolations, or a sentence (words with a space)
+    /// passed as a shown `String` argument such as `title: "…"`.
     static func hasHardCodedText(_ line: String) -> Bool {
-        guard let range = line.range(of: "Text(verbatim: \"") else { return false }
-        let start = line.distance(from: line.startIndex, to: range.upperBound) - 1
-        let (literal, _) = readLiteral(Array(line), from: start)
+        if let range = line.range(of: "Text(verbatim: \"") {
+            return isEnglish(literal(in: line, at: range.upperBound), sentenceOnly: false)
+        }
+        for label in shownLabels {
+            guard let range = line.range(of: "\(label): \""),
+                  range.lowerBound == line.startIndex || !line[line.index(before: range.lowerBound)].isLetter
+            else { continue }
+            if isEnglish(literal(in: line, at: range.upperBound), sentenceOnly: true) { return true }
+        }
+        return false
+    }
+
+    private static func literal(in line: String, at quoteEnd: String.Index) -> String {
+        let start = line.distance(from: line.startIndex, to: quoteEnd) - 1
+        return readLiteral(Array(line), from: start).0
+    }
+
+    private static func isEnglish(_ literal: String, sentenceOnly: Bool) -> Bool {
         // An address prompt such as "https://…" is not text to translate.
         if literal.contains("://") { return false }
         let words = literal.replacingOccurrences(of: "{}", with: " ")
-        return words.range(of: "[A-Za-z]{2,}", options: .regularExpression) != nil
+        guard words.range(of: "[A-Za-z]{2,}", options: .regularExpression) != nil else { return false }
+        // Identifiers and examples such as "slice-of-life" have no spaces.
+        return !sentenceOnly || words.trimmingCharacters(in: .whitespaces).contains(" ")
     }
 }

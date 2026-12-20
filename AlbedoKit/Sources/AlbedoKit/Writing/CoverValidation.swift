@@ -150,15 +150,15 @@ public enum CoverValidation {
 public enum CoverUploadFailure: Equatable, Sendable {
     case tooLarge
     case unsupportedType
-    /// `400`: the service's message, empty when it sent none.
-    case rejected(String)
+    /// `400`: the service refused the image (its message is not shown).
+    case rejected
     case other(ContentError)
 
     public init(_ failure: ManuscriptRequestError) {
         switch failure.error.statusCode {
         case 413: self = .tooLarge
         case 415: self = .unsupportedType
-        case 400: self = .rejected(failure.error.serverMessage)
+        case 400: self = .rejected
         default: self = .other(ContentError(failure.error))
         }
     }

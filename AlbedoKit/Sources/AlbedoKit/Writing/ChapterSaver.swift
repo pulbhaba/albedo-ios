@@ -37,9 +37,10 @@ public final class ChapterSaver {
     public var onState: ((AutosaveState) -> Void)?
     public var onSaved: ((ChapterDraft) -> Void)?
     public var onConflict: (() -> Void)?
-    /// The service's message for a refused title (`400 field: title`); body
-    /// saves go on without it until the writer edits the title.
-    public private(set) var titleError: String?
+    /// The service refused the title (`400 field: title`); body saves go on
+    /// without it until the writer edits the title. Its message is not kept:
+    /// the app shows its own.
+    public private(set) var isTitleRefused = false
 
     private let send: Send
     private let sleep: Sleep
@@ -132,7 +133,7 @@ public final class ChapterSaver {
         if bodyEdited { bodyDiffers = self.text.body != saved.body }
         if titleChanged, rejectedTitle != nil, trimmedTitle != rejectedTitle {
             rejectedTitle = nil
-            titleError = nil
+            isTitleRefused = false
         }
         if hasChanges {
             state.apply(.edit)
@@ -173,7 +174,7 @@ public final class ChapterSaver {
         again = false
         restoreBase = nil
         rejectedTitle = nil
-        titleError = nil
+        isTitleRefused = false
         retryAt = nil
         state = AutosaveState()
         persistLocal()
@@ -305,13 +306,13 @@ public final class ChapterSaver {
         }
     }
 
-    /// A `400` naming `title`: remember the title and its message.
+    /// A `400` naming `title`: remember the refused title.
     private func titleRefused(_ error: any Error, title: String) -> Bool {
         guard let failure = error as? ManuscriptRequestError, failure.error.statusCode == 400,
               failure.field == "title"
         else { return false }
         rejectedTitle = title
-        titleError = failure.error.serverMessage
+        isTitleRefused = true
         state.apply(.error(ContentError(failure.error)))
         return true
     }

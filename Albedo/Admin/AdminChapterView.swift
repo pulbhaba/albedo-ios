@@ -69,6 +69,11 @@ struct AdminChapterView: View {
                         if let chapter = reader.state.chapter {
                             content(chapter) { id in
                                 proxy.scrollTo("top", anchor: .top)
+                                // The route follows, so a rebuilt screen opens this chapter.
+                                if case .chapter(let novelId, _)? = model.adminPath.last {
+                                    let route = AdminRoute.chapter(novelId: novelId, chapterId: id)
+                                    model.adminPath[model.adminPath.count - 1] = route
+                                }
                                 Task { await reader.open(id) }
                             }
                         }

@@ -52,6 +52,8 @@ final class AppModel {
     private(set) var pendingRequests = PendingRequestCount()
     /// Accounts whose change the service confirmed, for the Users list.
     private(set) var confirmedUsers = ConfirmedChanges<AdminUser>()
+    /// Novels whose moderation the service confirmed, for the Novels list.
+    private(set) var confirmedNovels = ConfirmedChanges<ModeratedNovel>()
 
     private(set) var sessions: SessionManager?
     private(set) var accounts: AccountService?
@@ -272,6 +274,7 @@ final class AppModel {
         if !AppArea.admin.isAllowed(for: session.roles) {
             adminPath = []
             confirmedUsers.removeAll()
+            confirmedNovels.removeAll()
             pendingRequests.reset()
         }
     }
@@ -289,6 +292,7 @@ final class AppModel {
             writerPath = []
             adminPath = []
             confirmedUsers.removeAll()
+            confirmedNovels.removeAll()
             pendingRequests.reset()
             switch reason {
             case .signedOut: notice = nil
@@ -356,6 +360,11 @@ extension AppModel {
         if case .role = change {
             Task { await refreshPendingRequests() }
         }
+    }
+
+    /// A novel's screen shows it as the service now has it.
+    func moderatedNovelChanged(_ novel: ModeratedNovel) {
+        confirmedNovels.record(novel)
     }
 
     /// The Pending list just loaded with `count` requests.

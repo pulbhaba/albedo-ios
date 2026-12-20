@@ -31,7 +31,6 @@ extension GenreFieldError {
         switch self {
         case .rule(let problem): problem.text
         case .slugTaken(let slug): String(localized: "A genre with the slug “\(slug)” already exists.")
-        case .server(let message): message
         }
     }
 }

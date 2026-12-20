@@ -49,6 +49,8 @@ public struct ModeratedNovelState: Equatable, Sendable {
     private var token = 0
     private var revision = 0
     private var acting: Action?
+    /// An action that failed without a clear answer; the reload shows whether it was applied.
+    private var uncertain: Action?
 
     public init(novelId: String) {
         self.novelId = novelId
@@ -76,7 +78,28 @@ public struct ModeratedNovelState: Equatable, Sendable {
         self.novel = novel
         error = nil
         refreshError = nil
+        if let action = uncertain {
+            uncertain = nil
+            closeIfApplied(action, novel: novel)
+        }
         return .shown
+    }
+
+    /// The reload after an uncertain failure shows the action applied (here
+    /// or by another administrator): the dialog closes as if it had succeeded.
+    private mutating func closeIfApplied(_ action: Action, novel: ModeratedNovel) {
+        guard let dialog, !isActing else { return }
+        switch (action, dialog) {
+        case (.takedown(let reason), .takedown(let draft))
+            where novel.isTakenDown && novel.moderation.reason == reason:
+            done = draft.changing ? .reasonChanged : .takenDown
+        case (.restore, .restore) where !novel.isTakenDown:
+            done = .restored
+        default:
+            return
+        }
+        self.dialog = nil
+        actionError = nil
     }
 
     public mutating func fail(_ failure: APIError, for request: Request) {
@@ -177,12 +200,29 @@ public struct ModeratedNovelState: Equatable, Sendable {
 
     /// The service refused: the dialog stays open with the reason. Returns
     /// whether to load again (`404`: gone for administrators).
-    public mutating func failed(_ action: Action, error failure: APIError) -> Bool {
+    ///
+    /// A refused reason (`400` naming `reason`) shows under the reason in the
+    /// app's words. Loads again when the novel is gone (`404`), changed
+    /// elsewhere (`409`), or the action may have been applied (no answer, an
+    /// unreadable answer, a server error); that reload closes the dialog if
+    /// the novel already is as the action asked.
+    public mutating func failed(_ action: Action, error failure: APIError, field: String? = nil) -> Bool {
         guard isActing, acting == action else { return false }
         isActing = false
         acting = nil
         revision += 1
+        if failure.statusCode == 400, field == "reason", case .takedown(var draft) = dialog,
+           case .takedown(let reason) = action {
+            draft.refuse(ModerationRules.reasonProblem(reason) ?? .reasonInvisible)
+            dialog = .takedown(draft)
+            actionError = nil
+            return false
+        }
         actionError = ContentError(failure)
+        if failure.statusCode == 409 || AdminRules.mayHaveApplied(failure) {
+            uncertain = action
+            return true
+        }
         return failure.statusCode == 404
     }
 

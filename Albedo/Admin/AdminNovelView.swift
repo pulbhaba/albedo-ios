@@ -9,10 +9,17 @@ import SwiftUI
 final class AdminNovelModel {
     private(set) var state: ModeratedNovelState
     private let service: ModerationService?
+    /// The novel as the service now has it, for the Novels list.
+    private let changed: @MainActor (ModeratedNovel) -> Void
 
-    init(novelId: String, service: ModerationService?) {
+    init(
+        novelId: String,
+        service: ModerationService?,
+        changed: @escaping @MainActor (ModeratedNovel) -> Void = { _ in }
+    ) {
         state = ModeratedNovelState(novelId: novelId)
         self.service = service
+        self.changed = changed
     }
 
     /// Loads the novel; an answer that may predate a confirmed action is loaded again.
@@ -23,7 +30,15 @@ final class AdminNovelModel {
             do throws(ModerationRequestError) {
                 let novel = try await service.novel(state.novelId)
                 guard !Task.isCancelled else { return state.cancel(request) }
-                if state.receive(novel, for: request) != .loadAgain { return }
+                switch state.receive(novel, for: request) {
+                case .shown:
+                    changed(novel)
+                    return
+                case .dropped:
+                    return
+                case .loadAgain:
+                    continue
+                }
             } catch {
                 if Task.isCancelled {
                     state.cancel(request)
@@ -52,11 +67,12 @@ final class AdminNovelModel {
                 case .restore: answer = try await service.restore(novelId: novelId)
                 }
                 state.succeeded(action, answer: answer)
+                changed(answer)
                 if let done = state.done { AccessibilityNotification.Announcement(done.text).post() }
             } catch {
                 if error.error == .signedOut {
                     state.cancelled(action)
-                } else if state.failed(action, error: error.error) {
+                } else if state.failed(action, error: error.error, field: error.field) {
                     await load()
                 }
             }
@@ -72,7 +88,9 @@ struct AdminNovelView: View {
 
     init(model: AppModel, novelId: String) {
         self.model = model
-        _page = State(initialValue: AdminNovelModel(novelId: novelId, service: model.moderation))
+        _page = State(initialValue: AdminNovelModel(novelId: novelId, service: model.moderation) { [weak model] novel in
+            model?.moderatedNovelChanged(novel)
+        })
     }
 
     private var state: ModeratedNovelState { page.state }

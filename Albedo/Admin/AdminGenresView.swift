@@ -48,13 +48,13 @@ final class AdminGenresModel {
         Task {
             do throws(ModerationRequestError) {
                 let added = try await service.createGenre(slug: genre.slug, name: genre.name)
-                state.added(added)
+                if state.added(added) { await load() }
                 announceDone()
             } catch {
                 if error.error == .signedOut {
                     state.addCancelled()
                 } else {
-                    state.addFailed(error, slug: genre.slug)
+                    if state.addFailed(error, slug: genre.slug, name: genre.name) { await load() }
                 }
             }
         }

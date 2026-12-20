@@ -38,7 +38,7 @@ public enum ModerationRules {
         var words: [String] = []
         var word = String.UnicodeScalarView()
         for scalar in name.unicodeScalars {
-            if scalar.properties.isWhitespace {
+            if AdminRules.isServiceWhitespace(scalar) {
                 if !word.isEmpty { words.append(String(word)) }
                 word = String.UnicodeScalarView()
             } else {
@@ -123,6 +123,12 @@ public struct TakedownDraft: Equatable, Sendable {
     public mutating func edit(_ text: String) {
         reason = text
         if problem != nil { problem = ModerationRules.reasonProblem(text) }
+    }
+
+    /// The service refused the reason (`400 field: reason`): show the app's
+    /// own words for it.
+    public mutating func refuse(_ problem: ModerationProblem) {
+        self.problem = problem
     }
 
     /// The trimmed reason to send, or `nil` (with `problem` set) when it is not accepted.

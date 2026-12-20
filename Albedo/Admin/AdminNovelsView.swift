@@ -11,6 +11,8 @@ final class AdminNovelsModel {
     var searchText = ""
     private let service: ModerationService?
     private var started = false
+    /// The confirmed novel changes already shown.
+    private var seenChanges = 0
 
     init(service: ModerationService?) {
         self.service = service
@@ -18,11 +20,21 @@ final class AdminNovelsModel {
 
     var filters: NovelFilters { list.filters }
 
-    /// The first load, or a refresh when the screen comes back (a novel may
-    /// have been taken down or restored). The rows stay meanwhile.
-    func appeared() async {
+    /// The first load. Coming back from a novel shows what its screen
+    /// confirmed (taken down, restored), keeping every loaded page and the
+    /// scroll position; only pull to refresh loads the pages again.
+    func appeared(_ changes: ConfirmedChanges<ModeratedNovel>) async {
         started = true
-        await send(list.needsLoad ? list.reload(list.filters) : list.refresh())
+        apply(changes)
+        if list.needsLoad { await send(list.reload(list.filters)) }
+    }
+
+    func apply(_ changes: ConfirmedChanges<ModeratedNovel>) {
+        // A novel that no longer matches the state filter leaves the list.
+        list.apply(changes.since(seenChanges)) { [state = list.filters.state] novel in
+            state.map { $0 == novel.moderation.state } ?? true
+        }
+        seenChanges = changes.revision
     }
 
     func searchChanged() async {
@@ -117,7 +129,7 @@ struct AdminNovelsView: View {
             Task { await novels.apply { $0.query = novels.searchText } }
         }
         .task(id: novels.searchText) { await novels.searchChanged() }
-        .task { await novels.appeared() }
+        .task { await novels.appeared(model.confirmedNovels) }
         .refreshable { await novels.refresh() }
     }
 

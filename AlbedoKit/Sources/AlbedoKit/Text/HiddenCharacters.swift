@@ -74,7 +74,7 @@ public enum HiddenCharacters {
     static func isVisible(_ scalars: [Unicode.Scalar], _ index: Int) -> Bool {
         guard scalars.indices.contains(index) else { return false }
         let scalar = scalars[index]
-        if scalar.properties.isWhitespace || isHidden(scalar) || fillers.contains(scalar.value) { return false }
+        if AdminRules.isServiceWhitespace(scalar) || isHidden(scalar) || fillers.contains(scalar.value) { return false }
         switch scalar.properties.generalCategory {
         case .spaceSeparator, .lineSeparator, .paragraphSeparator: return false
         default: break

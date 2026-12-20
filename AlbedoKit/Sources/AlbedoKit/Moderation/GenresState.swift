@@ -5,7 +5,6 @@ public enum GenreFieldError: Equatable, Sendable {
     case rule(ModerationProblem)
     /// `409`: a genre with this slug exists (slugs are permanent, even when retired).
     case slugTaken(String)
-    case server(String)
 }
 
 /// The Add a genre form. The slug follows the name until the administrator edits it.
@@ -84,6 +83,8 @@ public struct GenresState: Equatable, Sendable {
 
     private var token = 0
     private var revision = 0
+    /// A genre whose add failed without a clear answer; a reload that lists it clears the failure.
+    private var uncertainAdd: String?
 
     public init() {}
 
@@ -113,6 +114,12 @@ public struct GenresState: Equatable, Sendable {
         refreshError = nil
         var seen = Set<String>()
         items = answer.filter { seen.insert($0.slug).inserted }
+        if let slug = uncertainAdd, let genre = items.first(where: { $0.slug == slug }) {
+            // The add was applied after all.
+            uncertainAdd = nil
+            form = GenreForm()
+            done = .added(genre.name)
+        }
         return .shown
     }
 
@@ -179,29 +186,43 @@ extension GenresState {
         return (slug, name)
     }
 
-    public mutating func added(_ genre: ModerationGenre) {
-        guard isAdding else { return }
+    /// The service added the genre. It joins the list only when the list is
+    /// loaded and current; otherwise returns `true`: load the list instead,
+    /// so a partial list is never shown as complete.
+    @discardableResult
+    public mutating func added(_ genre: ModerationGenre) -> Bool {
+        guard isAdding else { return false }
         isAdding = false
         revision += 1
-        items = items.filter { $0.slug != genre.slug } + [genre]
-        loaded = true
         form = GenreForm()
         done = .added(genre.name)
+        guard loaded, error == nil, !isLoading else { return true }
+        items = items.filter { $0.slug != genre.slug } + [genre]
+        return false
     }
 
-    /// The service refused the genre: `409` marks the slug taken, a `400`
-    /// naming a field shows its message there, anything else on the form.
-    public mutating func addFailed(_ failure: ModerationRequestError, slug: String) {
-        guard isAdding else { return }
+    /// The add failed: `409` marks the slug taken, a `400` naming a field
+    /// shows the app's own words for that field, anything else shows on the
+    /// form. Returns whether to load again (the genre may have been added:
+    /// no answer, an unreadable answer, a server error).
+    @discardableResult
+    public mutating func addFailed(_ failure: ModerationRequestError, slug: String, name: String) -> Bool {
+        guard isAdding else { return false }
         isAdding = false
         revision += 1
-        let message = failure.error.serverMessage
         switch (failure.error.statusCode, failure.field) {
-        case (409, _): form.slugError = .slugTaken(slug)
-        case (400, "slug") where !message.isEmpty: form.slugError = .server(message)
-        case (400, "name") where !message.isEmpty: form.nameError = .server(message)
-        default: form.formError = ContentError(failure.error)
+        case (409, _):
+            form.slugError = .slugTaken(slug)
+        case (400, "slug"):
+            form.slugError = .rule(ModerationRules.slugProblem(slug) ?? .slugFormat)
+        case (400, "name"):
+            form.nameError = .rule(ModerationRules.nameProblem(name) ?? .nameInvisible)
+        default:
+            form.formError = ContentError(failure.error)
         }
+        guard AdminRules.mayHaveApplied(failure.error) else { return false }
+        uncertainAdd = slug
+        return true
     }
 
     public mutating func addCancelled() {
@@ -295,21 +316,21 @@ extension GenresState {
         }
     }
 
-    /// The service refused: the genre stays as it was. A refused name shows
-    /// in the rename field, anything else on the row. Returns whether to
-    /// load again (`404`: the genre is gone).
+    /// The change failed: the genre stays as it was. A refused name shows in
+    /// the rename field in the app's words, anything else on the row. Returns
+    /// whether to load again: the genre is gone (`404`), or the change may
+    /// have been applied (no answer, an unreadable answer, a server error).
     public mutating func changeFailed(_ change: GenreChange, error failure: ModerationRequestError) -> Bool {
         guard busy.remove(change.slug) != nil else { return false }
         revision += 1
-        let message = failure.error.serverMessage
-        if change.name != nil, var rename = renaming, rename.slug == change.slug,
-           failure.error.statusCode == 400, !message.isEmpty {
-            rename.error = .server(message)
+        if let name = change.name, var rename = renaming, rename.slug == change.slug,
+           failure.error.statusCode == 400, failure.field == "name" || failure.field == nil {
+            rename.error = .rule(ModerationRules.nameProblem(name) ?? .nameInvisible)
             renaming = rename
         } else {
             rowError = GenreRowError(slug: change.slug, error: ContentError(failure.error))
         }
-        return failure.error.statusCode == 404
+        return failure.error.statusCode == 404 || AdminRules.mayHaveApplied(failure.error)
     }
 
     public mutating func changeCancelled(_ change: GenreChange) {

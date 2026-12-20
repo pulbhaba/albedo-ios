@@ -109,10 +109,7 @@ jobs:
           shoot 06-reader-forbidden-admin SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=admin
           shoot 07-editor-start SIMCTL_CHILD_ALBEDO_FIXTURE=editor
           shoot 08-admin-start SIMCTL_CHILD_ALBEDO_FIXTURE=admin
-          # A link to an area the roles do not allow, while the app runs.
-          xcrun simctl openurl "$SIMULATOR_UDID" "org.akbo.albedo.novels:/open/novels"
-          sleep 3
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/09-admin-link-to-novels.png
+          shoot 09-admin-forbidden-novels SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=novels
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

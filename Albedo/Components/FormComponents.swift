@@ -111,6 +111,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
+            .padding(.horizontal, 20)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .foregroundStyle(Color.Theme.textPrimary)

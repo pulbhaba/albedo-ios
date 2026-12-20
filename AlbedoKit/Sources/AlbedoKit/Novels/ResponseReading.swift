@@ -1,8 +1,9 @@
 import Foundation
 
-/// Strict reading of novels-service responses, mirroring the web app's
-/// `listState.ts`: a response without a body (`204`, or an empty body) is an
-/// empty list, but a body that is not the expected shape is an error, so a
+/// Strict reading of novels-service responses: only a response without a
+/// body (`204`) or an explicit `{"items": []}` is an empty list. Any other
+/// body that is not the expected shape (an empty `200`, a JSON `null`, an
+/// object without an `items` array, an HTML error page) is an error, so a
 /// screen never claims "nothing here" when it could not read the answer.
 enum ResponseReading {
     private struct ItemsBody<Item: Decodable>: Decodable {
@@ -16,12 +17,11 @@ enum ResponseReading {
         let offset: Int?
     }
 
-    /// Whether the response legitimately has no body: `204`, or a JSON
-    /// `null`, as on the web. An empty `200` body is not "no body": a proxy or
-    /// gateway that sends one gets an error with retry, not an empty list.
+    /// Whether the response legitimately has no body: `204` only. An empty
+    /// `200` body or a JSON `null` from a proxy or gateway gets an error with
+    /// retry, not an empty list.
     static func hasNoBody(_ data: Data, status: Int) -> Bool {
-        guard status != 204 else { return true }
-        return String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) == "null"
+        status == 204
     }
 
     /// The `items` of a `{items, ...}` body, with `total` and `offset` when the body has valid ones.

@@ -1,0 +1,190 @@
+import AlbedoKit
+import SwiftUI
+
+extension NovelDashboardState.Notice {
+    var tone: NoticeView.Tone {
+        switch self {
+        case .done, .moved: .success
+        case .failed, .reorderFailed, .createFailed: .error
+        }
+    }
+
+    var text: String {
+        switch self {
+        case .done(.publish, let title): String(localized: "“\(title)” is published. Readers see it now.")
+        case .done(.publishChanges, let title): String(localized: "Changes to “\(title)” are published. Readers see them now.")
+        case .done(.unpublish, let title): String(localized: "“\(title)” is unpublished and hidden from readers.")
+        case .done(.delete, let title): String(localized: "“\(title)” was deleted.")
+        case .failed(let action, let title, let failure): Self.failure(action, title: title, failure)
+        case .moved(let title, let position): String(localized: "Moved “\(title)” to position \(position).")
+        case .reorderFailed(let error):
+            String(localized: "Could not save the new order. The previous order was restored.") + " " + error.writerMessage
+        case .createFailed(let error): String(localized: "Could not create a chapter.") + " " + error.writerMessage
+        }
+    }
+
+    private static func failure(_ action: ChapterAction, title: String, _ failure: ChapterActionFailure) -> String {
+        switch failure {
+        case .takenDown:
+            return String(localized: """
+                This novel was taken down by an administrator, so its chapters cannot be published until it is restored.
+                """)
+        case .blankTitle:
+            return String(localized: "Give this chapter a title before publishing it.")
+        case .blankBody:
+            return String(localized: "Write some text in this chapter before publishing it.")
+        case .other(let error):
+            let lead = switch action {
+            case .publish, .publishChanges: String(localized: "Could not publish “\(title)”.")
+            case .unpublish: String(localized: "Could not unpublish “\(title)”.")
+            case .delete: String(localized: "Could not delete “\(title)”.")
+            }
+            return lead + " " + error.writerMessage
+        }
+    }
+}
+
+/// The Chapters section: the notice of the last action, the empty state or
+/// the chapter rows.
+struct ChapterListSection: View {
+    let page: NovelDashboardModel
+    @Binding var pending: PendingChapterAction?
+    let newChapter: () -> Void
+
+    private var state: NovelDashboardState { page.state }
+
+    var body: some View {
+        if let notice = state.notice {
+            HStack(alignment: .top) {
+                NoticeView(tone: notice.tone, message: notice.text)
+                Button { page.dismissNotice() } label: {
+                    Image(systemName: "xmark").padding(6)
+                }
+                .accessibilityLabel(Text("Dismiss"))
+            }
+            .accessibilityIdentifier("dashboard.notice")
+        }
+        if state.chapters.isEmpty {
+            EmptyStateView(
+                systemImage: "square.and.pencil",
+                title: String(localized: "No chapters yet"),
+                message: String(localized: "A new chapter opens in the editor. It stays a private draft until you publish it.")
+            ) {
+                Button("Write the first chapter", action: newChapter)
+                    .buttonStyle(PrimaryButtonStyle())
+                    .fixedSize()
+                    .disabled(!state.isIdle)
+            }
+            .accessibilityIdentifier("dashboard.empty")
+        } else {
+            if state.chapters.count > 1 {
+                Text("Use a chapter’s menu to move it. Readers see the new order at once.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(Array(state.chapters.enumerated()), id: \.element.chapterId) { index, chapter in
+                ManuscriptChapterRow(
+                    chapter: chapter,
+                    index: index,
+                    count: state.chapters.count,
+                    isBusy: state.busyChapterId == chapter.chapterId,
+                    canAct: state.isIdle,
+                    isTakenDown: state.isTakenDown,
+                    ask: { pending = PendingChapterAction(action: $0, chapter: chapter) },
+                    move: { page.move(from: index, to: $0) }
+                )
+            }
+        }
+    }
+}
+
+/// One chapter: number, title, state, words and dates, the publish action
+/// and a menu with the others. Every control names the chapter for VoiceOver.
+private struct ManuscriptChapterRow: View {
+    let chapter: ManuscriptChapter
+    let index: Int
+    let count: Int
+    let isBusy: Bool
+    let canAct: Bool
+    let isTakenDown: Bool
+    let ask: (ChapterAction) -> Void
+    let move: (Int) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(verbatim: "\(index + 1)")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Color.Theme.textSecondary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: chapter.title)
+                        .font(.headline)
+                        .foregroundStyle(Color.Theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    BadgeView(text: chapter.state.label, color: chapter.state.color)
+                    Text(verbatim: WriterFormat.chapterLine(chapter))
+                        .font(.caption)
+                        .foregroundStyle(Color.Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(verbatim: summary))
+                Spacer(minLength: 0)
+                if isBusy { ProgressView() }
+            }
+            HStack(spacing: 10) {
+                if let publish = chapter.publishAction {
+                    Button(publish.label) { ask(publish.action) }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.Theme.primary)
+                        .disabled(!canAct || isTakenDown)
+                        .accessibilityLabel(Text(verbatim: publishLabel(publish)))
+                        .accessibilityHint(isTakenDown ? Text("Publishing is disabled while the novel is taken down.") : Text(verbatim: ""))
+                        .accessibilityIdentifier("chapter.publish.\(chapter.chapterId)")
+                }
+                Spacer(minLength: 0)
+                menu
+            }
+        }
+        .padding(12)
+        .background(Color.Theme.surface, in: RoundedRectangle(cornerRadius: ThemeTokens.cornerRadius))
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: Text("Move up")) { if index > 0 { move(index - 1) } }
+        .accessibilityAction(named: Text("Move down")) { if index + 1 < count { move(index + 1) } }
+        .accessibilityIdentifier("chapter.\(chapter.chapterId)")
+    }
+
+    private var summary: String {
+        [String(localized: "Chapter \(index + 1)"), chapter.title, chapter.state.label, WriterFormat.chapterLine(chapter)]
+            .joined(separator: ", ")
+    }
+
+    private func publishLabel(_ action: PublishAction) -> String {
+        switch action {
+        case .publish: String(localized: "Publish “\(chapter.title)”")
+        case .publishChanges: String(localized: "Publish changes to “\(chapter.title)”")
+        }
+    }
+
+    private var menu: some View {
+        Menu {
+            Button { move(index - 1) } label: { Label("Move up", systemImage: "arrow.up") }
+                .disabled(index == 0)
+            Button { move(index + 1) } label: { Label("Move down", systemImage: "arrow.down") }
+                .disabled(index + 1 >= count)
+            if chapter.status == .published {
+                Button { ask(.unpublish) } label: { Label("Unpublish", systemImage: "eye.slash") }
+            }
+            Button(role: .destructive) { ask(.delete) } label: { Label("Delete", systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.title3)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .disabled(!canAct)
+        .accessibilityLabel(Text(verbatim: String(localized: "Actions for “\(chapter.title)”")))
+        .accessibilityIdentifier("chapter.menu.\(chapter.chapterId)")
+    }
+}

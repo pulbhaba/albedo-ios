@@ -44,10 +44,13 @@ final class AppModel {
     var novelsPath: [NovelsRoute] = []
     /// The screens pushed on the Library tab (novel pages and the reader).
     var libraryPath: [NovelsRoute] = []
+    /// The screens pushed on the My novels tab (a novel's page, New novel).
+    var writerPath: [WriterRoute] = []
 
     private(set) var sessions: SessionManager?
     private(set) var accounts: AccountService?
     private(set) var novels: NovelsService?
+    private(set) var manuscripts: ManuscriptsService?
     /// The filters the catalog starts with.
     let initialCatalogFilters: CatalogFilters
     /// Whether the next sign-in must show the hosted login form.
@@ -84,6 +87,7 @@ final class AppModel {
         self.sessions = sessions
         accounts = AccountService(configuration: configuration, session: sessions, transport: services.transport)
         novels = NovelsService(configuration: configuration, session: sessions)
+        manuscripts = ManuscriptsService(configuration: configuration, session: sessions)
         if let session = sessions.initialSession, sessions.initialSessionNeedsRefresh {
             state = .restoring
             Task { await self.renewRestoredSession(session) }
@@ -99,6 +103,9 @@ final class AppModel {
         if session.map({ AppArea.novels.isAllowed(for: $0.roles) }) == true {
             novelsPath = services.initialNovelsPath
             libraryPath = services.initialLibraryPath
+        }
+        if session.map({ AppArea.myNovels.isAllowed(for: $0.roles) }) == true {
+            writerPath = services.initialWriterPath
         }
         changesTask = Task { [weak self, changes = sessions.changes] in
             for await change in changes {
@@ -220,6 +227,13 @@ final class AppModel {
         open(.novels)
     }
 
+    /// Shows a published novel as readers see it (needs `ROLE_USER`).
+    func openAsReader(novelId: String) {
+        guard let session, AppArea.novels.isAllowed(for: session.roles) else { return }
+        novelsPath = [.novel(id: novelId)]
+        open(.novels)
+    }
+
     /// Handles a link such as `org.akbo.albedo.novels:/open/admin`.
     func handle(_ url: URL) {
         guard let configuration,
@@ -241,6 +255,10 @@ final class AppModel {
             novelsPath = []
             libraryPath = []
         }
+        // Writer screens need `ROLE_EDITOR`.
+        if !AppArea.myNovels.isAllowed(for: session.roles) {
+            writerPath = []
+        }
     }
 
     private func apply(_ change: SessionChange) {
@@ -252,6 +270,7 @@ final class AppModel {
             forbiddenArea = nil
             novelsPath = []
             libraryPath = []
+            writerPath = []
             switch reason {
             case .signedOut: notice = nil
             case .expired: notice = .sessionExpired
@@ -272,6 +291,8 @@ extension AppModel {
         var initialNovelsPath: [NovelsRoute] = []
         /// Library screens to open at launch (Debug fixtures for screenshots).
         var initialLibraryPath: [NovelsRoute] = []
+        /// My novels screens to open at launch (Debug fixtures for screenshots).
+        var initialWriterPath: [WriterRoute] = []
         /// Catalog filters at launch (Debug fixtures for screenshots).
         var initialCatalogFilters = CatalogFilters()
         /// Where small preferences live, such as the sign-in prompt flag.

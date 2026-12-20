@@ -143,9 +143,10 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   `GET /genres` fails; a `400` naming `genre` clears that filter and one
   naming `offset` ends the list.
 - States: loading, empty ("No novels yet", or "No novels match" with Clear
-  filters when filtered) and error with Try again are separate. Only `204` (or
-  a JSON `null`) is an empty list; an empty `200` body, a body without an
-  `items` array, an HTML error page or an unreadable item is an error, never
+  filters when filtered) and error with Try again are separate. Only `204` or
+  an explicit `{"items": []}` is an empty list; an empty `200` body, a JSON
+  `null`, a body without an `items` array, an HTML error page or an unreadable
+  item is an error, never
   "empty". A request cancelled by typing or leaving the tab shows no error and
   runs again; pull to refresh keeps the rows until the new page arrives, and a
   failed refresh keeps them with a notice.

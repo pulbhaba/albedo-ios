@@ -33,10 +33,10 @@ enum Fixtures {
         )
     }
 
-    static func accessToken(roles: [String]) -> String {
+    static func accessToken(roles: [String], expiresIn: TimeInterval = 3600) -> String {
         let payload: [String: Any] = [
             "sub": "ana", "name": "Ana Perera", "roles": roles,
-            "exp": Int(Date().addingTimeInterval(3600).timeIntervalSince1970)
+            "exp": Int(Date().addingTimeInterval(expiresIn).timeIntervalSince1970)
         ]
         let data = (try? JSONSerialization.data(withJSONObject: payload)) ?? Data()
         let body = data.base64EncodedString()

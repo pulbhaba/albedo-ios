@@ -107,6 +107,19 @@ which reads the `//` in URLs as comments, so the files stay separate.
   `GET /public/user/{username}/reset-password` and always shows the same
   confirmation.
 
+### Screenshots
+
+iPhone simulator, from the Debug fixtures below (CI artifact
+`albedo-ios-screenshots`):
+
+| Signed out | Create account | Account |
+| --- | --- | --- |
+| ![Signed out](docs/screenshots/signed-out.png) | ![Create account](docs/screenshots/create-account.png) | ![Account](docs/screenshots/account.png) |
+
+| Become a writer (pending) | Forbidden area | Editor start (My novels) |
+| --- | --- | --- |
+| ![Become a writer](docs/screenshots/become-writer-pending.png) | ![Forbidden](docs/screenshots/forbidden.png) | ![Editor start](docs/screenshots/editor-start.png) |
+
 ### Debug fixtures
 
 Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`

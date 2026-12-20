@@ -133,6 +133,11 @@ jobs:
               exit 1
             fi
           done
+          # The Debug-only fixtures (Albedo/Platform/Fixtures.swift) must not ship.
+          if strings "$app/Albedo" | grep -q ALBEDO_FIXTURE; then
+            echo "The release binary contains Debug fixture code" >&2
+            exit 1
+          fi
           if plutil -extract NSAppTransportSecurity raw "$app/Info.plist" >/dev/null 2>&1; then
             echo "The release Info.plist must not have an App Transport Security exception" >&2
             exit 1

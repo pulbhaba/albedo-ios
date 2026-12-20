@@ -11,6 +11,8 @@ public let oauthScope = "read write"
 public enum SignInError: Error, Equatable, Sendable {
     /// The redirect did not carry the `state` this attempt sent.
     case stateMismatch
+    /// The callback is not the configured redirect URI.
+    case unexpectedRedirect
     /// The redirect had neither a code nor an OAuth error.
     case missingCode
     /// The auth service refused the request (`error` and `error_description`).
@@ -23,7 +25,8 @@ public enum SignInError: Error, Equatable, Sendable {
 
 /// One authorization attempt: the URL to open in the browser and the values
 /// needed to finish it.
-public struct AuthorizationRequest: Equatable, Sendable {
+public struct AuthorizationRequest: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible,
+    CustomReflectable {
     public let url: URL
     public let state: String
     public let pkce: PKCE
@@ -56,8 +59,10 @@ public struct AuthorizationRequest: Equatable, Sendable {
         )
     }
 
-    /// The authorization code from the redirect, after checking `state`.
+    /// The authorization code from the redirect, after checking that it is
+    /// the configured redirect URI and carries this attempt's `state`.
     public func code(from callback: URL) throws(SignInError) -> String {
+        guard Self.isSameRedirect(callback, redirectURI) else { throw .unexpectedRedirect }
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func value(_ name: String) -> String? {
             items.first { $0.name == name }?.value
@@ -68,6 +73,29 @@ public struct AuthorizationRequest: Equatable, Sendable {
         }
         guard let code = value("code"), !code.isEmpty else { throw .missingCode }
         return code
+    }
+
+    /// Compares scheme and path, accepting `scheme:/path` and
+    /// `scheme://path/` as the same redirect: the auth service answers errors
+    /// in the second form.
+    static func isSameRedirect(_ callback: URL, _ redirect: URL) -> Bool {
+        func parts(_ url: URL) -> (String, String) {
+            let location = ((url.host ?? "") + "/" + url.path)
+                .split(separator: "/", omittingEmptySubsequences: true)
+                .joined(separator: "/")
+            return ((url.scheme ?? "").lowercased(), location)
+        }
+        return parts(callback) == parts(redirect)
+    }
+
+    public var description: String {
+        "AuthorizationRequest(\(redirectURI.absoluteString), state: <redacted>, verifier: <redacted>)"
+    }
+
+    public var debugDescription: String { description }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [])
     }
 }
 
@@ -131,7 +159,8 @@ public struct OAuthRequests: Sendable {
 }
 
 /// The token endpoint's answer.
-public struct TokenResponse: Decodable, Equatable, Sendable {
+public struct TokenResponse: Decodable, Equatable, Sendable, CustomStringConvertible,
+    CustomDebugStringConvertible, CustomReflectable {
     public let accessToken: String
     public let refreshToken: String?
     public let expiresIn: Int?
@@ -146,5 +175,15 @@ public struct TokenResponse: Decodable, Equatable, Sendable {
         self.accessToken = accessToken
         self.refreshToken = refreshToken
         self.expiresIn = expiresIn
+    }
+
+    public var description: String {
+        "TokenResponse(<redacted>, expiresIn: \(expiresIn.map(String.init) ?? "none"))"
+    }
+
+    public var debugDescription: String { description }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [])
     }
 }

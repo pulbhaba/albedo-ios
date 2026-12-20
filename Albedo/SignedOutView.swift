@@ -9,6 +9,9 @@ struct SignedOutView: View {
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @State private var showsRegistration = false
     @State private var showsPasswordReset = false
+    /// Sign-in starts once the Create account sheet has gone, so the web
+    /// authentication sheet is not presented over a dismissing one.
+    @State private var signInAfterRegistration = false
 
     var body: some View {
         VStack(spacing: 24) {
@@ -61,15 +64,20 @@ struct SignedOutView: View {
             showsRegistration = ProcessInfo.processInfo.environment["ALBEDO_FIXTURE_SHEET"] == "register"
         }
         #endif
-        .sheet(isPresented: $showsRegistration) {
+        .sheet(isPresented: $showsRegistration, onDismiss: {
+            if signInAfterRegistration {
+                signInAfterRegistration = false
+                signIn()
+            }
+        }, content: {
             NavigationStack {
                 RegistrationView(model: model) {
-                    showsRegistration = false
                     model.accountCreated()
-                    signIn()
+                    signInAfterRegistration = true
+                    showsRegistration = false
                 }
             }
-        }
+        })
         .sheet(isPresented: $showsPasswordReset) {
             NavigationStack {
                 PasswordResetView(accounts: model.accounts)

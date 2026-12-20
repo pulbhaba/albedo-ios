@@ -7,6 +7,8 @@ import Observation
 @Observable
 final class AppModel {
     enum State: Equatable {
+        /// A stored session whose access token has expired is being renewed.
+        case restoring
         case signedOut
         case signedIn(Session)
         /// The build configuration is missing or invalid; the message names the key.
@@ -64,7 +66,10 @@ final class AppModel {
         )
         self.sessions = sessions
         accounts = AccountService(configuration: configuration, session: sessions, transport: services.transport)
-        if let session = sessions.initialSession {
+        if let session = sessions.initialSession, sessions.initialSessionNeedsRefresh {
+            state = .restoring
+            Task { await self.renewRestoredSession(session) }
+        } else if let session = sessions.initialSession {
             state = .signedIn(session)
             selectedArea = AppArea.start(for: session.roles)
         } else {
@@ -136,6 +141,21 @@ final class AppModel {
         let session = try await sessions.refresh()
         signedIn(session)
         return session
+    }
+
+    /// Renews an expired stored session before showing it. A rejected refresh
+    /// token ends it; without a network the stored session is shown and
+    /// renewed on the next request.
+    private func renewRestoredSession(_ restored: Session) async {
+        guard let sessions else { return }
+        do {
+            signedIn(try await sessions.refresh())
+        } catch APIError.signedOut {
+            state = .signedOut
+            notice = .sessionExpired
+        } catch {
+            signedIn(restored)
+        }
     }
 
     // MARK: Navigation

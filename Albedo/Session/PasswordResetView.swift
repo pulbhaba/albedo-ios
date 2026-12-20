@@ -68,7 +68,9 @@ struct PasswordResetView: View {
     private func submit() async {
         guard !isSubmitting, let accounts else { return }
         let name = username.trimmingCharacters(in: .whitespacesAndNewlines)
-        usernameError = name.isEmpty ? .usernameRequired : nil
+        // Reserved names may still name an account, so only the format is checked.
+        usernameError = name.isEmpty ? .usernameRequired
+            : AccountRules.validateUsername(name) == .usernameRule ? .usernameRule : nil
         guard usernameError == nil else { return }
         isSubmitting = true
         defer { isSubmitting = false }

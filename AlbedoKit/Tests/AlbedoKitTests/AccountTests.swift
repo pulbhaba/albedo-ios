@@ -275,13 +275,16 @@ struct AccountServiceTests {
 
     @Test func passwordResetReportsTheRateLimitAndNetwork() async {
         #expect(await service(StubTransport { _ in response(429) }, signedIn: false)
-            .requestPasswordReset(username: "a") == .rateLimited)
+            .requestPasswordReset(username: "someone") == .rateLimited)
         #expect(await service(StubTransport { _ in throw URLError(.timedOut) }, signedIn: false)
-            .requestPasswordReset(username: "a") == .unreachable)
+            .requestPasswordReset(username: "someone") == .unreachable)
+    }
+
+    @Test(arguments: ["..", "a/b?c", "../user/me", "x"])
+    func passwordResetSkipsMalformedUsernames(username: String) async {
         let transport = StubTransport { _ in response(200) }
-        _ = await service(transport, signedIn: false).requestPasswordReset(username: "a/b?c")
-        let encoded = transport.requests.first?.url?.absoluteString ?? ""
-        #expect(encoded.hasSuffix("/public/user/a%2Fb%3Fc/reset-password"))
+        #expect(await service(transport, signedIn: false).requestPasswordReset(username: username) == .requested)
+        #expect(transport.requests.isEmpty)
     }
 
     @Test func savesTheProfileWithABearerToken() async throws {

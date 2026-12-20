@@ -51,7 +51,10 @@ struct SessionManagerTests {
         let sessions = manager(transport)
         let request = AuthorizationRequest(configuration: testConfiguration, pkce: .generate(), state: "s")
         await #expect(throws: SignInError.tokenRequestFailed(.status(400, message: "invalid_grant"))) {
-            try await sessions.completeSignIn(request, callback: URL(string: "x.y:/cb?code=c&state=s")!)
+            try await sessions.completeSignIn(
+                request,
+                callback: URL(string: "org.akbo.albedo.novels:/oauth2redirect?code=c&state=s")!
+            )
         }
         #expect(await sessions.session == nil)
     }
@@ -175,6 +178,72 @@ struct SessionManagerTests {
         _ = await sessions.restore()
         let session = try await sessions.refresh()
         #expect(session.roles == [.user, .editor])
+    }
+
+    // MARK: Sign-out during a refresh
+
+    /// User A's request triggers a refresh; A signs out while it runs and B
+    /// signs in. The refresh finishes with A's rotated tokens afterwards.
+    @Test func aRefreshThatOutlivesSignOutIsRevokedAndNeverReused() async throws {
+        let tokenA = makeAccessToken(sub: "ana", marker: "a1")
+        let rotatedA = makeAccessToken(sub: "ana", marker: "a2")
+        let tokenB = makeAccessToken(sub: "ben", marker: "b1")
+        let transport = StubTransport { request in
+            switch formFields(request)["grant_type"] ?? request.url?.path {
+            case "refresh_token":
+                try await Task.sleep(nanoseconds: 300_000_000)
+                return response(200, tokenJSON(access: rotatedA, refresh: "refresh-a2"))
+            case "authorization_code":
+                return response(200, tokenJSON(access: tokenB, refresh: "refresh-b1"))
+            case "/user/me":
+                let bearer = request.value(forHTTPHeaderField: "Authorization")
+                return bearer == "Bearer \(tokenB)" ? response(200, "{}") : response(401)
+            default:
+                return response(204)
+            }
+        }
+        let store = signedInStore(access: tokenA, refresh: "refresh-a1")
+        let sessions = manager(transport, store: store)
+
+        let requestA = Task { try await sessions.send(URLRequest(url: apiURL)) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        await sessions.signOut()
+        let signIn = AuthorizationRequest(configuration: testConfiguration, pkce: .generate(), state: "s")
+        try await sessions.completeSignIn(
+            signIn,
+            callback: URL(string: "org.akbo.albedo.novels:/oauth2redirect?code=b&state=s")!
+        )
+
+        await #expect(throws: APIError.signedOut) { try await requestA.value }
+        let meBearers = transport.requests(to: "/user/me").map { $0.value(forHTTPHeaderField: "Authorization") }
+        #expect(meBearers == ["Bearer \(tokenA)"])
+        let revoked = transport.requests(to: "/oauth2/revoke").map { formFields($0)["token"] }
+        #expect(revoked.contains("refresh-a2"))
+        #expect(try store.load()?.accessToken == tokenB)
+        #expect(await sessions.session?.username == "ben")
+
+        // B's own refresh is not blocked by A's detached one.
+        _ = try await sessions.send(URLRequest(url: apiURL))
+    }
+
+    @Test func aRefreshAfterSignOutWithoutANewSessionIsRevoked() async throws {
+        let transport = StubTransport { request in
+            if formFields(request)["grant_type"] == "refresh_token" {
+                try await Task.sleep(nanoseconds: 200_000_000)
+                return response(200, tokenJSON(access: makeAccessToken(marker: "new"), refresh: "refresh-2"))
+            }
+            return request.url?.path == "/user/me" ? response(401) : response(204)
+        }
+        let store = signedInStore()
+        let sessions = manager(transport, store: store)
+        let pending = Task { try await sessions.refresh() }
+        try await Task.sleep(nanoseconds: 50_000_000)
+        await sessions.signOut()
+
+        await #expect(throws: APIError.signedOut) { try await pending.value }
+        #expect(transport.requests(to: "/oauth2/revoke").map { formFields($0)["token"] }.contains("refresh-2"))
+        #expect(try store.load() == nil)
+        #expect(await sessions.session == nil)
     }
 
     // MARK: Sign-out

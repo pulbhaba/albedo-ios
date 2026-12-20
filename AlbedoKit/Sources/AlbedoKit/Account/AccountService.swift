@@ -80,6 +80,9 @@ public struct AccountService: Sendable {
     /// account exists.
     public func requestPasswordReset(username: String) async -> PasswordResetResult {
         let name = AccountRules.trimmed(username)
+        // Only a well-formed username can name an account; anything else gets
+        // the same neutral answer without a request (and never a `..` path).
+        guard AccountRules.isValidUsernameFormat(name) else { return .requested }
         let request = URLRequest.json("GET", url("/public/user/\(FormEncoding.encode(name))/reset-password"))
         do {
             let (_, response) = try await send(request)

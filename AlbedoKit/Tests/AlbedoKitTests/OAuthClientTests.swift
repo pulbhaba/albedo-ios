@@ -62,6 +62,16 @@ struct OAuthClientTests {
         #expect(throws: SignInError.stateMismatch) { try request.code(from: missing) }
     }
 
+    @Test func acceptsBothFormsOfTheRedirectOnly() throws {
+        let doubleSlash = URL(string: "org.akbo.albedo.novels://oauth2redirect/?code=abc&state=state-1")!
+        #expect(try request.code(from: doubleSlash) == "abc")
+        for other in ["x.y:/cb?code=abc&state=state-1",
+                      "org.akbo.albedo.novels:/other?code=abc&state=state-1",
+                      "https://evil.example/oauth2redirect?code=abc&state=state-1"] {
+            #expect(throws: SignInError.unexpectedRedirect) { try request.code(from: URL(string: other)!) }
+        }
+    }
+
     @Test func reportsAnOAuthError() {
         let callback = URL(string:
             "org.akbo.albedo.novels:/oauth2redirect?error=invalid_scope&error_description=Bad%20scope&state=state-1")!
@@ -101,8 +111,15 @@ struct OAuthClientTests {
 
     @Test func storedTokensNeverPrintTheTokens() {
         let tokens = StoredTokens(accessToken: "secret-access", refreshToken: "secret-refresh", expiresAt: nil)
-        for text in [String(describing: tokens), String(reflecting: tokens), "\(tokens)", String(dumping: tokens)] {
-            #expect(!text.contains("secret"))
+        let response = TokenResponse(accessToken: "secret-access", refreshToken: "secret-refresh", expiresIn: 60)
+        let authorization = AuthorizationRequest(
+            configuration: testConfiguration, pkce: PKCE(verifier: "secret-verifier"), state: "secret-state"
+        )
+        let values: [Any] = [tokens, response, authorization, authorization.pkce]
+        for value in values {
+            for text in [String(describing: value), String(reflecting: value), String(dumping: value)] {
+                #expect(!text.contains("secret"))
+            }
         }
     }
 

@@ -7,6 +7,10 @@ struct RootView: View {
     var body: some View {
         Group {
             switch model.state {
+            case .restoring:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.Theme.background)
             case .signedOut:
                 NavigationStack {
                     SignedOutView(model: model)

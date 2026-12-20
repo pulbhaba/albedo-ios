@@ -58,10 +58,14 @@ public actor SessionManager {
         let restored = Self.usableTokens(in: store, now: now())
         tokens = restored
         initialSession = restored.flatMap { Session(accessToken: $0.accessToken) }
+        initialSessionNeedsRefresh = restored?.isExpired(at: now(), leeway: Self.refreshLeeway) ?? false
     }
 
     /// The session restored from the token store at launch, if any.
     public nonisolated let initialSession: Session?
+    /// True when the restored access token has expired (or is about to), so
+    /// the session should be renewed before it is shown as signed in.
+    public nonisolated let initialSessionNeedsRefresh: Bool
 
     /// The session described by the current access token.
     public var session: Session? {
@@ -108,6 +112,7 @@ public actor SessionManager {
         else { throw .invalidToken }
         let stored = StoredTokens(response: token, now: now())
         generation += 1
+        refreshTask = nil
         tokens = stored
         try? store.save(stored)
         continuation.yield(.updated(session))
@@ -119,10 +124,13 @@ public actor SessionManager {
     /// Sends `request` with the access token. A token about to expire is
     /// refreshed first; a `401` triggers one refresh and one retry.
     public func send(_ request: URLRequest) async throws(APIError) -> (Data, HTTPURLResponse) {
+        let startedIn = generation
         var current = try await usableTokens()
         let first = try await perform(request, accessToken: current.accessToken)
         guard first.1.statusCode == 401, !requests.isSessionEndpoint(request.url) else { return first }
         current = try await refreshedTokens(replacing: current.accessToken)
+        // Never retry one session's request with another session's token.
+        guard generation == startedIn else { throw .signedOut }
         return try await perform(request, accessToken: current.accessToken)
     }
 
@@ -161,7 +169,11 @@ public actor SessionManager {
     ///   it, and that token is returned without a new refresh.
     private func refreshedTokens(replacing sent: String?) async throws(APIError) -> StoredTokens {
         if let refreshTask {
-            return try await Self.result(of: refreshTask)
+            let joinedIn = generation
+            let renewed = try await Self.result(of: refreshTask)
+            // The session ended (and maybe another began) while waiting.
+            guard generation == joinedIn else { throw .signedOut }
+            return renewed
         }
         guard let current = tokens else { throw .signedOut }
         if let sent, sent != current.accessToken {
@@ -180,11 +192,19 @@ public actor SessionManager {
         }
         refreshTask = task
         let startedIn = generation
-        defer { refreshTask = nil }
+        defer {
+            // A sign-out may have detached this task and a new session started its own.
+            if refreshTask == task { refreshTask = nil }
+        }
 
         do throws(APIError) {
             let renewed = try await Self.result(of: task)
-            guard generation == startedIn else { throw APIError.signedOut }
+            guard generation == startedIn else {
+                // The session ended while the refresh ran: the server already
+                // rotated the refresh token, so revoke the new one and drop it.
+                await revokeDiscarded(renewed)
+                throw APIError.signedOut
+            }
             tokens = renewed
             try? store.save(renewed)
             if let session = Session(accessToken: renewed.accessToken) {
@@ -232,6 +252,13 @@ public actor SessionManager {
         }
     }
 
+    private func revokeDiscarded(_ tokens: StoredTokens) async {
+        guard let refreshToken = tokens.refreshToken else { return }
+        var request = requests.revoke(refreshToken: refreshToken)
+        request.timeoutInterval = 10
+        _ = try? await transport.send(request)
+    }
+
     // MARK: Sign-out
 
     /// Revokes the tokens on the server, then clears the session.
@@ -264,7 +291,9 @@ public actor SessionManager {
     /// Clears the session locally and reports why.
     private func end(_ reason: SessionEnd) {
         generation += 1
-        refreshTask?.cancel()
+        // Detach, but do not cancel, a refresh in flight: if the server has
+        // rotated the refresh token, its owner revokes the new one.
+        refreshTask = nil
         tokens = nil
         try? store.clear()
         continuation.yield(.ended(reason))

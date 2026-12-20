@@ -63,6 +63,42 @@ struct AppModelTests {
     }
 }
 
+/// Answers the token endpoint with `status` and everything else with `204`.
+struct TokenStatusTransport: HTTPTransport {
+    let status: Int
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let url = request.url ?? URL(fileURLWithPath: "/")
+        let code = url.path == "/oauth2/token" ? status : 204
+        let response = HTTPURLResponse(url: url, statusCode: code, httpVersion: "HTTP/1.1", headerFields: nil)
+        return (Data(#"{"error":"invalid_grant"}"#.utf8), response ?? HTTPURLResponse())
+    }
+}
+
+@MainActor
+struct RestoreTests {
+    private let info = Bundle.main.infoDictionary ?? [:]
+
+    @Test func anExpiredSessionWhoseRefreshIsRejectedStartsSignedOut() async {
+        let expired = StoredTokens(
+            accessToken: Fixtures.accessToken(roles: ["ROLE_USER"], expiresIn: -60),
+            refreshToken: "revoked",
+            expiresAt: Date().addingTimeInterval(-60)
+        )
+        let services = AppModel.Services(
+            transport: TokenStatusTransport(status: 400),
+            store: InMemoryTokenStore(expired)
+        )
+        let model = AppModel(infoDictionary: info, services: services)
+        #expect(model.state == .restoring)
+        for _ in 0..<100 where model.state == .restoring {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(model.state == .signedOut)
+        #expect(model.notice == .sessionExpired)
+    }
+}
+
 struct KeychainTokenStoreTests {
     /// Unsigned simulator builds (CI uses `CODE_SIGNING_ALLOWED=NO`) have no
     /// keychain entitlement, and every Keychain call fails with

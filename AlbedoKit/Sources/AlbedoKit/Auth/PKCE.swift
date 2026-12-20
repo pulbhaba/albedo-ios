@@ -1,11 +1,15 @@
 /// A PKCE code verifier and its `S256` challenge (RFC 7636).
-public struct PKCE: Equatable, Sendable {
+public struct PKCE: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
     public static let challengeMethod = "S256"
 
     /// 43 characters of base64url from 32 random bytes.
     public let verifier: String
     /// `BASE64URL(SHA256(ASCII(verifier)))`.
     public let challenge: String
+
+    public var description: String { "PKCE(<redacted>)" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: []) }
 
     public init(verifier: String) {
         self.verifier = verifier

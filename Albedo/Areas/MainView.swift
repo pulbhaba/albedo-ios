@@ -18,6 +18,10 @@ struct MainView: View {
                         NavigationStack(path: $model.libraryPath) {
                             AreaScreen(model: model, session: session, area: area)
                         }
+                    } else if area == .myNovels {
+                        NavigationStack(path: $model.writerPath) {
+                            AreaScreen(model: model, session: session, area: area)
+                        }
                     } else {
                         NavigationStack {
                             AreaScreen(model: model, session: session, area: area)
@@ -69,7 +73,9 @@ struct AreaScreen: View {
                     CatalogView(model: model)
                 case .library:
                     LibraryView(model: model)
-                case .myNovels, .admin:
+                case .myNovels:
+                    WriterHomeView(model: model)
+                case .admin:
                     UpcomingAreaView(area: area)
                 }
             }

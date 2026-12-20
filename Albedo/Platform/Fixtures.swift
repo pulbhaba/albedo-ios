@@ -10,8 +10,9 @@ import Foundation
 /// `ALBEDO_FIXTURE=signed-out` starts signed out. Novels, novel pages and the
 /// reader use `NovelFixtures` (`ALBEDO_FIXTURE_CATALOG`, `ALBEDO_FIXTURE_SEARCH`,
 /// `ALBEDO_FIXTURE_NOVEL`, `ALBEDO_FIXTURE_CHAPTER`, `ALBEDO_FIXTURE_LIBRARY`, and
-/// `ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`). Release builds do not
-/// contain this code.
+/// `ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`). My novels uses
+/// `WriterFixtures` (`ALBEDO_FIXTURE_WRITER`, `ALBEDO_FIXTURE_MANUSCRIPT`,
+/// `ALBEDO_FIXTURE_SECTION`). Release builds do not contain this code.
 enum Fixtures {
     static func services(environment: [String: String]) -> AppModel.Services? {
         guard let name = environment["ALBEDO_FIXTURE"] else { return nil }
@@ -44,12 +45,24 @@ enum Fixtures {
         let theme = environment["ALBEDO_FIXTURE_READER_THEME"].flatMap(ReaderSettings.Theme.init(rawValue:)) ?? .dark
         UserDefaults.standard.set(ReaderSettings(theme: theme).encoded(), forKey: ReaderSettings.storageKey)
         return AppModel.Services(
-            transport: FixtureTransport(roles: roles, roleRequest: request, novels: novels),
+            transport: FixtureTransport(
+                roles: roles, roleRequest: request, novels: novels, writer: environment["ALBEDO_FIXTURE_WRITER"] ?? ""
+            ),
             store: store,
             initialArea: environment["ALBEDO_FIXTURE_AREA"].flatMap(AppArea.init(rawValue:)),
             initialNovelsPath: path,
+            initialWriterPath: writerPath(environment["ALBEDO_FIXTURE_MANUSCRIPT"]),
             initialCatalogFilters: CatalogFilters(query: environment["ALBEDO_FIXTURE_SEARCH"] ?? "")
         )
+    }
+
+    /// `new` opens New novel; any other value opens that novel's page.
+    private static func writerPath(_ value: String?) -> [WriterRoute] {
+        switch value {
+        case nil: []
+        case "new": [.newNovel]
+        case let id?: [.novel(id: id)]
+        }
     }
 
     static func accessToken(roles: [String], expiresIn: TimeInterval = 3600) -> String {
@@ -70,12 +83,14 @@ private struct FixtureTransport: HTTPTransport {
     let roles: [String]
     let roleRequest: String
     let novels: NovelFixtures.Options
+    let writer: String
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let path = request.url?.path ?? ""
         let method = request.httpMethod ?? "GET"
         let (status, body): (Int, String)
-        if let answer = NovelFixtures.answer(method: method, path: path, options: novels) {
+        if let answer = WriterFixtures.answer(method: method, path: path, option: writer)
+            ?? NovelFixtures.answer(method: method, path: path, options: novels) {
             (status, body) = answer
             return Self.response(request, status, body)
         }

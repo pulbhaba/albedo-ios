@@ -222,9 +222,16 @@ struct NovelsServiceTests {
         await #expect(throws: APIError.invalidResponse) { try await service.genres() }
     }
 
-    @Test func treatsAJSONNullAsAnEmptyList() async throws {
+    @Test func treatsAJSONNullAsAnError() async {
         let (service, _) = makeNovelsService { _ in response(200, "null") }
-        #expect(try await service.genres().isEmpty)
+        await #expect(throws: APIError.invalidResponse) { try await service.genres() }
+    }
+
+    @Test func treatsA204AndAnEmptyItemsArrayAsEmpty() async throws {
+        let (noContent, _) = makeNovelsService { _ in response(204) }
+        #expect(try await noContent.genres().isEmpty)
+        let (emptyItems, _) = makeNovelsService { _ in response(200, #"{"items":[]}"#) }
+        #expect(try await emptyItems.genres().isEmpty)
     }
 
     @Test func countsItemsWithoutATotal() async throws {

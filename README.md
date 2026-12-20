@@ -143,9 +143,10 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   `GET /genres` fails; a `400` naming `genre` clears that filter and one
   naming `offset` ends the list.
 - States: loading, empty ("No novels yet", or "No novels match" with Clear
-  filters when filtered) and error with Try again are separate. Only `204` (or
-  a JSON `null`) is an empty list; an empty `200` body, a body without an
-  `items` array, an HTML error page or an unreadable item is an error, never
+  filters when filtered) and error with Try again are separate. Only `204` or
+  an explicit `{"items": []}` is an empty list; an empty `200` body, a JSON
+  `null`, a body without an `items` array, an HTML error page or an unreadable
+  item is an error, never
   "empty". A request cancelled by typing or leaving the tab shows no error and
   runs again; pull to refresh keeps the rows until the new page arrives, and a
   failed refresh keeps them with a notice.
@@ -214,6 +215,60 @@ relation a favorite.
   row that comes back after a failure goes before the novel that followed
   it, even if a refresh changed the list meanwhile.
 
+## Writing
+
+Writers (`ROLE_EDITOR`) get the My novels tab (`Albedo/Writing/`, logic in
+`AlbedoKit/Writing/`). Roles are independent: an editor without `ROLE_USER`
+writes but has no reader screens, and the writer screens close when the role
+or the session goes. Writers see only their own novels (`/manuscripts`;
+another author's novel is `404`).
+
+- My novels: `GET /manuscripts` (every page; without a `total`, full pages
+  keep loading) with the cover, title, Draft or
+  Published, a "Taken down" badge, published and draft chapter counts and
+  the last update. The empty state explains the three steps. Loading, empty
+  and error states are separate; a failed refresh keeps the rows with a
+  notice.
+- New novel and the novel settings share one form: title (required), synopsis
+  (up to 5000), cover URL, up to 3 genres from `GET /genres`, up to 10 tags,
+  completion status and the ISBN under More, checked as the service does
+  before sending. Create sends `POST /manuscripts`; settings send
+  `PATCH /manuscripts/{id}` with only the changed fields (`null` clears the
+  synopsis, cover URL or ISBN). A `400` shows its message under the named
+  field, a `409` under the ISBN. A typed tag is added on Return, a comma,
+  leaving the field or Save. Fields edited while a save runs keep the
+  writer's text when it answers, and Back asks before discarding unsaved
+  changes. Deleting the novel needs its title typed.
+- A novel's page: header, takedown notice (reason and time, publishing
+  disabled), Chapters and Settings. Chapters show number, title, Draft /
+  Published / Changes not published, words and dates. Publish, Publish
+  changes, Unpublish and Delete are each confirmed with what readers will
+  see; one runs at a time, a failure is never shown as done, and a `409` on
+  publish explains the takedown and reloads the novel. Move up / Move down
+  (menu or VoiceOver actions) apply at once and send
+  `PUT /manuscripts/{id}/chapters/order` with every chapter; a refused order
+  goes back with a message. New chapter appends a draft.
+- Covers on writer screens: an uploaded cover readers can see loads from
+  its public URL without a token; one they cannot see yet loads from
+  `GET /manuscripts/{id}/cover` with the bearer token; external covers must
+  be `https`.
+- Lists are read strictly everywhere: `204` or an explicit `{"items": []}`
+  is empty; any other body is an error with Try again.
+
+### Writing screenshots
+
+| My novels | Empty | Error |
+| --- | --- | --- |
+| ![My novels](docs/screenshots/writer-novels.png) | ![Empty](docs/screenshots/writer-empty.png) | ![Error](docs/screenshots/writer-error.png) |
+
+| Novel page | Taken down | No chapters |
+| --- | --- | --- |
+| ![Novel page](docs/screenshots/novel-dashboard.png) | ![Taken down](docs/screenshots/novel-taken-down.png) | ![No chapters](docs/screenshots/novel-no-chapters.png) |
+
+| Settings | New novel | Novel page (Sinhala) |
+| --- | --- | --- |
+| ![Settings](docs/screenshots/novel-settings.png) | ![New novel](docs/screenshots/new-novel.png) | ![Sinhala](docs/screenshots/novel-dashboard-si.png) |
+
 ### Reading screenshots
 
 iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`):
@@ -243,7 +298,9 @@ Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 `ALBEDO_FIXTURE_CATALOG=empty|error`, `ALBEDO_FIXTURE_SEARCH=<text>`,
 `ALBEDO_FIXTURE_NOVEL=n1|missing`, `ALBEDO_FIXTURE_CHAPTER=c1|c2|c3|gone`,
 `ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`,
-`ALBEDO_FIXTURE_LIBRARY=empty|error`) run offline with canned
+`ALBEDO_FIXTURE_LIBRARY=empty|error`, and for writing
+`ALBEDO_FIXTURE_WRITER=empty|error`, `ALBEDO_FIXTURE_MANUSCRIPT=w1|w2|w3|new`,
+`ALBEDO_FIXTURE_SECTION=settings`) run offline with canned
 responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.

@@ -234,7 +234,7 @@ private struct ModeratedNovelRow: View {
                         .foregroundStyle(Color.Theme.textPrimary)
                         .multilineTextAlignment(.leading)
                     if let author = novel.author {
-                        Text(verbatim: String(localized: "by \(author)"))
+                        Text(verbatim: String(localized: "by \(author)", locale: .app))
                             .font(.subheadline)
                             .foregroundStyle(Color.Theme.textSecondary)
                     }
@@ -263,7 +263,7 @@ private struct ModeratedNovelRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text(verbatim: String(localized: "Open \(novel.novel.title)")))
+        .accessibilityHint(Text(verbatim: String(localized: "Open \(novel.novel.title)", locale: .app)))
         .accessibilityIdentifier("admin.novel.\(novel.id)")
     }
 }

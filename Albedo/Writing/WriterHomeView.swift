@@ -129,7 +129,7 @@ private struct WriterEmptyView: View {
                 .foregroundStyle(Color.Theme.textSecondary)
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: String(localized: "Step \(index + 1)"))
+                    Text(verbatim: String(localized: "Step \(index + 1)", locale: .app))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.Theme.link)
                     Text(verbatim: step.0)

@@ -11,13 +11,15 @@ extension NovelDashboardState.Notice {
 
     var text: String {
         switch self {
-        case .done(.publish, let title): String(localized: "“\(title)” is published. Readers see it now.")
+        case .done(.publish, let title): String(localized: "“\(title)” is published. Readers see it now.", locale: .app)
         case .done(.publishChanges, let title):
-            String(localized: "Changes to “\(title)” are published. Readers see them now.")
-        case .done(.unpublish, let title): String(localized: "“\(title)” is unpublished and hidden from readers.")
-        case .done(.delete, let title): String(localized: "“\(title)” was deleted.")
+            String(localized: "Changes to “\(title)” are published. Readers see them now.", locale: .app)
+        case .done(.unpublish, let title): String(localized: "“\(title)” is unpublished and hidden from readers.",
+            locale: .app)
+        case .done(.delete, let title): String(localized: "“\(title)” was deleted.", locale: .app)
         case .failed(let action, let title, let failure): Self.failure(action, title: title, failure)
-        case .moved(let title, let position): String(localized: "Moved “\(title)” to position \(position).")
+        case .moved(let title, let position): String(localized: "Moved “\(title)” to position \(position).",
+            locale: .app)
         case .reorderFailed(let error):
             String(localized: "Could not save the new order. The previous order was restored.")
                 + " " + error.writerMessage
@@ -37,9 +39,9 @@ extension NovelDashboardState.Notice {
             return String(localized: "Write some text in this chapter before publishing it.")
         case .other(let error):
             let lead = switch action {
-            case .publish, .publishChanges: String(localized: "Could not publish “\(title)”.")
-            case .unpublish: String(localized: "Could not unpublish “\(title)”.")
-            case .delete: String(localized: "Could not delete “\(title)”.")
+            case .publish, .publishChanges: String(localized: "Could not publish “\(title)”.", locale: .app)
+            case .unpublish: String(localized: "Could not unpublish “\(title)”.", locale: .app)
+            case .delete: String(localized: "Could not delete “\(title)”.", locale: .app)
             }
             return lead + " " + error.writerMessage
         }
@@ -177,7 +179,7 @@ private struct ManuscriptChapterRow: View {
         HStack(spacing: 10) {
             Button("Edit", action: edit)
                 .buttonStyle(.bordered)
-                .accessibilityLabel(Text(verbatim: String(localized: "Edit “\(chapter.title)”")))
+                .accessibilityLabel(Text(verbatim: String(localized: "Edit “\(chapter.title)”", locale: .app)))
             if let publish = chapter.publishAction {
                 Button(publish.label) { ask(publish.action) }
                     .buttonStyle(.borderedProminent)
@@ -195,15 +197,15 @@ private struct ManuscriptChapterRow: View {
     }
 
     private var summary: String {
-        let number = String(localized: "Chapter \(index + 1)")
+        let number = String(localized: "Chapter \(index + 1)", locale: .app)
         return [number, chapter.title, chapter.state.label, WriterFormat.chapterLine(chapter)]
             .joined(separator: ", ")
     }
 
     private func publishLabel(_ action: PublishAction) -> String {
         switch action {
-        case .publish: String(localized: "Publish “\(chapter.title)”")
-        case .publishChanges: String(localized: "Publish changes to “\(chapter.title)”")
+        case .publish: String(localized: "Publish “\(chapter.title)”", locale: .app)
+        case .publishChanges: String(localized: "Publish changes to “\(chapter.title)”", locale: .app)
         }
     }
 
@@ -223,7 +225,7 @@ private struct ManuscriptChapterRow: View {
                 .frame(minWidth: 44, minHeight: 44)
         }
         .disabled(!canAct)
-        .accessibilityLabel(Text(verbatim: String(localized: "Actions for “\(chapter.title)”")))
+        .accessibilityLabel(Text(verbatim: String(localized: "Actions for “\(chapter.title)”", locale: .app)))
         .accessibilityIdentifier("chapter.menu.\(chapter.chapterId)")
     }
 }

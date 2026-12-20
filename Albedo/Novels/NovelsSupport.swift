@@ -99,8 +99,14 @@ extension ContentError {
             String(localized: "Your session has ended. Sign in again.")
         case .notFound:
             String(localized: "This item could not be found.")
-        case .server(_, let message):
-            message.isEmpty ? String(localized: "Something went wrong on the server. Try again in a moment.") : message
+        case .server(let status, _):
+            // The service's own (English) text is never shown.
+            switch status {
+            case 429: String(localized: "Too many requests. Wait a moment and try again.")
+            case 409: String(localized: "This changed elsewhere. Reload and try again.")
+            case 400..<500: String(localized: "The service did not accept this request. Reload and try again.")
+            default: String(localized: "Something went wrong on the server. Try again in a moment.")
+            }
         }
     }
 }
@@ -108,21 +114,22 @@ extension ContentError {
 enum NovelFormat {
     /// "12 chapters".
     static func chapters(_ count: Int) -> String {
-        String(localized: "\(count) chapters")
+        String(localized: "\(count) chapters", locale: .app)
     }
 
     /// "In 4 libraries".
     static func libraries(_ count: Int) -> String {
-        String(localized: "In \(count) libraries")
+        String(localized: "In \(count) libraries", locale: .app)
     }
 
     /// "Updated 3 days ago", or `nil` without a valid time.
     static func updated(_ value: String?, now: Date = Date()) -> String? {
         guard let date = ServiceTime.parse(value) else { return nil }
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = .app
         formatter.unitsStyle = .full
         let relative = formatter.localizedString(for: min(date, now), relativeTo: now)
-        return String(localized: "Updated \(relative)")
+        return String(localized: "Updated \(relative)", locale: .app)
     }
 }
 

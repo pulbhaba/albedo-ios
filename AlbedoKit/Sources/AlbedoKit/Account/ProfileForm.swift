@@ -82,17 +82,13 @@ public struct ProfileForm: Equatable, Sendable {
             return FormErrors(form: .profileSaveFailed)
         }
         guard let field = Field.allCases.first(where: { message.hasPrefix($0.rawValue) }) else {
-            return FormErrors(form: .server(message))
+            return FormErrors(form: .profileSaveFailed)
         }
         if field == .emailAddress {
             return FormErrors(fields: [.emailAddress: .emailInvalid])
         }
-        if message.contains("control or invisible formatting") {
-            return FormErrors(fields: [field: .invisibleCharacters])
-        }
-        let labels: [Field: String] = [.displayName: "Pen name", .firstName: "First name", .lastName: "Last name"]
-        let text = labels[field].map { message.replacingOccurrences(of: field.rawValue, with: $0) } ?? message
-        return FormErrors(fields: [field: .server(text)])
+        let maximum = field == .displayName ? AccountRules.displayNameMaxLength : AccountRules.personNameMaxLength
+        return FormErrors(fields: [field: .refusal(message, maximum: maximum)])
     }
 }
 
@@ -142,9 +138,9 @@ public struct PasswordChangeForm: Equatable, Sendable {
                 return FormErrors(fields: [.currentPassword: .currentPasswordRequired])
             }
             if message.lowercased().hasPrefix("password") {
-                return FormErrors(fields: [.newPassword: .server(message)])
+                return FormErrors(fields: [.newPassword: .passwordRefused])
             }
-            return FormErrors(form: .server(message))
+            return FormErrors(form: .passwordChangeFailed)
         }
         return FormErrors(form: .passwordChangeFailed)
     }
@@ -232,29 +228,22 @@ public struct RegistrationForm: Equatable, Sendable {
         guard !message.isEmpty, status < 500 else {
             return FormErrors(form: .registrationFailed)
         }
+        // The service's message only picks the field and the case; it is never shown.
         let lowered = message.lowercased()
+        let taken = lowered.contains("already") || lowered.contains("in use") || lowered.contains("not available")
+            || lowered.contains("taken") || lowered.contains("exists")
         if lowered.hasPrefix("password") {
-            return FormErrors(fields: [.password: .server(message)])
+            return FormErrors(fields: [.password: .passwordRefused])
         }
-        if message.contains("displayName") {
-            let text = message.hasPrefix("displayName")
-                ? "Display name" + message.dropFirst("displayName".count) : message
-            return FormErrors(fields: [.displayName: .server(text)])
-        }
-        if message.hasPrefix("emailAddress must be a valid email address") {
-            return FormErrors(fields: [.emailAddress: .emailInvalid])
+        if lowered.contains("displayname") || lowered.hasPrefix("display name") || lowered.hasPrefix("pen name") {
+            return FormErrors(fields: [.displayName: .refusal(message, maximum: AccountRules.displayNameMaxLength)])
         }
         if lowered.contains("email") {
-            let text = message.hasPrefix("emailAddress")
-                ? "Email address" + message.dropFirst("emailAddress".count) : message
-            return FormErrors(fields: [.emailAddress: .server(text)])
-        }
-        if lowered.hasPrefix("username must be ") {
-            return FormErrors(fields: [.username: .usernameRule])
+            return FormErrors(fields: [.emailAddress: taken ? .emailInUse : .emailInvalid])
         }
         if lowered.contains("username") {
-            return FormErrors(fields: [.username: .server(message)])
+            return FormErrors(fields: [.username: taken ? .usernameNotAvailable : .usernameRule])
         }
-        return FormErrors(form: .server(message))
+        return FormErrors(form: status == 409 ? .accountConflict : .registrationFailed)
     }
 }

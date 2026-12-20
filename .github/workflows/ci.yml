@@ -93,109 +93,81 @@ jobs:
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcrun simctl status_bar "$SIMULATOR_UDID" override --time 9:41 || true
           xcrun simctl install "$SIMULATOR_UDID" "$app"
-          mkdir -p build/screenshots
+          # Every screen twice: in English (build/screenshots) and in Sinhala (build/screenshots/si).
+          shot_dir=build/screenshots
+          shot_args=()
           shoot() {
             local name=$1; shift
-            env "$@" xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels
+            env "$@" xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
+              "${shot_args[@]}"
             sleep 5
-            xcrun simctl io "$SIMULATOR_UDID" screenshot "build/screenshots/$name.png"
+            xcrun simctl io "$SIMULATOR_UDID" screenshot "$shot_dir/$name.png"
           }
-          shoot 01-signed-out SIMCTL_CHILD_ALBEDO_FIXTURE=signed-out
-          shoot 02-create-account SIMCTL_CHILD_ALBEDO_FIXTURE=signed-out SIMCTL_CHILD_ALBEDO_FIXTURE_SHEET=register
-          shoot 03-reader-start SIMCTL_CHILD_ALBEDO_FIXTURE=reader
-          shoot 04-reader-account SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=account
-          shoot 05-become-writer-pending SIMCTL_CHILD_ALBEDO_FIXTURE=reader \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=become-writer SIMCTL_CHILD_ALBEDO_FIXTURE_REQUEST=pending
-          shoot 06-reader-forbidden-admin SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=admin
-          shoot 07-editor-start SIMCTL_CHILD_ALBEDO_FIXTURE=editor
-          shoot 08-admin-start SIMCTL_CHILD_ALBEDO_FIXTURE=admin
-          shoot 09-admin-forbidden-novels SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=novels
-          reader() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=reader; }
-          reader 10-catalog-empty SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=empty
-          reader 11-catalog-no-match SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=empty SIMCTL_CHILD_ALBEDO_FIXTURE_SEARCH=dragon
-          reader 12-catalog-error SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=error
-          reader 13-novel-page SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1
-          reader 14-novel-not-found SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=missing
-          reader 15-reader SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c2
-          reader 16-reader-last-chapter SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c3
-          reader 17-reader-sepia SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c1 \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_READER_THEME=sepia
-          reader 18-chapter-not-found SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=gone
-          # The novel page in Sinhala, for review of the translations.
-          env SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 \
-            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
-            -AppleLanguages "(si)" -AppleLocale si_LK
-          sleep 5
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/19-novel-page-si.png
-          reader 20-library SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library
-          reader 21-library-empty SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library SIMCTL_CHILD_ALBEDO_FIXTURE_LIBRARY=empty
-          reader 22-library-error SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library SIMCTL_CHILD_ALBEDO_FIXTURE_LIBRARY=error
-          # The library in Sinhala.
-          env SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library \
-            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
-            -AppleLanguages "(si)" -AppleLocale si_LK
-          sleep 5
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/23-library-si.png
-          writer() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=writer SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=my-novels; }
-          writer 24-writer-novels
-          writer 25-writer-empty SIMCTL_CHILD_ALBEDO_FIXTURE_WRITER=empty
-          writer 26-writer-error SIMCTL_CHILD_ALBEDO_FIXTURE_WRITER=error
-          writer 27-novel-dashboard SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1
-          writer 28-novel-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w3
-          writer 29-novel-no-chapters SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w2
-          writer 30-novel-settings SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_SECTION=settings
-          writer 31-new-novel SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=new
-          # A novel's page in Sinhala.
-          env SIMCTL_CHILD_ALBEDO_FIXTURE=writer SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=my-novels \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 \
-            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
-            -AppleLanguages "(si)" -AppleLocale si_LK
-          sleep 5
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/32-novel-dashboard-si.png
-          writer 33-chapter-editor SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=c2
-          writer 34-editor-restore SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=c2 \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT_COPY=1
-          writer 35-editor-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w3 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=s2
-          # The editor in Sinhala.
-          env SIMCTL_CHILD_ALBEDO_FIXTURE=writer SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=my-novels \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=c3 \
-            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
-            -AppleLanguages "(si)" -AppleLocale si_LK
-          sleep 5
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/36-chapter-editor-si.png
-          admin() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=admin; }
-          admin 37-admin-users SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users
-          admin 38-admin-user SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:nila
-          admin 39-admin-user-confirm-disable SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:nila \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_USER_CHANGE=disable
-          admin 40-admin-user-last-admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:ana \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_USER_CHANGE=disable-sent
-          admin 41-admin-requests SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=requests
-          admin 42-admin-request-reject SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=requests \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_RESOLVE=reject:11
-          admin 43-admin-users-error SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN_LIST=error
-          # Users in Sinhala.
-          env SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users \
-            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
-            -AppleLanguages "(si)" -AppleLocale si_LK
-          sleep 5
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/44-admin-users-si.png
-          admin 45-admin-novels SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novels
-          admin 46-admin-novel SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m1
-          admin 47-admin-novel-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2
-          admin 48-admin-novel-takedown SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m1 \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_MODERATION=takedown
-          admin 49-admin-chapter SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2:mc2
-          admin 50-admin-genres SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=genres
-          admin 51-admin-genre-retire SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=genres \
-            SIMCTL_CHILD_ALBEDO_FIXTURE_GENRE=retire:fantasy
-          admin 52-admin-novels-empty SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novels SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN_LIST=empty
-          # The novel's moderation page in Sinhala.
-          env SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2 \
-            xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" org.akbo.albedo.novels \
-            -AppleLanguages "(si)" -AppleLocale si_LK
-          sleep 5
-          xcrun simctl io "$SIMULATOR_UDID" screenshot build/screenshots/53-admin-novel-si.png
+          screens() {
+            shoot 01-signed-out SIMCTL_CHILD_ALBEDO_FIXTURE=signed-out
+            shoot 02-create-account SIMCTL_CHILD_ALBEDO_FIXTURE=signed-out SIMCTL_CHILD_ALBEDO_FIXTURE_SHEET=register
+            shoot 03-reader-start SIMCTL_CHILD_ALBEDO_FIXTURE=reader
+            shoot 04-reader-account SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=account
+            shoot 05-become-writer-pending SIMCTL_CHILD_ALBEDO_FIXTURE=reader \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=become-writer SIMCTL_CHILD_ALBEDO_FIXTURE_REQUEST=pending
+            shoot 06-reader-forbidden-admin SIMCTL_CHILD_ALBEDO_FIXTURE=reader SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=admin
+            shoot 07-editor-start SIMCTL_CHILD_ALBEDO_FIXTURE=editor
+            shoot 08-admin-start SIMCTL_CHILD_ALBEDO_FIXTURE=admin
+            shoot 09-admin-forbidden-novels SIMCTL_CHILD_ALBEDO_FIXTURE=admin SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=novels
+            reader() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=reader; }
+            reader 10-catalog-empty SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=empty
+            reader 11-catalog-no-match SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=empty SIMCTL_CHILD_ALBEDO_FIXTURE_SEARCH=dragon
+            reader 12-catalog-error SIMCTL_CHILD_ALBEDO_FIXTURE_CATALOG=error
+            reader 13-novel-page SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1
+            reader 14-novel-not-found SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=missing
+            reader 15-reader SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c2
+            reader 16-reader-last-chapter SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c3
+            reader 17-reader-sepia SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=c1 \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_READER_THEME=sepia
+            reader 18-chapter-not-found SIMCTL_CHILD_ALBEDO_FIXTURE_NOVEL=n1 SIMCTL_CHILD_ALBEDO_FIXTURE_CHAPTER=gone
+            reader 20-library SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library
+            reader 21-library-empty SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library SIMCTL_CHILD_ALBEDO_FIXTURE_LIBRARY=empty
+            reader 22-library-error SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=library SIMCTL_CHILD_ALBEDO_FIXTURE_LIBRARY=error
+            writer() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=writer SIMCTL_CHILD_ALBEDO_FIXTURE_AREA=my-novels; }
+            writer 24-writer-novels
+            writer 25-writer-empty SIMCTL_CHILD_ALBEDO_FIXTURE_WRITER=empty
+            writer 26-writer-error SIMCTL_CHILD_ALBEDO_FIXTURE_WRITER=error
+            writer 27-novel-dashboard SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1
+            writer 28-novel-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w3
+            writer 29-novel-no-chapters SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w2
+            writer 30-novel-settings SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_SECTION=settings
+            writer 31-new-novel SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=new
+            writer 33-chapter-editor SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=c2
+            writer 34-editor-restore SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w1 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=c2 \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT_COPY=1
+            writer 35-editor-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_MANUSCRIPT=w3 SIMCTL_CHILD_ALBEDO_FIXTURE_DRAFT=s2
+            admin() { shoot "$@" SIMCTL_CHILD_ALBEDO_FIXTURE=admin; }
+            admin 37-admin-users SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users
+            admin 38-admin-user SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:nila
+            admin 39-admin-user-confirm-disable SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:nila \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_USER_CHANGE=disable
+            admin 40-admin-user-last-admin SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=user:ana \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_USER_CHANGE=disable-sent
+            admin 41-admin-requests SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=requests
+            admin 42-admin-request-reject SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=requests \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_RESOLVE=reject:11
+            admin 43-admin-users-error SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=users SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN_LIST=error
+            admin 45-admin-novels SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novels
+            admin 46-admin-novel SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m1
+            admin 47-admin-novel-taken-down SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2
+            admin 48-admin-novel-takedown SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m1 \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_MODERATION=takedown
+            admin 49-admin-chapter SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novel:m2:mc2
+            admin 50-admin-genres SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=genres
+            admin 51-admin-genre-retire SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=genres \
+              SIMCTL_CHILD_ALBEDO_FIXTURE_GENRE=retire:fantasy
+            admin 52-admin-novels-empty SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN=novels SIMCTL_CHILD_ALBEDO_FIXTURE_ADMIN_LIST=empty
+          }
+          mkdir -p build/screenshots/si
+          screens
+          shot_dir=build/screenshots/si
+          shot_args=(-AppleLanguages "(si)" -AppleLocale si_LK)
+          screens
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -218,6 +190,15 @@ jobs:
               echo "The release $key must be an HTTPS URL, not $url" >&2
               exit 1
             fi
+          done
+          # Both languages are compiled from the String Catalog, so iOS offers them in the app's
+          # language setting (CFBundleLocalizations lists en and si).
+          for language in en si; do
+            test -f "$app/$language.lproj/Localizable.strings" || test -f "$app/$language.lproj/Localizable.stringsdict" || {
+              echo "The app has no $language.lproj strings" >&2
+              ls "$app"
+              exit 1
+            }
           done
           # The Debug-only fixtures (Albedo/Platform/Fixtures.swift) must not ship.
           if strings "$app/Albedo" | grep -q ALBEDO_FIXTURE; then

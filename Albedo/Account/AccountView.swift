@@ -213,7 +213,7 @@ struct AccountView: View {
     // MARK: Actions
 
     private static let memberSinceFormat: Date.FormatStyle = {
-        var style = Date.FormatStyle(date: .long, time: .omitted)
+        var style = Date.FormatStyle(date: .long, time: .omitted, locale: .app)
         style.timeZone = TimeZone(identifier: "UTC") ?? .current
         return style
     }()

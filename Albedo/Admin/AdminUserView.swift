@@ -121,7 +121,7 @@ struct AdminUserView: View {
                     EmptyStateView(
                         systemImage: "person.crop.circle.badge.questionmark",
                         title: String(localized: "Account not found"),
-                        message: String(localized: "No account is named \(state.username).")
+                        message: String(localized: "No account is named \(state.username).", locale: .app)
                     )
                     .accessibilityIdentifier("admin.user.notFound")
                 case .error(let error):
@@ -206,7 +206,7 @@ struct AdminUserView: View {
                 AdminSwitch(
                     title: role.label,
                     detail: role.grants,
-                    accessibilityLabel: String(localized: "\(role.label) role for \(user.username)"),
+                    accessibilityLabel: String(localized: "\(role.label) role for \(user.username)", locale: .app),
                     identifier: "admin.user.role.\(role.rawValue)",
                     isOn: user.has(role),
                     change: .role(role, granted: !user.has(role)),
@@ -221,7 +221,7 @@ struct AdminUserView: View {
             AdminSwitch(
                 title: String(localized: "Account enabled"),
                 detail: String(localized: "A disabled account cannot sign in or refresh its session."),
-                accessibilityLabel: String(localized: "Account enabled for \(user.username)"),
+                accessibilityLabel: String(localized: "Account enabled for \(user.username)", locale: .app),
                 identifier: "admin.user.enabled",
                 isOn: user.enabled,
                 change: .enabled(!user.enabled),
@@ -262,12 +262,12 @@ struct AdminUserView: View {
         if case .enabled = change {
             return String(localized: """
                 \(state.username) will not be able to sign in. Their current session ends when it next refreshes.
-                """)
+                """, locale: .app)
         }
         return String(localized: """
             \(state.username) will no longer be able to manage accounts or writer requests \
             after their session refreshes.
-            """)
+            """, locale: .app)
     }
 }
 

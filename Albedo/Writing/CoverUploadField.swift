@@ -15,13 +15,15 @@ extension CoverProblem {
             String(localized: """
                 This image is \(CoverValidation.formatSize(bytes)), larger than the \
                 \(CoverValidation.formatSize(CoverValidation.maxBytes)) limit. Choose a smaller one.
-                """)
+                """, locale: .app)
         case .unreadable:
             String(localized: "This image could not be read. It may be damaged. Choose another image.")
         case .tooSmall(let width, let height):
-            String(localized: "This image is \(width) × \(height) pixels. Each side must be at least 200 pixels.")
+            String(localized: "This image is \(width) × \(height) pixels. Each side must be at least 200 pixels.",
+                locale: .app)
         case .tooBig(let width, let height):
-            String(localized: "This image is \(width) × \(height) pixels. Each side must be at most 4000 pixels.")
+            String(localized: "This image is \(width) × \(height) pixels. Each side must be at most 4000 pixels.",
+                locale: .app)
         }
     }
 }
@@ -190,7 +192,9 @@ struct CoverUploadField: View {
                 VStack(alignment: .leading, spacing: 8) {
                     let hasImage = cover.selected != nil || novel.coverImageUrl != nil
                     PhotosPicker(selection: $item, matching: .images) {
-                        Text(hasImage ? "Choose another image" : "Choose an image")
+                        Text(hasImage
+                             ? String(localized: "Choose another image")
+                             : String(localized: "Choose an image"))
                     }
                     .buttonStyle(.bordered)
                     .disabled(cover.isUploading)
@@ -236,8 +240,8 @@ struct CoverUploadField: View {
             Button("Keep cover", role: .cancel) {}
         } message: {
             Text(Covers.externalURL(novel.coverUrl) != nil
-                 ? "The image is deleted. Readers see the cover from the image URL instead."
-                 : "The image is deleted. Readers see a generated cover until you add another.")
+                 ? String(localized: "The image is deleted. Readers see the cover from the image URL instead.")
+                 : String(localized: "The image is deleted. Readers see a generated cover until you add another."))
         }
     }
 
@@ -262,11 +266,14 @@ struct CoverUploadField: View {
                 .fixedSize(horizontal: false, vertical: true)
             if cover.isUploading {
                 ProgressView(value: cover.progress) {
-                    Text(verbatim: String(localized: "Uploading… \(Int((cover.progress * 100).rounded()))%"))
+                    Text(verbatim: String(localized: "Uploading… \(Int((cover.progress * 100).rounded()))%",
+                        locale: .app))
                         .font(.caption)
                 }
                 .accessibilityLabel(Text("Cover upload"))
-                .accessibilityValue(Text(verbatim: "\(Int((cover.progress * 100).rounded()))%"))
+                .accessibilityValue(Text(verbatim: cover.progress.formatted(
+                    .percent.precision(.fractionLength(0)).locale(.app)
+                )))
                 Button("Cancel upload", action: cover.cancel)
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("cover.cancel")
@@ -289,7 +296,7 @@ struct CoverUploadField: View {
     }
 
     private func summary(_ image: CoverImage) -> String {
-        var text = String(localized: "\(image.width) × \(image.height) pixels") + " · "
+        var text = String(localized: "\(image.width) × \(image.height) pixels", locale: .app) + " · "
             + CoverValidation.formatSize(image.data.count)
         if !image.isPortrait { text += " · " + String(localized: "not 2:3, the edges are cropped") }
         return text

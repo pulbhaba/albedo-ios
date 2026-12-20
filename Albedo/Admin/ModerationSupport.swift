@@ -7,19 +7,19 @@ extension ModerationProblem {
         case .reasonRequired:
             String(localized: "Give a reason. The author sees it on their novel.")
         case .reasonTooLong:
-            String(localized: "Keep the reason to \(ModerationRules.maxReason) characters or fewer.")
+            String(localized: "Keep the reason to \(ModerationRules.maxReason) characters or fewer.", locale: .app)
         case .reasonInvisible:
             String(localized: "Remove control or invisible formatting characters (line breaks and tabs are fine).")
         case .nameRequired:
             String(localized: "Enter a name.")
         case .nameTooLong:
-            String(localized: "Keep the name to \(ModerationRules.maxGenreName) characters or fewer.")
+            String(localized: "Keep the name to \(ModerationRules.maxGenreName) characters or fewer.", locale: .app)
         case .nameInvisible:
             String(localized: "Remove control or invisible formatting characters.")
         case .slugRequired:
             String(localized: "Enter a slug.")
         case .slugTooLong:
-            String(localized: "Keep the slug to \(ModerationRules.maxSlug) characters or fewer.")
+            String(localized: "Keep the slug to \(ModerationRules.maxSlug) characters or fewer.", locale: .app)
         case .slugFormat:
             String(localized: "Use lower-case letters and digits, with single hyphens between words.")
         }
@@ -30,7 +30,7 @@ extension GenreFieldError {
     var text: String {
         switch self {
         case .rule(let problem): problem.text
-        case .slugTaken(let slug): String(localized: "A genre with the slug “\(slug)” already exists.")
+        case .slugTaken(let slug): String(localized: "A genre with the slug “\(slug)” already exists.", locale: .app)
         }
     }
 }
@@ -57,11 +57,11 @@ extension NovelModeration {
         let time = AdminFormat.dateTime(actedAt)
         switch (state, actedBy, time) {
         case (.takenDown, let admin?, let time?):
-            return String(localized: "Taken down by \(admin) on \(time).")
+            return String(localized: "Taken down by \(admin) on \(time).", locale: .app)
         case (.takenDown, _, _):
             return String(localized: "Taken down.")
         case (.published, let admin?, let time?):
-            return String(localized: "Visible to readers. Restored by \(admin) on \(time).")
+            return String(localized: "Visible to readers. Restored by \(admin) on \(time).", locale: .app)
         case (.published, _, _):
             return String(localized: "Visible to readers. No administrator has acted on this novel.")
         }
@@ -81,10 +81,11 @@ extension ModeratedNovelState.Done {
 extension GenreDone {
     var text: String {
         switch self {
-        case .added(let name): String(localized: "“\(name)” was added. Writers can choose it now.")
-        case .renamed(let name): String(localized: "The genre is now called “\(name)”.")
-        case .retired(let name): String(localized: "“\(name)” is retired. Writers can no longer choose it.")
-        case .restored(let name): String(localized: "“\(name)” is back. Writers can choose it again.")
+        case .added(let name): String(localized: "“\(name)” was added. Writers can choose it now.", locale: .app)
+        case .renamed(let name): String(localized: "The genre is now called “\(name)”.", locale: .app)
+        case .retired(let name): String(localized: "“\(name)” is retired. Writers can no longer choose it.",
+            locale: .app)
+        case .restored(let name): String(localized: "“\(name)” is back. Writers can choose it again.", locale: .app)
         }
     }
 }
@@ -92,10 +93,11 @@ extension GenreDone {
 enum ModerationFormat {
     /// "3 published chapters · 12 favorites".
     static func counts(chapters: Int, favorites: Int) -> String {
-        String(localized: "\(chapters) published chapters") + " · " + String(localized: "\(favorites) favorites")
+        let published = String(localized: "\(chapters) published chapters", locale: .app)
+        return published + " · " + String(localized: "\(favorites) favorites", locale: .app)
     }
 
     static func usedBy(_ count: Int) -> String {
-        String(localized: "Used by \(count) novels")
+        String(localized: "Used by \(count) novels", locale: .app)
     }
 }

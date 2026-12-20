@@ -111,7 +111,7 @@ struct GenreRow: View {
             }
             .tint(Color.Theme.warning)
             .disabled(isBusy)
-            .accessibilityLabel(Text(verbatim: String(localized: "\(genre.name) retired")))
+            .accessibilityLabel(Text(verbatim: String(localized: "\(genre.name) retired", locale: .app)))
             .accessibilityIdentifier("admin.genre.\(genre.slug).retired")
             if isBusy {
                 ProgressView().frame(maxWidth: .infinity, alignment: .leading)
@@ -151,7 +151,7 @@ struct GenreRow: View {
             Spacer(minLength: 8)
             Button("Rename") { model.startRename(genre.slug) }
                 .disabled(isBusy || state.renaming != nil)
-                .accessibilityLabel(Text(verbatim: String(localized: "Rename \(genre.name)")))
+                .accessibilityLabel(Text(verbatim: String(localized: "Rename \(genre.name)", locale: .app)))
                 .accessibilityIdentifier("admin.genre.\(genre.slug).rename")
         }
     }
@@ -159,7 +159,7 @@ struct GenreRow: View {
     private func renameEditor(_ rename: GenreRename) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             GenreField(
-                label: String(localized: "New name for \(genre.name)"),
+                label: String(localized: "New name for \(genre.name)", locale: .app),
                 prompt: genre.name,
                 text: Binding { rename.name } set: { model.editRename($0) },
                 error: rename.error,

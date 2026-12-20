@@ -114,7 +114,7 @@ struct NovelFormTests {
 
     @Test func mapsServiceFailuresToFields() {
         let field = NovelFormFailure(ManuscriptRequestError(.status(400, message: "Bad ISBN."), field: "isbn"))
-        #expect(field == .field(.isbn, .server("Bad ISBN.")))
+        #expect(field == .field(.isbn, .refused))
         let taken = NovelFormFailure(ManuscriptRequestError(.status(409, message: "ISBN in use")))
         #expect(taken == .field(.isbn, .isbnTaken))
         let unknown = NovelFormFailure(ManuscriptRequestError(.status(400, message: "Bad body."), field: "body"))

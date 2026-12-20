@@ -128,7 +128,7 @@ final class NovelDashboardModel {
                 let reply = try await service.reorder(novelId: novelId, chapterIds: reorder.chapterIds)
                 state.reorderSucceeded(reorder, reply: reply)
                 if case .moved(let title, let position) = state.notice {
-                    announce(String(localized: "Moved “\(title)” to position \(position)."))
+                    announce(String(localized: "Moved “\(title)” to position \(position).", locale: .app))
                 }
             } catch {
                 state.reorderFailed(reorder, error: error.error == .signedOut ? nil : error.error)

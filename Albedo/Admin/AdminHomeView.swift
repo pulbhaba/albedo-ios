@@ -72,6 +72,6 @@ struct AdminHomeView: View {
 enum AdminText {
     /// "3 pending writer requests".
     static func pending(_ count: Int) -> String {
-        String(localized: "\(count) pending writer requests")
+        String(localized: "\(count) pending writer requests", locale: .app)
     }
 }

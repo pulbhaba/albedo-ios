@@ -226,9 +226,9 @@ struct LibraryView: View {
 extension LibraryState.ActionFailure {
     var title: String {
         switch self {
-        case .remove(let title, _): String(localized: "Could not remove “\(title)” from your library")
-        case .undo(let title, _): String(localized: "Could not add “\(title)” back to your library")
-        case .open(let title, _): String(localized: "Could not open “\(title)”")
+        case .remove(let title, _): String(localized: "Could not remove “\(title)” from your library", locale: .app)
+        case .undo(let title, _): String(localized: "Could not add “\(title)” back to your library", locale: .app)
+        case .open(let title, _): String(localized: "Could not open “\(title)”", locale: .app)
         }
     }
 
@@ -265,7 +265,7 @@ private struct UndoBanner: View {
     }
 
     private var message: some View {
-        Text(verbatim: String(localized: "Removed “\(title)” from your library."))
+        Text(verbatim: String(localized: "Removed “\(title)” from your library.", locale: .app))
             .font(.subheadline)
             .foregroundStyle(Color.Theme.textPrimary)
             .fixedSize(horizontal: false, vertical: true)

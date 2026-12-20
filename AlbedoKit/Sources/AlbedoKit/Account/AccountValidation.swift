@@ -1,7 +1,7 @@
 import Foundation
 
 /// A message for a form field or the whole form. The app turns each case into
-/// localised text; `server` text is shown as the service wrote it.
+/// localised text; the services' own (English) messages are never shown.
 public enum FormMessage: Equatable, Sendable {
     case usernameRequired
     case usernameNotAvailable
@@ -33,7 +33,28 @@ public enum FormMessage: Equatable, Sendable {
     case profileSaveFailed
     case passwordChangeFailed
     case registrationFailed
-    case server(String)
+    /// The service refused a new password for another reason (a common or reused password).
+    case passwordRefused
+    /// The service refused a field value without a reason the app knows.
+    case fieldRefused
+}
+
+extension FormMessage {
+    /// A field refusal (`400`) in the app's own words: the service's message
+    /// only picks the case, it is never shown.
+    static func refusal(_ message: String, maximum: Int? = nil) -> FormMessage {
+        let text = message.lowercased()
+        if let maximum, text.contains("at most") || text.contains("too long") || text.contains("characters or fewer") {
+            return .tooLong(maximum: maximum)
+        }
+        if text.contains("control") || text.contains("invisible") || text.contains("format") {
+            return .invisibleCharacters
+        }
+        if text.contains("line break") || text.contains("single line") {
+            return .singleLine
+        }
+        return .fieldRefused
+    }
 }
 
 /// Field messages plus an optional message for the whole form.

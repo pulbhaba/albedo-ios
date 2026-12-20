@@ -137,13 +137,13 @@ struct ProfileFormTests {
     @Test func mapsServerErrorsToFields() {
         #expect(ProfileForm.errors(from: .status(409, message: "taken"))[.emailAddress] == .emailInUse)
         #expect(ProfileForm.errors(from: .status(400, message: "displayName must be at most 50 characters"))
-            .fields[.displayName] == .server("Pen name must be at most 50 characters"))
+            .fields[.displayName] == .tooLong(maximum: 50))
         let invisible = "lastName must not contain control or invisible formatting characters"
         #expect(ProfileForm.errors(from: .status(400, message: invisible))
             .fields[.lastName] == .invisibleCharacters)
         #expect(ProfileForm.errors(from: .status(400, message: "emailAddress must be valid"))
             .fields[.emailAddress] == .emailInvalid)
-        #expect(ProfileForm.errors(from: .status(400, message: "Unknown field: x")).form == .server("Unknown field: x"))
+        #expect(ProfileForm.errors(from: .status(400, message: "Unknown field: x")).form == .profileSaveFailed)
         #expect(ProfileForm.errors(from: .status(500, message: "")).form == .profileSaveFailed)
         #expect(ProfileForm.errors(from: .unreachable).form == .accountServiceUnreachable)
     }
@@ -189,7 +189,7 @@ struct PasswordChangeFormTests {
         #expect(PasswordChangeForm.errors(from: .status(403, message: "Account is locked"))
             .form == .passwordChangeBlocked)
         #expect(PasswordChangeForm.errors(from: .status(400, message: "Password must not reuse"))
-            .fields[.newPassword] == .server("Password must not reuse"))
+            .fields[.newPassword] == .passwordRefused)
         #expect(PasswordChangeForm.errors(from: .status(502, message: "")).form == .passwordChangeFailed)
     }
 }
@@ -230,17 +230,21 @@ struct RegistrationFormTests {
         #expect(RegistrationForm.errors(from: .status(429, message: "Too many requests")).form == .rateLimited)
         #expect(RegistrationForm.errors(from: .status(409, message: "")).form == .accountConflict)
         #expect(RegistrationForm.errors(from: .status(409, message: "This username is not available."))
-            .fields[.username] == .server("This username is not available."))
+            .fields[.username] == .usernameNotAvailable)
         #expect(RegistrationForm.errors(from: .status(400, message: "username must be 3 to 32 characters"))
             .fields[.username] == .usernameRule)
         #expect(RegistrationForm.errors(from: .status(400, message: "emailAddress must be a valid email address"))
             .fields[.emailAddress] == .emailInvalid)
         #expect(RegistrationForm.errors(from: .status(409, message: "Email address already in use"))
-            .fields[.emailAddress] == .server("Email address already in use"))
+            .fields[.emailAddress] == .emailInUse)
         #expect(RegistrationForm.errors(from: .status(400, message: "Password is too common"))
-            .fields[.password] == .server("Password is too common"))
+            .fields[.password] == .passwordRefused)
         #expect(RegistrationForm.errors(from: .status(503, message: "down")).form == .registrationFailed)
         #expect(RegistrationForm.errors(from: .unreachable).form == .signUpServiceUnreachable)
+        #expect(RegistrationForm.errors(from: .status(400, message: "displayName must not contain control characters"))
+            .fields[.displayName] == .invisibleCharacters)
+        #expect(RegistrationForm.errors(from: .status(400, message: "Something new")).form == .registrationFailed)
+        #expect(FormMessage.refusal("firstName is odd") == .fieldRefused)
     }
 }
 

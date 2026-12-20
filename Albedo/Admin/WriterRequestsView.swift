@@ -107,11 +107,11 @@ extension RequestMessage {
         case .resolved(let username, true):
             String(localized: """
                 \(username) is now a writer. The role applies at their next sign-in or session refresh.
-                """)
+                """, locale: .app)
         case .resolved(let username, false):
-            String(localized: "The request from \(username) was rejected.")
+            String(localized: "The request from \(username) was rejected.", locale: .app)
         case .failed(let username, _, let error):
-            String(localized: "The request from \(username) was not resolved.") + " " + error.adminMessage
+            String(localized: "The request from \(username) was not resolved.", locale: .app) + " " + error.adminMessage
         }
     }
 
@@ -261,7 +261,7 @@ private struct WriterRequestCard: View {
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if let sent = AdminFormat.dateTime(request.createdTime) {
-                    Text(verbatim: String(localized: "Sent \(sent)"))
+                    Text(verbatim: String(localized: "Sent \(sent)", locale: .app))
                         .font(.caption)
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
@@ -285,13 +285,13 @@ private struct WriterRequestCard: View {
     @ViewBuilder private var decision: some View {
         let resolved = AdminFormat.dateTime(request.resolvedAt)
         if let resolved {
-            let resolver = request.resolvedBy.map { " " + String(localized: "by \($0)") } ?? ""
-            Text(verbatim: String(localized: "Resolved \(resolved)") + resolver)
+            let resolver = request.resolvedBy.map { " " + String(localized: "by \($0)", locale: .app) } ?? ""
+            Text(verbatim: String(localized: "Resolved \(resolved)", locale: .app) + resolver)
                 .font(.caption)
                 .foregroundStyle(Color.Theme.textSecondary)
         }
         if let reason = request.resolutionReason.map(AdminRules.trimmed), !reason.isEmpty {
-            Text(verbatim: String(localized: "Reason: \(reason)"))
+            Text(verbatim: String(localized: "Reason: \(reason)", locale: .app))
                 .font(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -315,14 +315,16 @@ private struct WriterRequestCard: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(Color.Theme.success)
-        .accessibilityLabel(Text(verbatim: String(localized: "Approve the writer request from \(request.username)")))
+        .accessibilityLabel(Text(verbatim: String(localized: "Approve the writer request from \(request.username)",
+            locale: .app)))
         .accessibilityIdentifier("admin.request.\(request.id).approve")
         Button(role: .destructive) { resolve(false) } label: {
             Label("Reject", systemImage: "xmark")
         }
         .buttonStyle(.bordered)
         .tint(Color.Theme.error)
-        .accessibilityLabel(Text(verbatim: String(localized: "Reject the writer request from \(request.username)")))
+        .accessibilityLabel(Text(verbatim: String(localized: "Reject the writer request from \(request.username)",
+            locale: .app)))
         .accessibilityIdentifier("admin.request.\(request.id).reject")
     }
 }

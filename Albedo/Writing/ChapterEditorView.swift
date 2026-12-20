@@ -6,7 +6,7 @@ extension AutosaveState.Label {
         switch self {
         case .saving: String(localized: "Saving…")
         case .saved(let date):
-            String(localized: "Saved \(date.formatted(date: .omitted, time: .shortened))")
+            String(localized: "Saved \(EditorFormat.time(date))")
         case .offline: String(localized: "Offline – retrying")
         case .conflict: String(localized: "Conflict")
         case .notSaved: String(localized: "Not saved")
@@ -48,7 +48,7 @@ struct ChapterEditorView: View {
         content
             .background(Color.Theme.background)
             .navigationTitle(Text(verbatim: editor.position.map {
-                String(localized: "Chapter \($0.number) of \($0.total)")
+                String(localized: "Chapter \($0.number) of \($0.total)", locale: .app)
             } ?? ""))
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
@@ -129,8 +129,8 @@ struct ChapterEditorView: View {
                     .accessibilityIdentifier("editor.titleError")
             } else {
                 Text(editor.titleIsBlank
-                     ? "Enter a title. The previous title is kept until you do."
-                     : "Readers see title changes immediately, even before you publish.")
+                     ? String(localized: "Enter a title. The previous title is kept until you do.")
+                     : String(localized: "Readers see title changes immediately, even before you publish."))
                     .font(.caption)
                     .foregroundStyle(editor.titleIsBlank ? Color.Theme.warning : Color.Theme.textSecondary)
             }
@@ -304,9 +304,9 @@ extension ChapterEditorView {
             return String(localized: """
                 Readers will see the text in the editor now (\(WriterFormat.words(editor.wordCount))) \
                 instead of the version they see today.
-                """)
+                """, locale: .app)
         case .publish, .delete:
-            var parts = [String(localized: "Readers can open “\(editor.title)” right away.")]
+            var parts = [String(localized: "Readers can open “\(editor.title)” right away.", locale: .app)]
             if editor.novel?.isPublished == false {
                 parts.append(String(localized: "This also publishes the novel, so it appears in the catalog."))
             }
@@ -316,5 +316,12 @@ extension ChapterEditorView {
                 """))
             return parts.joined(separator: " ")
         }
+    }
+}
+
+enum EditorFormat {
+    /// A time of day in the app's language.
+    static func time(_ date: Date) -> String {
+        WriterFormat.style(date, date: .omitted, time: .shortened)
     }
 }

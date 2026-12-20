@@ -1,20 +1,32 @@
+import AlbedoKit
 import SwiftUI
 
 struct RootView: View {
     let model: AppModel
 
     var body: some View {
-        NavigationStack {
-            Group {
-                switch model.state {
-                case .signedOut:
-                    SignedOutView()
-                case .misconfigured(let message):
-                    ConfigurationErrorView(message: message)
+        Group {
+            switch model.state {
+            case .restoring:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.Theme.background)
+            case .signedOut:
+                NavigationStack {
+                    SignedOutView(model: model)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color.Theme.background)
                 }
+            case .signedIn(let session):
+                MainView(model: model, session: session)
+            case .misconfigured(let message):
+                ConfigurationErrorView(message: message)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.Theme.background)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.Theme.background)
+        }
+        .onOpenURL { url in
+            model.handle(url)
         }
     }
 }

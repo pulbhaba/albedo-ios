@@ -14,6 +14,13 @@ struct BuildConfigurationTests {
         #expect(configuration.authBaseURL == URL(string: "http://localhost:8080"))
         #expect(configuration.novelsBaseURL == URL(string: "http://localhost:8000"))
         #expect(configuration.oauthClientID == "albedo-mobile")
+        #expect(configuration.oauthRedirectURI == URL(string: "org.akbo.albedo.novels:/oauth2redirect"))
+    }
+
+    @Test func registersTheRedirectScheme() throws {
+        let types = try #require(info["CFBundleURLTypes"] as? [[String: Any]])
+        let schemes = types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+        #expect(schemes == ["org.akbo.albedo.novels"])
     }
 
     @Test func allowsPlainHTTPOnlyToLocalHosts() throws {
@@ -27,7 +34,7 @@ struct BuildConfigurationTests {
     }
 
     @Test func startsSignedOut() {
-        let model = AppModel(infoDictionary: info)
+        let model = AppModel(infoDictionary: info, services: .offline())
         #expect(model.state == .signedOut)
     }
 

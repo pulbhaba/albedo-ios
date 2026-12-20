@@ -23,5 +23,10 @@
   macOS GitHub Actions workflow for those and say so in the handoff.
 - When adding Info.plist build settings, add them to `Config/*.xcconfig`;
   `scripts/xtool.sh` substitutes every `$(NAME)` in
-  `Albedo/Support/Info-Debug.plist` from `Config/Debug.xcconfig`.
+  `Albedo/Support/Info-Debug.plist` from `Config/Debug.xcconfig`. Change both
+  Info.plists together; `scripts/check-info-plists.sh` fails if they differ
+  in anything but the Debug ATS exception.
+- Request only `scope=read write` at sign-in; never `openid` (the refresh
+  grant fails for such sessions). Use an ephemeral web authentication session.
+- Debug-only code paths (fixtures for screenshots) stay inside `#if DEBUG`.
 - Include simulator screenshots for UI changes in pull requests.

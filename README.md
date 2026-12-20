@@ -5,8 +5,8 @@ provide the same features as the web frontend (`albedo-fe`): browsing and
 reading novels and chapters, the personal library, writing novels, editor role
 requests, and administration.
 
-> Status: scaffold. The app launches to a signed-out screen; sign-in and the
-> features follow in the open issues.
+> Status: sign-in, session, account and writer requests work; the reading,
+> library, writing and admin areas follow in the open issues.
 
 ## Stack
 
@@ -20,7 +20,7 @@ requests, and administration.
   - a Swift package (`Package.swift`, `xtool.yml`) built by
     [xtool](https://xtool.sh) on Linux or macOS.
 - `ASWebAuthenticationSession` for OAuth 2.0 Authorization Code + PKCE;
-  tokens in the Keychain (issue #2)
+  tokens in the Keychain (see "Sign-in and session")
 
 ## Layout
 
@@ -52,9 +52,13 @@ validates them at launch.
 | `AUTH_BASE_URL` | `http://localhost:8080` | placeholder HTTPS origin |
 | `NOVELS_BASE_URL` | `http://localhost:8000` | placeholder HTTPS origin |
 | `OAUTH_CLIENT_ID` | `albedo-mobile` | `albedo-mobile` |
+| `OAUTH_REDIRECT_URI` | `org.akbo.albedo.novels:/oauth2redirect` | same |
+| `OAUTH_REDIRECT_SCHEME` | `org.akbo.albedo.novels` | same |
 
 `OAUTH_CLIENT_ID` is the public PKCE client that `albedo-auth` registers; it
-has no secret. Release builds reject `http` endpoints at launch and show the
+has no secret. `OAUTH_REDIRECT_URI` is the redirect registered for it; the
+Info.plists also register `OAUTH_REDIRECT_SCHEME` as a URL type, which opens
+area links such as `org.akbo.albedo.novels:/open/account`. Release builds reject `http` endpoints at launch and show the
 configuration error screen; Debug builds accept them. Set the real HTTPS origins in `Config/Release.xcconfig` before
 shipping a release build.
 
@@ -72,7 +76,58 @@ NOVELS_BASE_URL = http:/$()/<host>:8000
 Plain HTTP is allowed only by the App Transport Security
 `NSAllowsLocalNetworking` exception in `Albedo/Support/Info-Debug.plist`,
 which only the Debug configuration (and the xtool build) uses. The Release
-Info.plist has no exception.
+Info.plist has no exception. Apart from that exception the two files must be
+identical; `scripts/check-info-plists.sh` checks it (CI runs it). Xcode cannot
+add the dictionary for one configuration without Info.plist preprocessing,
+which reads the `//` in URLs as comments, so the files stay separate.
+
+## Sign-in and session
+
+- Sign-in opens `<auth>/oauth2/authorize` in an ephemeral
+  `ASWebAuthenticationSession` (so the hosted login always shows its form)
+  with `client_id`, the redirect URI, `scope=read write` (never `openid`), a
+  PKCE `S256` challenge and a random `state`, then exchanges the code at
+  `<auth>/oauth2/token` with the verifier. There is no client secret and no
+  password grant.
+- Tokens live only in the Keychain (`KeychainTokenStore`, this device only,
+  after first unlock); a reinstall starts signed out. `StoredTokens` never
+  prints its tokens.
+- `AlbedoKit.SessionManager` adds the bearer token, refreshes 30 seconds
+  before expiry or after a `401` (one refresh at a time, one retry), stores
+  the rotated refresh token, and ends the session when the refresh token is
+  rejected. A network failure during refresh keeps the session.
+- Sign-out calls `POST /user/logout` (or `POST /oauth2/revoke` when the access
+  token has expired) and clears the Keychain.
+- Areas follow the token's roles (`AlbedoKit.AppArea`): `ROLE_USER` gets
+  Novels, Library and Become a writer (without `ROLE_EDITOR`), `ROLE_EDITOR`
+  My novels, `ROLE_ADMIN` Admin; everyone gets Account. A link to an area the
+  roles do not allow shows the forbidden state.
+- Signed out, Create account calls `POST /public/user/register` and then
+  starts sign-in; Forgot password calls
+  `GET /public/user/{username}/reset-password` and always shows the same
+  confirmation.
+
+### Screenshots
+
+iPhone simulator, from the Debug fixtures below (CI artifact
+`albedo-ios-screenshots`):
+
+| Signed out | Create account | Account |
+| --- | --- | --- |
+| ![Signed out](docs/screenshots/signed-out.png) | ![Create account](docs/screenshots/create-account.png) | ![Account](docs/screenshots/account.png) |
+
+| Become a writer (pending) | Forbidden area | Editor start (My novels) |
+| --- | --- | --- |
+| ![Become a writer](docs/screenshots/become-writer-pending.png) | ![Forbidden](docs/screenshots/forbidden.png) | ![Editor start](docs/screenshots/editor-start.png) |
+
+### Debug fixtures
+
+Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
+(and optionally `ALBEDO_FIXTURE_AREA=<area>`,
+`ALBEDO_FIXTURE_REQUEST=pending|rejected|approved`,
+`ALBEDO_FIXTURE_SHEET=register`) run offline with canned responses. CI uses
+them to take the simulator screenshots in the `albedo-ios-screenshots`
+artifact. Release builds do not contain the fixtures.
 
 ## Backend services
 
@@ -132,9 +187,10 @@ after adding or removing files; do not commit the generated project.
 
 GitHub Actions (`.github/workflows/ci.yml`, `macos-26` with Xcode 26.6 and
 pinned XcodeGen and SwiftLint releases) runs all of these
-on every pull request and on pushes to `dev` and `main`: SwiftLint,
-`swift test`, an `xcodebuild` build of the xtool package, the simulator build
-and tests, and an unsigned Release build uploaded as the `albedo-ios` artifact
+on every pull request and on pushes to `dev` and `main`: SwiftLint, the
+Info.plist check, `swift test`, an `xcodebuild` build of the xtool package, the simulator build
+and tests, simulator screenshots (the `albedo-ios-screenshots` artifact), and an unsigned
+Release build uploaded as the `albedo-ios` artifact
 (`Albedo-unsigned.ipa`) after checking that its endpoints are HTTPS and it
 has no App Transport Security exception. To match CI locally, use the
 XcodeGen and SwiftLint versions pinned in the workflow.

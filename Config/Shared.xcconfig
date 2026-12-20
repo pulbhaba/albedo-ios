@@ -7,6 +7,12 @@
 // The public PKCE client registered by albedo-auth (no client secret).
 OAUTH_CLIENT_ID = albedo-mobile
 
+// The redirect URI registered for that client, and its custom URL scheme,
+// which the app also registers (CFBundleURLTypes) for area links such as
+// org.akbo.albedo.novels:/open/account.
+OAUTH_REDIRECT_URI = org.akbo.albedo.novels:/oauth2redirect
+OAUTH_REDIRECT_SCHEME = org.akbo.albedo.novels
+
 // App version, shown to users, and build number.
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1

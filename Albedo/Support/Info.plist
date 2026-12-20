@@ -10,6 +10,19 @@
 	<string>$(NOVELS_BASE_URL)</string>
 	<key>AlbedoOAuthClientID</key>
 	<string>$(OAUTH_CLIENT_ID)</string>
+	<key>AlbedoOAuthRedirectURI</key>
+	<string>$(OAUTH_REDIRECT_URI)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.akbo.albedo.novels</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(OAUTH_REDIRECT_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>

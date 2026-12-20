@@ -50,6 +50,8 @@ final class AppModel {
     var adminPath: [AdminRoute] = []
     /// Pending writer requests, for the Admin tab's badge.
     private(set) var pendingRequests = PendingRequestCount()
+    /// Accounts whose change the service confirmed, for the Users list.
+    private(set) var confirmedUsers = ConfirmedChanges<AdminUser>()
 
     private(set) var sessions: SessionManager?
     private(set) var accounts: AccountService?
@@ -269,6 +271,7 @@ final class AppModel {
         // Administration screens need `ROLE_ADMIN`.
         if !AppArea.admin.isAllowed(for: session.roles) {
             adminPath = []
+            confirmedUsers.removeAll()
             pendingRequests.reset()
         }
     }
@@ -285,6 +288,7 @@ final class AppModel {
             libraryPath = []
             writerPath = []
             adminPath = []
+            confirmedUsers.removeAll()
             pendingRequests.reset()
             switch reason {
             case .signedOut: notice = nil
@@ -342,6 +346,15 @@ extension AppModel {
             pendingRequests.receive(requests, for: request)
         } catch {
             // The badge keeps the last known number.
+        }
+    }
+
+    /// An account screen's change was confirmed. Granting Writer also
+    /// approves the account's pending writer requests on the service.
+    func adminUserChanged(_ user: AdminUser, change: UserChange) {
+        confirmedUsers.record(user)
+        if case .role = change {
+            Task { await refreshPendingRequests() }
         }
     }
 

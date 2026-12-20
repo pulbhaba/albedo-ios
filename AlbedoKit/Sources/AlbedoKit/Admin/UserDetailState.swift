@@ -79,6 +79,8 @@ public struct UserDetailState: Equatable, Sendable {
         self.user = user
         error = nil
         refreshError = nil
+        // A failed change the service applied after all is no failure.
+        if let failure = changeError, !failure.change.changes(user) { changeError = nil }
         return .shown
     }
 
@@ -140,13 +142,17 @@ public struct UserDetailState: Equatable, Sendable {
         self.user = user
     }
 
-    /// The service refused the change: the account stays as it was.
-    public mutating func failed(_ change: UserChange, error failure: APIError) {
-        guard saving == change else { return }
+    /// The change failed: the account stays as it was. Returns whether to
+    /// load again, because the change may have been applied (no answer, an
+    /// unreadable answer, a server error).
+    @discardableResult
+    public mutating func failed(_ change: UserChange, error failure: APIError) -> Bool {
+        guard saving == change else { return false }
         saving = nil
         revision += 1
         let error = ContentError(failure)
         changeError = ChangeError(change: change, error: error)
+        return AdminRules.mayHaveApplied(failure)
     }
 
     /// The request was cancelled before an answer (the session ended): nothing is claimed.

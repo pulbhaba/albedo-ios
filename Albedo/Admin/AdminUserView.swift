@@ -10,10 +10,18 @@ import SwiftUI
 final class AdminUserModel {
     private(set) var state: UserDetailState
     private let service: AdminService?
+    /// The service confirmed a change (the Users list and the pending count follow).
+    private let changed: @MainActor (AdminUser, UserChange) -> Void
 
-    init(username: String, signedIn: String?, service: AdminService?) {
+    init(
+        username: String,
+        signedIn: String?,
+        service: AdminService?,
+        changed: @escaping @MainActor (AdminUser, UserChange) -> Void = { _, _ in }
+    ) {
         state = UserDetailState(username: username, signedIn: signedIn)
         self.service = service
+        self.changed = changed
     }
 
     /// Loads the account; an answer that may predate a confirmed change is loaded again.
@@ -60,12 +68,15 @@ final class AdminUserModel {
             do throws(APIError) {
                 let user = try await service.apply(change, to: username)
                 state.succeeded(change, user: user)
+                changed(user, change)
             } catch {
                 if error == .signedOut {
                     state.cancelled(change)
                 } else {
-                    state.failed(change, error: error)
+                    let mayHaveApplied = state.failed(change, error: error)
                     AccessibilityNotification.Announcement(String(localized: "The change could not be saved.")).post()
+                    // The service may have applied it: show what it has.
+                    if mayHaveApplied { await load() }
                 }
             }
         }
@@ -82,7 +93,9 @@ struct AdminUserView: View {
         self.model = model
         _account = State(initialValue: AdminUserModel(
             username: username, signedIn: model.session?.username, service: model.admin
-        ))
+        ) { [weak model] user, change in
+            model?.adminUserChanged(user, change: change)
+        })
     }
 
     private var state: UserDetailState { account.state }
@@ -112,7 +125,11 @@ struct AdminUserView: View {
                     )
                     .accessibilityIdentifier("admin.user.notFound")
                 case .error(let error):
-                    ErrorStateView(title: String(localized: "Could not load this account"), error: error) {
+                    ErrorStateView(
+                        title: String(localized: "Could not load this account"),
+                        error: error,
+                        message: error.adminMessage
+                    ) {
                         Task { await account.load() }
                     }
                     .accessibilityIdentifier("admin.user.error")
@@ -309,7 +326,11 @@ private struct AdminSwitch: View {
                 NoticeView(
                     tone: .error,
                     title: String(localized: "The change could not be saved."),
-                    message: error.adminMessage
+                    message: AdminRules.isLastAdmin(error)
+                        ? String(localized: """
+                            The last enabled administrator cannot lose administrator access or be disabled.
+                            """)
+                        : error.adminMessage
                 )
                 .id(Self.errorAnchor)
                 .accessibilityIdentifier("\(identifier).error")

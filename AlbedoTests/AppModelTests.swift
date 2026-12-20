@@ -127,6 +127,24 @@ struct AppModelTests {
         #expect(reader.pendingRequests.count == nil)
     }
 
+    @Test func aConfirmedRoleChangeReloadsThePendingCount() async {
+        let services = AppModel.Services(
+            transport: PendingRequestsTransport(),
+            store: InMemoryTokenStore(StoredTokens(
+                accessToken: Fixtures.accessToken(roles: ["ROLE_ADMIN"]), refreshToken: "refresh", expiresAt: nil
+            ))
+        )
+        let model = AppModel(infoDictionary: info, services: services)
+        #expect(model.pendingRequests.count == nil)
+        let nila = AdminUser(username: "nila", roles: ["ROLE_USER", "ROLE_EDITOR"])
+        model.adminUserChanged(nila, change: .role(.editor, granted: true))
+        for _ in 0..<50 where model.pendingRequests.count == nil {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(model.pendingRequests.count == 1)
+        #expect(model.confirmedUsers.since(0) == [nila])
+    }
+
     @Test func signOutReturnsToTheSignedOutScreen() async {
         let model = AppModel(infoDictionary: info, services: .offline(roles: ["ROLE_USER"]))
         await model.signOut(reason: .passwordChanged)
@@ -203,5 +221,18 @@ struct KeychainTokenStoreTests {
         #expect(try store.load()?.refreshToken == "refresh-2")
         try store.clear()
         #expect(try store.load() == nil)
+    }
+}
+
+/// Answers the writer request list with one pending request.
+struct PendingRequestsTransport: HTTPTransport {
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let url = request.url ?? URL(fileURLWithPath: "/")
+        let body = url.path == "/admin/promotions"
+            ? #"[{"id":1,"username":"nila","status":"PENDING"}]"#
+            : ""
+        let status = body.isEmpty ? 204 : 200
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: nil)
+        return (Data(body.utf8), response ?? HTTPURLResponse())
     }
 }

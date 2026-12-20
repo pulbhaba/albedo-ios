@@ -1,6 +1,6 @@
+@testable import AlbedoKit
 import Foundation
 import Testing
-@testable import AlbedoKit
 
 struct AppConfigurationTests {
     private let debugInfo: [String: Any] = [

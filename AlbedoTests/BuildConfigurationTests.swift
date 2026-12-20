@@ -1,7 +1,7 @@
+@testable import Albedo
 import AlbedoKit
 import Foundation
 import Testing
-@testable import Albedo
 
 /// Checks the Info.plist that the Debug build configuration produces. The tests
 /// run inside the app, so `Bundle.main` is the built app.

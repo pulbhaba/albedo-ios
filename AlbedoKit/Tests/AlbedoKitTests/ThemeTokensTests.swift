@@ -1,5 +1,5 @@
-import Testing
 @testable import AlbedoKit
+import Testing
 
 struct ThemeTokensTests {
     @Test func parsesHex() {

@@ -27,6 +27,7 @@ public enum AppLanguage {
 
     /// `si` from `si`, `si-LK` or `si_LK`; `en` from `en-GB`.
     static func baseLanguage(_ identifier: String) -> String {
-        String(identifier.split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "").lowercased()
+        let base = identifier.split { $0 == "-" || $0 == "_" }.first ?? ""
+        return String(base).lowercased()
     }
 }

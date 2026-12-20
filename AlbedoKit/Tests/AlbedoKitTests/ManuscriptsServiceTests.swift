@@ -61,6 +61,20 @@ struct ManuscriptsServiceTests {
         #expect(transport.requests.count == 2)
     }
 
+    @Test func pagesWithoutATotalContinueWhileFull() async throws {
+        let full = (0..<100).map { #"{"id":"a\#($0)","title":"T"}"# }.joined(separator: ",")
+        let second = (0..<100).map { #"{"id":"b\#($0)","title":"T"}"# }.joined(separator: ",")
+        let (service, transport) = makeManuscriptsService { request in
+            switch request.url?.query ?? "" {
+            case let query where query.contains("offset=0"): response(200, #"{"items":[\#(full)]}"#)
+            case let query where query.contains("offset=100"): response(200, #"{"items":[\#(second)]}"#)
+            default: response(200, #"{"items":[{"id":"last","title":"T"}]}"#)
+            }
+        }
+        #expect(try await service.manuscripts().count == 201)
+        #expect(transport.requests.count == 3)
+    }
+
     @Test(arguments: [(204, ""), (200, #"{"items":[]}"#)])
     func onlyNoContentOrAnEmptyItemsArrayIsEmpty(status: Int, body: String) async throws {
         let (service, _) = makeManuscriptsService { _ in response(status, body) }

@@ -130,8 +130,15 @@ private struct ManuscriptChapterRow: View {
         .padding(12)
         .background(Color.Theme.surface, in: RoundedRectangle(cornerRadius: ThemeTokens.cornerRadius))
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: Text("Move up")) { if index > 0 { move(index - 1) } }
-        .accessibilityAction(named: Text("Move down")) { if index + 1 < count { move(index + 1) } }
+        // Offered only when the move is possible now.
+        .accessibilityActions {
+            if canAct, index > 0 {
+                Button("Move up") { move(index - 1) }
+            }
+            if canAct, index + 1 < count {
+                Button("Move down") { move(index + 1) }
+            }
+        }
         .accessibilityIdentifier("chapter.\(chapter.chapterId)")
     }
 

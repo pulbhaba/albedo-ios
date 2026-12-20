@@ -106,6 +106,44 @@ extension ContentError {
     }
 }
 
+// MARK: Leaving with unsaved changes
+
+/// While a form has unsaved changes, Back asks before discarding them (the
+/// swipe back is off then, as the system back button is replaced).
+struct DiscardGuard: ViewModifier {
+    let isDirty: Bool
+    let leave: () -> Void
+    @State private var asks = false
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden(isDirty)
+            .toolbar {
+                if isDirty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { asks = true } label: {
+                            Image(systemName: "chevron.left")
+                        }
+                        .accessibilityLabel(Text("Back"))
+                        .accessibilityIdentifier("writer.back")
+                    }
+                }
+            }
+            .alert(Text("Discard unsaved changes?"), isPresented: $asks) {
+                Button("Discard", role: .destructive, action: leave)
+                Button("Keep editing", role: .cancel) {}
+            } message: {
+                Text("Your changes to the novel details have not been saved.")
+            }
+    }
+}
+
+extension View {
+    func discardGuard(isDirty: Bool, leave: @escaping () -> Void) -> some View {
+        modifier(DiscardGuard(isDirty: isDirty, leave: leave))
+    }
+}
+
 // MARK: Takedown
 
 /// Shown to the author while an administrator has taken the novel down.
@@ -162,6 +200,11 @@ enum OwnerCoverCache {
     static func store(_ image: UIImage, for key: String) {
         if images.count > 100 { images.removeAll() }
         images[key] = image
+    }
+
+    /// Forgets every image (the session ended or another account signed in).
+    static func removeAll() {
+        images.removeAll()
     }
 }
 

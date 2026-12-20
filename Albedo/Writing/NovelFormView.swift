@@ -55,8 +55,8 @@ struct NovelFormView<Extra: View>: View {
     let submit: () -> Void
     @ViewBuilder var coverExtra: Extra
 
-    @State private var tagInput = ""
     @State private var showsMore = false
+    @FocusState private var tagFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -203,26 +203,24 @@ struct NovelFormView<Extra: View>: View {
                         .accessibilityLabel(Text("Remove tag \(tag)"))
                     }
                 }
-                TextField(text: $tagInput) {
+                TextField(text: $state.tagInput) {
                     Text(full ? "Tag limit reached" : "Type a tag and press Return")
                 }
                 .disabled(full)
+                .focused($tagFocused)
                 .submitLabel(.done)
-                .onSubmit(commitTags)
-                .onChange(of: tagInput) { _, value in
-                    if value.contains(",") { commitTags() }
+                .onSubmit { state.commitTag() }
+                .onChange(of: state.tagInput) { _, value in
+                    if value.contains(",") { state.commitTag() }
+                }
+                // Leaving the field adds the typed tag, as Save does.
+                .onChange(of: tagFocused) { _, focused in
+                    if !focused { state.commitTag() }
                 }
                 .boxed(error: state.errors[.tags] != nil)
                 .accessibilityIdentifier("novelForm.tags")
             }
         }
-    }
-
-    private func commitTags() {
-        guard !tagInput.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        state.form.addTags(String(tagInput.prefix(200)))
-        state.edited(.tags)
-        tagInput = ""
     }
 
     private func binding(_ path: WritableKeyPath<NovelForm, String>, _ field: NovelFormField) -> Binding<String> {

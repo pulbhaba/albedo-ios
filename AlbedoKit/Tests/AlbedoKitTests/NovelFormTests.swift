@@ -173,6 +173,30 @@ struct NovelFormStateTests {
         #expect(untouched.form.title == "New")
     }
 
+    @Test func aTypedTagCountsAsAChangeAndIsSaved() {
+        var state = NovelFormState(novel)
+        state.tagInput = "  slow  burn "
+        #expect(state.hasChanges && state.canSubmit)
+        let body = state.submit()
+        #expect(body == ["tags": .strings(["slow burn"])])
+        #expect(state.tagInput.isEmpty)
+        state.reset()
+        #expect(!state.hasChanges)
+    }
+
+    @Test func editsTypedDuringASaveSurviveItsAnswer() {
+        var state = NovelFormState(novel)
+        state.form.title = "Sent title"
+        _ = state.submit()
+        // While the save runs the writer keeps typing in another field.
+        state.form.synopsis = "Typed during the save"
+        state.saved(Manuscript(id: "n1", title: "Sent title", synopsis: "S", isbn: "123"))
+        #expect(state.form.title == "Sent title")
+        #expect(state.form.synopsis == "Typed during the save")
+        #expect(state.hasChanges)
+        #expect(state.form.updateBody(from: state.original) == ["synopsis": .string("Typed during the save")])
+    }
+
     @Test func aNewNovelAlwaysSubmitsTheCreateBody() {
         var state = NovelFormState()
         state.form.title = "First"

@@ -246,6 +246,8 @@ final class AppModel {
 
     private func signedIn(_ session: Session) {
         let wasSignedIn = self.session != nil
+        // Unpublished covers of another account never stay in memory.
+        if self.session?.username != session.username { OwnerCoverCache.removeAll() }
         state = .signedIn(session)
         if !wasSignedIn || !selectedArea.isAllowed(for: session.roles) {
             selectedArea = AppArea.start(for: session.roles)
@@ -267,6 +269,7 @@ final class AppModel {
             signedIn(session)
         case .ended(let reason):
             state = .signedOut
+            OwnerCoverCache.removeAll()
             forbiddenArea = nil
             novelsPath = []
             libraryPath = []

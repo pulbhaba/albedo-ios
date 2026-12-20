@@ -35,6 +35,9 @@ struct NewNovelView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.Theme.background)
+        .discardGuard(isDirty: form.hasChanges && !form.isSaving) {
+            if model.writerPath.last == .newNovel { model.writerPath.removeLast() }
+        }
         .navigationTitle(Text("New novel"))
         .navigationBarTitleDisplayMode(.inline)
     }

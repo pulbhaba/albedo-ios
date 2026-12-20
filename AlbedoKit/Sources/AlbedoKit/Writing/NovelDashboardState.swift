@@ -44,6 +44,16 @@ public struct NovelDashboardState: Equatable, Sendable {
         let revision: Int
     }
 
+    /// What happened to a load's answer.
+    public enum Receipt: Equatable, Sendable {
+        /// The answer is on screen.
+        case shown
+        /// A newer load started: the answer is out of date and was ignored.
+        case dropped
+        /// The answer may predate a confirmed write: load again.
+        case loadAgain
+    }
+
     public struct Reorder: Equatable, Sendable {
         public let chapterIds: [String]
         let token: Int
@@ -108,13 +118,17 @@ public struct NovelDashboardState: Equatable, Sendable {
         return Request(token: token, revision: revision)
     }
 
-    /// Shows an answer. Returns `true` when it may predate a write the
-    /// service has since confirmed: load again instead. While a write runs
-    /// the chapters on screen stay (the write's answer updates them).
-    public mutating func receive(novel: Manuscript, chapters: [ManuscriptChapter], for request: Request) -> Bool {
-        guard request.token == token else { return false }
+    /// Shows an answer, unless a newer load started (`dropped`) or it may
+    /// predate a write the service has since confirmed (`loadAgain`). While a
+    /// write runs the chapters on screen stay (the write's answer updates them).
+    public mutating func receive(
+        novel: Manuscript,
+        chapters: [ManuscriptChapter],
+        for request: Request
+    ) -> Receipt {
+        guard request.token == token else { return .dropped }
         isLoading = false
-        guard request.revision == revision else { return true }
+        guard request.revision == revision else { return .loadAgain }
         self.novel = novel
         error = nil
         refreshError = nil
@@ -124,7 +138,7 @@ public struct NovelDashboardState: Equatable, Sendable {
             var seen = Set<String>()
             self.chapters = chapters.filter { seen.insert($0.chapterId).inserted }
         }
-        return false
+        return .shown
     }
 
     public mutating func fail(_ failure: APIError, for request: Request) {

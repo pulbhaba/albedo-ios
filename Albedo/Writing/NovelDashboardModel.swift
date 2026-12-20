@@ -63,13 +63,19 @@ final class NovelDashboardModel {
                 return
             }
             guard !Task.isCancelled else { return state.cancel(request) }
-            guard state.receive(novel: novel, chapters: chapters, for: request) else {
+            switch state.receive(novel: novel, chapters: chapters, for: request) {
+            case .shown:
+                // Only an answer that is on screen updates the settings form.
                 if form == nil {
                     form = NovelFormState(novel)
                 } else {
                     form?.adopt(novel)
                 }
                 return
+            case .dropped:
+                return
+            case .loadAgain:
+                continue
             }
         }
     }

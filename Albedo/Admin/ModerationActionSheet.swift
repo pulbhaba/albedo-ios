@@ -70,8 +70,9 @@ struct ModerationActionSheet: View {
             } else {
                 let length = AdminRules.length(AdminRules.trimmed(draft.reason))
                 let limit = ModerationRules.maxReason
-                Text(verbatim: "\(length.formatted()) / \(limit.formatted())")
-                    .accessibilityLabel(Text(verbatim: String(localized: "\(length) of \(limit) characters")))
+                Text(verbatim: "\(length.formatted(.number.locale(.app))) / \(limit.formatted(.number.locale(.app)))")
+                    .accessibilityLabel(Text(verbatim: String(localized: "\(length) of \(limit) characters",
+                        locale: .app)))
             }
         }
     }
@@ -82,9 +83,9 @@ struct ModerationActionSheet: View {
     }
 
     private var sheetTitle: String {
-        if case .restore = dialog { return String(localized: "Restore \(title)?") }
+        if case .restore = dialog { return String(localized: "Restore \(title)?", locale: .app) }
         if isChanging { return String(localized: "Change the takedown reason") }
-        return String(localized: "Take down \(title)?")
+        return String(localized: "Take down \(title)?", locale: .app)
     }
 
     private var explanation: String {

@@ -165,10 +165,10 @@ struct NovelDashboardView: View {
     private func confirmTitle(_ pending: PendingChapterAction) -> String {
         let title = pending.chapter.title
         return switch pending.action {
-        case .publish: String(localized: "Publish “\(title)”?")
-        case .publishChanges: String(localized: "Publish changes to “\(title)”?")
-        case .unpublish: String(localized: "Unpublish “\(title)”?")
-        case .delete: String(localized: "Delete “\(title)”?")
+        case .publish: String(localized: "Publish “\(title)”?", locale: .app)
+        case .publishChanges: String(localized: "Publish changes to “\(title)”?", locale: .app)
+        case .unpublish: String(localized: "Unpublish “\(title)”?", locale: .app)
+        case .delete: String(localized: "Delete “\(title)”?", locale: .app)
         }
     }
 
@@ -185,7 +185,8 @@ struct NovelDashboardView: View {
         switch pending.action {
         case .publish:
             let number = state.readerNumber(of: pending.id)
-            var parts = [String(localized: "Readers can open this chapter right away, as chapter \(number).")]
+            var parts = [String(localized: "Readers can open this chapter right away, as chapter \(number).",
+                locale: .app)]
             if state.novel?.isPublished == false {
                 parts.append(String(localized: "This also publishes the novel, so it appears in the catalog."))
             }
@@ -319,7 +320,7 @@ private struct DeleteNovelSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(verbatim: String(localized: """
                         This permanently deletes “\(novel.title)”, all its chapters, and every saved version.
-                        """))
+                        """, locale: .app))
                         .foregroundStyle(Color.Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 6) {

@@ -2,8 +2,7 @@ import AlbedoKit
 import Foundation
 
 extension FormMessage {
-    /// The message in the user's language. `server` text is shown as the
-    /// service wrote it.
+    /// The message in the app's language. The services' own text is never shown.
     var text: String {
         switch self {
         case .usernameRequired:
@@ -16,7 +15,7 @@ extension FormMessage {
                 or digit, and not contain '..' or end with '.'.
                 """)
         case .tooLong(let maximum):
-            String(localized: "Use at most \(maximum) characters.")
+            String(localized: "Use at most \(maximum) characters.", locale: .app)
         case .invisibleCharacters:
             String(localized: """
                 Remove line breaks and invisible formatting characters (such as direction marks or zero-width spaces).
@@ -65,8 +64,10 @@ extension FormMessage {
             String(localized: "Could not change your password. Please try again.")
         case .registrationFailed:
             String(localized: "Could not create your account. Please try again.")
-        case .server(let message):
-            message
+        case .passwordRefused:
+            String(localized: "This password is not accepted. Choose a different one.")
+        case .fieldRefused:
+            String(localized: "This value was not accepted. Check it and try again.")
         }
     }
 }

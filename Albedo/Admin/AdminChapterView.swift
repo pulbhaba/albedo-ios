@@ -96,7 +96,8 @@ struct AdminChapterView: View {
     @ViewBuilder
     private func content(_ chapter: ChapterContent, open: @escaping (String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: String(localized: "Chapter \(chapter.number) of \(chapter.totalPublishedChapters)"))
+            Text(verbatim: String(localized: "Chapter \(chapter.number) of \(chapter.totalPublishedChapters)",
+                locale: .app))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.Theme.textSecondary)
             Text(verbatim: chapter.title)

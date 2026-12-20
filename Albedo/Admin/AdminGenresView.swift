@@ -139,7 +139,7 @@ struct AdminGenresView: View {
             #endif
         }
         .alert(
-            Text(verbatim: String(localized: "Retire \(state.confirmingRetire?.name ?? "")?")),
+            Text(verbatim: String(localized: "Retire \(state.confirmingRetire?.name ?? "")?", locale: .app)),
             isPresented: retireShown,
             presenting: state.confirmingRetire
         ) { _ in
@@ -150,7 +150,7 @@ struct AdminGenresView: View {
             Text(verbatim: String(localized: """
                 \(genre.novelCount) novels use this genre. Existing novels keep it and readers can still \
                 filter by it, but writers can no longer choose it for a novel. You can bring it back later.
-                """))
+                """, locale: .app))
         }
     }
 

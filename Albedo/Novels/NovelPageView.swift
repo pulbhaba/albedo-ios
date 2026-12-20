@@ -204,7 +204,7 @@ struct NovelPageView: View {
             if let target = page.target {
                 NavigationLink(value: NovelsRoute.chapter(novelId: novel.id, chapterId: target.chapter.chapterId)) {
                     Text(verbatim: target.resume
-                         ? String(localized: "Continue reading · Chapter \(target.chapter.number)")
+                         ? String(localized: "Continue reading · Chapter \(target.chapter.number)", locale: .app)
                          : String(localized: "Start reading"))
                 }
                 .buttonStyle(PrimaryButtonStyle())

@@ -64,7 +64,7 @@ struct CoverValidationTests {
         #expect(CoverUploadFailure(ManuscriptRequestError(.status(413, message: ""))) == .tooLarge)
         #expect(CoverUploadFailure(ManuscriptRequestError(.status(415, message: ""))) == .unsupportedType)
         #expect(CoverUploadFailure(ManuscriptRequestError(.status(400, message: "Bad image."), field: "body"))
-            == .rejected("Bad image."))
+            == .rejected)
         #expect(CoverUploadFailure(ManuscriptRequestError(.unreachable)) == .other(.unreachable))
     }
 

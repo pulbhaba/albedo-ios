@@ -157,7 +157,7 @@ struct AdminNovelView: View {
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let author = novel.author {
-                Text(verbatim: String(localized: "by \(author)"))
+                Text(verbatim: String(localized: "by \(author)", locale: .app))
                     .font(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
@@ -218,13 +218,14 @@ struct AdminNovelView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(Color.Theme.success)
-            .accessibilityLabel(Text(verbatim: String(localized: "Restore \(title)")))
+            .accessibilityLabel(Text(verbatim: String(localized: "Restore \(title)", locale: .app)))
             .accessibilityIdentifier("admin.novel.restore")
             Button { page.openTakedown() } label: {
                 Label("Change reason", systemImage: "square.and.pencil")
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(Text(verbatim: String(localized: "Change the takedown reason of \(title)")))
+            .accessibilityLabel(Text(verbatim: String(localized: "Change the takedown reason of \(title)",
+                locale: .app)))
             .accessibilityIdentifier("admin.novel.changeReason")
         } else {
             Button(role: .destructive) { page.openTakedown() } label: {
@@ -232,7 +233,7 @@ struct AdminNovelView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(Color.Theme.error)
-            .accessibilityLabel(Text(verbatim: String(localized: "Take down \(title)")))
+            .accessibilityLabel(Text(verbatim: String(localized: "Take down \(title)", locale: .app)))
             .accessibilityIdentifier("admin.novel.takedown")
         }
     }
@@ -284,7 +285,7 @@ private struct ModeratedChapterList: View {
     let novel: ModeratedNovel
 
     static func readLabel(_ chapter: ModeratedChapter) -> String {
-        String(localized: "Read chapter \(chapter.number), \(chapter.title)")
+        String(localized: "Read chapter \(chapter.number), \(chapter.title)", locale: .app)
     }
 
     var body: some View {
@@ -314,12 +315,12 @@ private struct ModeratedChapterList: View {
                 NavigationLink(value: AdminRoute.chapter(novelId: novel.id, chapterId: chapter.chapterId)) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: "\(chapter.number.formatted()). \(chapter.title)")
+                            Text(verbatim: "\(chapter.number.formatted(.number.locale(.app))). \(chapter.title)")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(Color.Theme.textPrimary)
                                 .multilineTextAlignment(.leading)
                             if let published = AdminFormat.dateTime(chapter.lastPublishedAt ?? chapter.publishedAt) {
-                                Text(verbatim: String(localized: "Published \(published)"))
+                                Text(verbatim: String(localized: "Published \(published)", locale: .app))
                                     .font(.caption)
                                     .foregroundStyle(Color.Theme.textSecondary)
                             }

@@ -285,14 +285,14 @@ struct ChapterSaverTests {
         var inputs = await server.inputs
         #expect(inputs.map(\.title) == ["Bad title", nil])
         #expect(inputs.last?.body == "Body text")
-        #expect(saver.titleError == "Title too long.")
+        #expect(saver.isTitleRefused)
         // Not sent again until the writer changes it.
         saver.edit(EditorText(title: "Bad title", body: "Body text, more"))
         await saver.settle()
         inputs = await server.inputs
         #expect(inputs.last?.title == nil)
         saver.edit(EditorText(title: "Good title", body: "Body text, more"))
-        #expect(saver.titleError == nil)
+        #expect(!saver.isTitleRefused)
         await saver.flush()
         #expect(await server.inputs.last?.title == "Good title")
     }

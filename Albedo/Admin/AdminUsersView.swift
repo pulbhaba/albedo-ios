@@ -300,7 +300,7 @@ private struct AdminUserRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text(verbatim: String(localized: "Manage \(user.username)")))
+        .accessibilityHint(Text(verbatim: String(localized: "Manage \(user.username)", locale: .app)))
         .accessibilityIdentifier("admin.user.\(user.username)")
     }
 }

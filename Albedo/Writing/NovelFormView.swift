@@ -5,13 +5,13 @@ extension NovelFieldError {
     var text: String {
         switch self {
         case .titleRequired: String(localized: "Enter a title.")
-        case .tooLong(let max): String(localized: "Use \(max) characters or fewer.")
+        case .tooLong(let max): String(localized: "Use \(max) characters or fewer.", locale: .app)
         case .invalidURL: String(localized: "Use a full image address starting with http:// or https://.")
-        case .tooManyGenres(let max): String(localized: "Choose up to \(max) genres.")
-        case .tooManyTags(let max): String(localized: "Use up to \(max) tags.")
-        case .tagTooLong(let max): String(localized: "Each tag must be \(max) characters or fewer.")
+        case .tooManyGenres(let max): String(localized: "Choose up to \(max) genres.", locale: .app)
+        case .tooManyTags(let max): String(localized: "Use up to \(max) tags.", locale: .app)
+        case .tagTooLong(let max): String(localized: "Each tag must be \(max) characters or fewer.", locale: .app)
         case .isbnTaken: String(localized: "Another novel already uses this ISBN.")
-        case .server(let message): message.isEmpty ? String(localized: "Check this field.") : message
+        case .refused: String(localized: "This value was not accepted. Check it and try again.")
         }
     }
 }
@@ -98,7 +98,7 @@ struct NovelFormView<Extra: View>: View {
             DisclosureGroup(isExpanded: $showsMore) {
                 field(.isbn, label: "ISBN",
                       hint: String(localized: "Only if the novel also has a print or ebook edition.")) {
-                    TextField(text: binding(\.isbn, .isbn)) { Text(verbatim: "ISBN") }
+                    TextField(text: binding(\.isbn, .isbn)) { Text("ISBN") }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .boxed(error: state.errors[.isbn] != nil)
@@ -148,11 +148,11 @@ struct NovelFormView<Extra: View>: View {
     }
 
     private var synopsisCount: String {
-        String(localized: "\(state.form.synopsis.unicodeScalars.count) of \(NovelForm.maxSynopsisLength)")
+        String(localized: "\(state.form.synopsis.unicodeScalars.count) of \(NovelForm.maxSynopsisLength)", locale: .app)
     }
 
     @ViewBuilder private var genreField: some View {
-        field(.genres, label: String(localized: "Genres (up to \(NovelForm.maxGenres))")) {
+        field(.genres, label: String(localized: "Genres (up to \(NovelForm.maxGenres))", locale: .app)) {
             switch genres.phase {
             case .loading:
                 ProgressView().accessibilityLabel(Text("Loading genres…"))
@@ -188,7 +188,8 @@ struct NovelFormView<Extra: View>: View {
 
     private var tagField: some View {
         let full = state.form.tags.count >= NovelForm.maxTags
-        return field(.tags, label: String(localized: "Tags (\(state.form.tags.count) of \(NovelForm.maxTags))"),
+        return field(.tags, label: String(localized: "Tags (\(state.form.tags.count) of \(NovelForm.maxTags))",
+            locale: .app),
                      hint: String(localized: "Readers can search by tag. Separate tags with Return or a comma.")) {
             VStack(alignment: .leading, spacing: 8) {
                 if !state.form.tags.isEmpty {
@@ -204,7 +205,9 @@ struct NovelFormView<Extra: View>: View {
                     }
                 }
                 TextField(text: $state.tagInput) {
-                    Text(full ? "Tag limit reached" : "Type a tag and press Return")
+                    Text(full
+                         ? String(localized: "Tag limit reached")
+                         : String(localized: "Type a tag and press Return"))
                 }
                 .disabled(full)
                 .focused($tagFocused)

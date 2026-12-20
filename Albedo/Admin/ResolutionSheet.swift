@@ -66,19 +66,19 @@ struct ResolutionSheet: View {
 
     private var title: String {
         resolution.approve
-            ? String(localized: "Approve \(username) as a writer?")
-            : String(localized: "Reject the request from \(username)?")
+            ? String(localized: "Approve \(username) as a writer?", locale: .app)
+            : String(localized: "Reject the request from \(username)?", locale: .app)
     }
 
     @ViewBuilder private var reasonFooter: some View {
         let length = AdminRules.length(AdminRules.trimmed(resolution.reason))
         let limit = AdminRules.maxResolutionReason
         if resolution.reasonTooLong {
-            Text(verbatim: String(localized: "Keep the reason to \(limit) characters or fewer."))
+            Text(verbatim: String(localized: "Keep the reason to \(limit) characters or fewer.", locale: .app))
                 .foregroundStyle(Color.Theme.error)
         } else {
-            Text(verbatim: "\(length.formatted()) / \(limit.formatted())")
-                .accessibilityLabel(Text(verbatim: String(localized: "\(length) of \(limit) characters")))
+            Text(verbatim: "\(length.formatted(.number.locale(.app))) / \(limit.formatted(.number.locale(.app)))")
+                .accessibilityLabel(Text(verbatim: String(localized: "\(length) of \(limit) characters", locale: .app)))
         }
     }
 }

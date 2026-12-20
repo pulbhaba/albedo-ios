@@ -35,9 +35,9 @@ struct RestoreCopyNotice: View {
     }
 
     private var description: String {
-        let time = copy.storedAt.formatted(date: .abbreviated, time: .shortened)
+        let time = copy.storedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: .app))
         let words = WriterFormat.words(WordCount.count(copy.body))
-        var text = String(localized: "A copy from \(time) (\(words)) was not saved to the server.")
+        var text = String(localized: "A copy from \(time) (\(words)) was not saved to the server.", locale: .app)
         if let base = copy.baseUpdatedAt, let serverUpdatedAt, base != serverUpdatedAt {
             text += " " + String(localized: "The chapter was also saved elsewhere after that copy was made.")
         }

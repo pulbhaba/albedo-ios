@@ -17,8 +17,8 @@ public enum NovelFieldError: Equatable, Sendable {
     case tagTooLong(max: Int)
     /// `409`: another novel has this ISBN.
     case isbnTaken
-    /// The service's own message for a `400` naming the field.
-    case server(String)
+    /// The service refused the field (`400` naming it); its message is not shown.
+    case refused
 }
 
 /// A JSON value in a request body built field by field.
@@ -229,14 +229,13 @@ public enum NovelFormFailure: Equatable, Sendable {
     case field(NovelFormField, NovelFieldError)
     case general(ContentError)
 
-    /// `400` with a `field` of the form goes under that field with the
-    /// service's message; `409` is the ISBN used by another novel.
+    /// `400` with a `field` of the form goes under that field; `409` is the
+    /// ISBN used by another novel. The service's message is never shown.
     public init(_ failure: ManuscriptRequestError) {
         switch failure.error.statusCode {
         case 400:
             if let name = failure.field, let field = NovelFormField(rawValue: name) {
-                let message = failure.error.serverMessage
-                self = .field(field, message.isEmpty ? .server("") : .server(message))
+                self = .field(field, .refused)
                 return
             }
         case 409:

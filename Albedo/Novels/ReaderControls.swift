@@ -170,7 +170,7 @@ struct ReaderSettingsSheet: View {
                         }
                         .disabled(!settings.canDecreaseFontSize)
                         Spacer()
-                        Text(verbatim: "\(settings.fontSize) pt").monospacedDigit()
+                        Text("\(settings.fontSize) pt").monospacedDigit()
                         Spacer()
                         Button {
                             settings = settings.steppingFontSize(1)

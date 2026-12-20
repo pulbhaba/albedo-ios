@@ -68,20 +68,27 @@ extension Manuscript {
 enum WriterFormat {
     /// "3 published chapters · 1 draft".
     static func counts(published: Int, drafts: Int) -> String {
-        String(localized: "\(published) published chapters") + " · " + String(localized: "\(drafts) drafts")
+        let chapters = String(localized: "\(published) published chapters", locale: .app)
+        return chapters + " · " + String(localized: "\(drafts) drafts", locale: .app)
     }
 
     static func words(_ count: Int) -> String {
-        String(localized: "\(count) words")
+        String(localized: "\(count) words", locale: .app)
     }
 
     /// A date and time in the user's locale, or `nil` without a valid time.
     static func dateTime(_ value: String?) -> String? {
-        ServiceTime.parse(value).map { $0.formatted(date: .abbreviated, time: .shortened) }
+        ServiceTime.parse(value).map { style($0, date: .abbreviated, time: .shortened) }
     }
 
     static func date(_ value: String?) -> String? {
-        ServiceTime.parse(value).map { $0.formatted(date: .abbreviated, time: .omitted) }
+        ServiceTime.parse(value).map { style($0, date: .abbreviated, time: .omitted) }
+    }
+
+    /// A date in the app's language (not the device's, when the app does not have it).
+    static func style(_ date: Date, date dateStyle: Date.FormatStyle.DateStyle,
+                      time: Date.FormatStyle.TimeStyle) -> String {
+        date.formatted(Date.FormatStyle(date: dateStyle, time: time, locale: .app))
     }
 
     /// "120 words · Updated 2 hours ago · Published 3 Dec 2026".
@@ -89,7 +96,7 @@ enum WriterFormat {
         var parts = [words(chapter.wordCount)]
         if let updated = NovelFormat.updated(chapter.updatedAt) { parts.append(updated) }
         if let published = date(chapter.publishedAt) {
-            parts.append(String(localized: "Published \(published)"))
+            parts.append(String(localized: "Published \(published)", locale: .app))
         }
         return parts.joined(separator: " · ")
     }
@@ -170,7 +177,7 @@ struct TakedownNoticeView: View {
                     .foregroundStyle(Color.Theme.textPrimary)
             }
             if let time = WriterFormat.dateTime(moderation.takenDownAt) {
-                Text(verbatim: String(localized: "Taken down \(time)"))
+                Text(verbatim: String(localized: "Taken down \(time)", locale: .app))
                     .font(.caption)
                     .foregroundStyle(Color.Theme.textSecondary)
             }

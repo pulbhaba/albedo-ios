@@ -141,15 +141,15 @@ struct LibraryRowView: View {
             .disabled(isOpening)
             // Each row has the same buttons: VoiceOver names the novel.
             .accessibilityLabel(Text(verbatim: reading.continueChapterId == nil
-                ? String(localized: "Start reading “\(novel.title)”")
-                : String(localized: "Continue reading “\(novel.title)”")))
+                ? String(localized: "Start reading “\(novel.title)”", locale: .app)
+                : String(localized: "Continue reading “\(novel.title)”", locale: .app)))
             .accessibilityIdentifier("library.read.\(novel.id)")
             Button(role: .destructive, action: remove) {
                 Text("Remove from library")
             }
             .buttonStyle(CompactButtonStyle(prominent: false))
             .disabled(!canRemove)
-            .accessibilityLabel(Text(verbatim: String(localized: "Remove “\(novel.title)” from library")))
+            .accessibilityLabel(Text(verbatim: String(localized: "Remove “\(novel.title)” from library", locale: .app)))
             .accessibilityIdentifier("library.remove.\(novel.id)")
         }
         // Both buttons as tall as the taller one.
@@ -191,23 +191,24 @@ enum LibraryFormat {
         guard reading.continueChapterId != nil else { return String(localized: "Not started") }
         guard let number = reading.chapterNumber else { return String(localized: "Started reading") }
         if reading.totalChapters > 0 {
-            return String(localized: "Read up to chapter \(number) of \(reading.totalChapters)")
+            return String(localized: "Read up to chapter \(number) of \(reading.totalChapters)", locale: .app)
         }
-        return String(localized: "Read up to chapter \(number)")
+        return String(localized: "Read up to chapter \(number)", locale: .app)
     }
 
     /// "2 unread chapters".
     static func unread(_ count: Int) -> String {
-        String(localized: "\(count) unread chapters")
+        String(localized: "\(count) unread chapters", locale: .app)
     }
 
     /// "Latest: Chapter 12 · The Storm · 3 days ago".
     static func latest(_ chapter: LatestChapter, now: Date = Date()) -> String {
-        var parts = [String(localized: "Latest: Chapter \(chapter.number)")]
+        var parts = [String(localized: "Latest: Chapter \(chapter.number)", locale: .app)]
         let title = chapter.title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !title.isEmpty { parts.append(title) }
         if let date = ServiceTime.parse(chapter.publishedAt) {
             let formatter = RelativeDateTimeFormatter()
+            formatter.locale = .app
             formatter.unitsStyle = .full
             // "now" and "yesterday" rather than "in 0 seconds".
             formatter.dateTimeStyle = .named

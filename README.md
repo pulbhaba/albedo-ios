@@ -7,7 +7,8 @@ requests, and administration.
 
 > Status: sign-in, session, account, writer requests, the catalog, novel
 > pages, the reader, reading progress, the library, writing, and the Admin
-> area (users, writer requests, novel moderation and genres) work.
+> area (users, writer requests, novel moderation and genres) work, in English
+> and Sinhala.
 
 ## Stack
 
@@ -305,11 +306,11 @@ another author's novel is `404`).
 
 | Settings | New novel | Novel page (Sinhala) |
 | --- | --- | --- |
-| ![Settings](docs/screenshots/novel-settings.png) | ![New novel](docs/screenshots/new-novel.png) | ![Sinhala](docs/screenshots/novel-dashboard-si.png) |
+| ![Settings](docs/screenshots/novel-settings.png) | ![New novel](docs/screenshots/new-novel.png) | ![Sinhala](docs/screenshots/si/novel-dashboard.png) |
 
 | Chapter editor | Restore unsaved text | Taken down | Editor (Sinhala) |
 | --- | --- | --- | --- |
-| ![Editor](docs/screenshots/chapter-editor.png) | ![Restore](docs/screenshots/editor-restore.png) | ![Taken down](docs/screenshots/editor-taken-down.png) | ![Sinhala](docs/screenshots/chapter-editor-si.png) |
+| ![Editor](docs/screenshots/chapter-editor.png) | ![Restore](docs/screenshots/editor-restore.png) | ![Taken down](docs/screenshots/editor-taken-down.png) | ![Sinhala](docs/screenshots/si/chapter-editor.png) |
 
 ## Administration
 
@@ -362,7 +363,7 @@ of pending writer requests.
 
 | Admin home | Users | Users (Sinhala) |
 | --- | --- | --- |
-| ![Admin home](docs/screenshots/admin-home.png) | ![Users](docs/screenshots/admin-users.png) | ![Users in Sinhala](docs/screenshots/admin-users-si.png) |
+| ![Admin home](docs/screenshots/admin-home.png) | ![Users](docs/screenshots/admin-users.png) | ![Users in Sinhala](docs/screenshots/si/admin-users.png) |
 
 | Account | Confirm disable | Last administrator |
 | --- | --- | --- |
@@ -378,7 +379,7 @@ of pending writer requests.
 
 | Take down | Chapter | Novel (Sinhala) |
 | --- | --- | --- |
-| ![Take down](docs/screenshots/admin-novel-takedown.png) | ![Chapter](docs/screenshots/admin-chapter.png) | ![Novel in Sinhala](docs/screenshots/admin-novel-si.png) |
+| ![Take down](docs/screenshots/admin-novel-takedown.png) | ![Chapter](docs/screenshots/admin-chapter.png) | ![Novel in Sinhala](docs/screenshots/si/admin-novel.png) |
 
 | Genres | Retire a genre | No novels |
 | --- | --- | --- |
@@ -398,11 +399,11 @@ iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`)
 
 | Sepia theme | Novel page (Sinhala) |
 | --- | --- |
-| ![Sepia](docs/screenshots/reader-sepia.png) | ![Sinhala](docs/screenshots/novel-page-si.png) |
+| ![Sepia](docs/screenshots/reader-sepia.png) | ![Sinhala](docs/screenshots/si/novel-page.png) |
 
 | Library | Empty library | Library error | Library (Sinhala) |
 | --- | --- | --- | --- |
-| ![Library](docs/screenshots/library.png) | ![Empty library](docs/screenshots/library-empty.png) | ![Library error](docs/screenshots/library-error.png) | ![Library in Sinhala](docs/screenshots/library-si.png) |
+| ![Library](docs/screenshots/library.png) | ![Empty library](docs/screenshots/library-empty.png) | ![Library error](docs/screenshots/library-error.png) | ![Library in Sinhala](docs/screenshots/si/library.png) |
 
 ### Debug fixtures
 
@@ -426,6 +427,44 @@ Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`
 responses. CI uses
 them to take the simulator screenshots in the `albedo-ios-screenshots`
 artifact. Release builds do not contain the fixtures.
+
+## Languages
+
+The app is in English and Sinhala (`Albedo/Resources/Localizable.xcstrings`,
+plural variations for counts). It follows the device language, or the
+language chosen for the app in Settings › Apps › Albedo › Language
+(`CFBundleLocalizations` lists `en` and `si`; `UIPrefersShowingLanguageSettings`
+shows the choice). Any other language gets English.
+
+- Numbers and dates use the app's language with the device region
+  (`AlbedoKit.AppLanguage`, `Locale.app`), so a French device shows English
+  text with English dates and numbers, not French ones.
+- The services' own messages are never shown: refusals and errors are mapped
+  to the app's messages by status and field.
+- Sinhala terms match the Android and web apps: ඇතුළු වන්න (sign in),
+  ඇතුළත් කරන්න (enter a value), කතෘ නාමය (pen name), කතෘ (author),
+  ලේඛකයින් (writers), පාඨකයන් (readers), සෙවුම් පාඨ (search text),
+  පළ කරන්න (publish).
+- `StringCatalogTests` (AlbedoKit tests) fail on a key missing in either
+  language, mismatched placeholders, incomplete plurals, avoided spellings,
+  "book" or "manuscript" in English, a localized literal in the sources
+  without a catalog entry, English in `Text(verbatim:)`, and an English
+  sentence passed as a shown `String` argument (`title:`, `message:`,
+  `label:`, `text:`, `detail:`, `hint:`, `prompt:`, `placeholder:`).
+- CI takes every screenshot again in Sinhala (`-AppleLanguages "(si)"`);
+  they are under `docs/screenshots/si/`.
+
+| Catalog | Novel page | Reader |
+| --- | --- | --- |
+| ![Catalog](docs/screenshots/si/catalog.png) | ![Novel page](docs/screenshots/si/novel-page.png) | ![Reader](docs/screenshots/si/reader.png) |
+
+| Library | My novels | Chapter editor |
+| --- | --- | --- |
+| ![Library](docs/screenshots/si/library.png) | ![My novels](docs/screenshots/si/writer-novels.png) | ![Editor](docs/screenshots/si/chapter-editor.png) |
+
+| Account | Admin users | Genres |
+| --- | --- | --- |
+| ![Account](docs/screenshots/si/account.png) | ![Users](docs/screenshots/si/admin-users.png) | ![Genres](docs/screenshots/si/admin-genres.png) |
 
 ## Backend services
 

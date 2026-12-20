@@ -117,12 +117,12 @@ extension ContentError {
 enum AdminFormat {
     /// A date and time in the user's locale, or `nil` without a valid time.
     static func dateTime(_ value: String?) -> String? {
-        ServiceTime.parse(value).map { $0.formatted(date: .abbreviated, time: .shortened) }
+        ServiceTime.parse(value).map { WriterFormat.style($0, date: .abbreviated, time: .shortened) }
     }
 
     /// "Showing 20 of 42".
     static func showing(_ shown: Int, of total: Int) -> String {
-        String(localized: "Showing \(shown) of \(total)")
+        String(localized: "Showing \(shown) of \(total)", locale: .app)
     }
 }
 
@@ -168,7 +168,7 @@ struct AdminSectionRow: View {
                         .font(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                     if let pending, pending > 0 {
-                        BadgeView(text: pending.formatted(), color: Color.Theme.warning)
+                        BadgeView(text: pending.formatted(.number.locale(.app)), color: Color.Theme.warning)
                     }
                 }
                 Text(verbatim: detail)

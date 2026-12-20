@@ -66,7 +66,8 @@ struct BecomeWriterView: View {
             NoticeView(
                 tone: .warning,
                 title: String(localized: "Your last request was declined"),
-                message: reason.map { String(localized: "Reason: \($0)") + "\n" + Self.sendAgain } ?? Self.sendAgain
+                message: reason.map { String(localized: "Reason: \($0)", locale: .app) + "\n" + Self.sendAgain }
+                    ?? Self.sendAgain
             )
         case .none:
             EmptyView()
@@ -126,8 +127,11 @@ struct BecomeWriterView: View {
             state = .pending
             message = (String(localized: "Request sent. An administrator will review it."), false)
         } catch {
-            let server = error.serverMessage
-            message = (server.isEmpty ? String(localized: "Could not request writer access.") : server, true)
+            // The service's text is never shown: a `400` means a request is pending or the role is held.
+            let text = error.statusCode == 400
+                ? String(localized: "You already have a pending request or writer access. Refresh to see it.")
+                : String(localized: "Could not request writer access.")
+            message = (text, true)
             await load()
         }
     }

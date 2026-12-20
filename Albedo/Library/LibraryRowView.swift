@@ -79,14 +79,30 @@ struct LibraryRowView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private var progressLine: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            Text(verbatim: LibraryFormat.place(reading))
-                .font(.caption)
-                .foregroundStyle(Color.Theme.textSecondary)
+    /// The place and the unread count on one line when they fit, else on two;
+    /// neither is cut short.
+    private var progressLine: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                placeText
+                unreadText
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                placeText
+                unreadText
+            }
+        }
+    }
+
+    private var placeText: some View {
+        Text(verbatim: LibraryFormat.place(reading))
+            .font(.caption)
+            .foregroundStyle(Color.Theme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var unreadText: some View {
+        Group {
             switch reading.state {
             case .notStarted:
                 EmptyView()
@@ -103,6 +119,7 @@ struct LibraryRowView: View {
                     .foregroundStyle(Color.Theme.success)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Actions
@@ -130,6 +147,8 @@ struct LibraryRowView: View {
             .disabled(!canRemove)
             .accessibilityIdentifier("library.remove.\(novel.id)")
         }
+        // Both buttons as tall as the taller one.
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -144,7 +163,7 @@ private struct CompactButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .foregroundStyle(Color.Theme.textPrimary)
             .background(
                 prominent
@@ -185,6 +204,8 @@ enum LibraryFormat {
         if let date = ServiceTime.parse(chapter.publishedAt) {
             let formatter = RelativeDateTimeFormatter()
             formatter.unitsStyle = .full
+            // "now" and "yesterday" rather than "in 0 seconds".
+            formatter.dateTimeStyle = .named
             parts.append(formatter.localizedString(for: min(date, now), relativeTo: now))
         }
         return parts.joined(separator: " · ")

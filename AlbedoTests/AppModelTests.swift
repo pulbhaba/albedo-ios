@@ -1,6 +1,7 @@
 @testable import Albedo
 import AlbedoKit
 import Foundation
+import Security
 import Testing
 
 /// Answers every request with `204` and no body.
@@ -63,7 +64,24 @@ struct AppModelTests {
 }
 
 struct KeychainTokenStoreTests {
-    @Test func keepsTokensInTheKeychain() throws {
+    /// Unsigned simulator builds (CI uses `CODE_SIGNING_ALLOWED=NO`) have no
+    /// keychain entitlement, and every Keychain call fails with
+    /// `errSecMissingEntitlement`; signed builds run the test.
+    static var keychainIsAvailable: Bool {
+        let probe = KeychainTokenStore(service: "org.akbo.albedo.novels.tests", account: "probe")
+        do {
+            try probe.save(StoredTokens(accessToken: "probe", refreshToken: nil, expiresAt: nil))
+            try probe.clear()
+            return true
+        } catch let error as KeychainTokenStore.KeychainError {
+            return error.status != errSecMissingEntitlement
+        } catch {
+            return true
+        }
+    }
+
+    @Test(.enabled(if: keychainIsAvailable, "The test host has no keychain entitlement"))
+    func keepsTokensInTheKeychain() throws {
         let store = KeychainTokenStore(service: "org.akbo.albedo.novels.tests", account: UUID().uuidString)
         defer { try? store.clear() }
         let expiry = Date(timeIntervalSince1970: 10)

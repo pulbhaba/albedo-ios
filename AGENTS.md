@@ -14,7 +14,14 @@
   generated project files.
 - Keep user-facing strings in the String Catalog with English and Sinhala.
 - Do not add dependencies without a clear need stated in the issue or PR.
-- Validation needs macOS (once scaffolded): `swift test --package-path
-  AlbedoKit`, `xcodebuild` build and test, `swiftlint`. On Linux, rely on CI
-  and say so in the handoff.
+- Keep `AlbedoKit` free of Apple-only frameworks (no SwiftUI, UIKit,
+  CryptoKit, Security or AuthenticationServices) so its tests run on Linux;
+  platform code lives in the app target behind small protocols.
+- Validation: `swift test --package-path AlbedoKit` and
+  `scripts/xtool.sh dev build --ipa` run on Linux and macOS. `swiftlint` and
+  the simulator `xcodebuild` build and test need macOS; on Linux, rely on the
+  macOS GitHub Actions workflow for those and say so in the handoff.
+- When adding Info.plist build settings, add them to `Config/*.xcconfig`;
+  `scripts/xtool.sh` substitutes every `$(NAME)` in
+  `Albedo/Support/Info-Debug.plist` from `Config/Debug.xcconfig`.
 - Include simulator screenshots for UI changes in pull requests.

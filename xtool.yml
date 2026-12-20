@@ -1,0 +1,6 @@
+version: 1
+bundleID: org.akbo.albedo.novels
+product: Albedo
+# Written by scripts/xtool.sh from Albedo/Support/Info-Debug.plist and Config/Debug.xcconfig,
+# because xtool does not expand $(BUILD_SETTING) references the way Xcode does.
+infoPath: build/xtool/Info.plist

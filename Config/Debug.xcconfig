@@ -1,0 +1,9 @@
+#include "Shared.xcconfig"
+
+// The local stack from albedo-infrastructure. The iOS simulator shares the
+// host network, so localhost reaches the published service ports.
+AUTH_BASE_URL = http:/$()/localhost:8080
+NOVELS_BASE_URL = http:/$()/localhost:8000
+
+// Optional, untracked overrides, such as the host's LAN address for a device.
+#include? "Overrides.xcconfig"

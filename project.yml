@@ -1,0 +1,72 @@
+# XcodeGen spec: `xcodegen generate` writes Albedo.xcodeproj, which is not committed.
+# The same sources also build as a Swift package with xtool (Package.swift, xtool.yml).
+name: Albedo
+options:
+  bundleIdPrefix: org.akbo.albedo
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  AlbedoKit:
+    path: AlbedoKit
+targets:
+  Albedo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Albedo
+        excludes:
+          - Support
+      # Listed for the project navigator; INFOPLIST_FILE points at them.
+      - path: Albedo/Support
+        buildPhase: none
+    dependencies:
+      - package: AlbedoKit
+    configFiles:
+      Debug: Config/Debug.xcconfig
+      Release: Config/Release.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.akbo.albedo.novels
+        PRODUCT_NAME: Albedo
+        # Xcode generates the standard keys and merges in the Info.plist below,
+        # which also feeds the xtool build.
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "6.0"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+      configs:
+        # Only the Debug Info.plist has the App Transport Security exception
+        # for plain HTTP to the local stack.
+        Debug:
+          INFOPLIST_FILE: Albedo/Support/Info-Debug.plist
+        Release:
+          INFOPLIST_FILE: Albedo/Support/Info.plist
+  AlbedoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - AlbedoTests
+    dependencies:
+      - target: Albedo
+      - package: AlbedoKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: org.akbo.albedo.novels.tests
+        SWIFT_VERSION: "6.0"
+schemes:
+  Albedo:
+    build:
+      targets:
+        Albedo: all
+        AlbedoTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - AlbedoTests
+    archive:
+      config: Release

@@ -1,0 +1,10 @@
+#include "Shared.xcconfig"
+
+// Placeholders: set the deployed HTTPS origins before shipping a release
+// build. Release builds have no App Transport Security exception, so plain
+// HTTP endpoints fail here.
+AUTH_BASE_URL = https:/$()/auth.albedo.invalid
+NOVELS_BASE_URL = https:/$()/novels.albedo.invalid
+
+// Optional, untracked overrides.
+#include? "Overrides.xcconfig"

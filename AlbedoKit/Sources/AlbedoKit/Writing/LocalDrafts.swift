@@ -21,9 +21,12 @@ public struct LocalDraft: Codable, Equatable, Sendable {
     }
 }
 
-/// Where a chapter's local copies live: one per account, novel and chapter,
-/// so another account on the device never sees them.
+/// Where a chapter's local copies live: one set per account, novel and
+/// chapter, so another account on the device never sees them.
 public struct DraftKey: Equatable, Hashable, Sendable {
+    /// Copies waiting for the writer's decision, and unreadable files kept aside.
+    static let slots = 4
+
     public let username: String
     public let novelId: String
     public let chapterId: String
@@ -36,21 +39,50 @@ public struct DraftKey: Equatable, Hashable, Sendable {
 
     /// The copy written while typing.
     var primary: String { "\(username)\n\(novelId)\n\(chapterId)" }
-    /// An older copy offered for restoring, kept apart so new typing cannot overwrite it.
-    var offered: String { primary + "\noffered" }
+    /// Copies offered for restoring, newest first, kept apart so new typing cannot overwrite them.
+    func offered(_ index: Int) -> String { primary + "\noffered\(index)" }
+    /// Files that could not be read, kept (never deleted by the editor) so a later attempt can open them.
+    func unreadable(_ index: Int) -> String { primary + "\nunreadable\(index)" }
+
+    var offeredSlots: [String] { (0..<Self.slots).map(offered) }
+    var unreadableSlots: [String] { (0..<Self.slots).map(unreadable) }
+    var allSlots: [String] { [primary] + offeredSlots + unreadableSlots }
 }
 
-/// Stores local copies. Failures are ignored: the editor keeps the text in memory.
+/// The result of reading one stored copy.
+public enum DraftRead: Equatable, Sendable {
+    case missing
+    case copy(LocalDraft)
+    /// The file exists but could not be read or decoded (for example while
+    /// the device is locked, or after a format change). It is kept.
+    case unreadable
+}
+
+/// Stores local copies. A failed write leaves the text in memory.
 public protocol DraftStore: Sendable {
-    func load(_ name: String) -> LocalDraft?
-    func save(_ draft: LocalDraft, as name: String)
+    func read(_ name: String) -> DraftRead
+    /// `true` when the copy was written.
+    @discardableResult func save(_ draft: LocalDraft, as name: String) -> Bool
     func remove(_ name: String)
+    /// Renames a stored file without reading it; `true` on success.
+    @discardableResult func move(_ name: String, to target: String) -> Bool
 }
 
 extension DraftStore {
+    /// The copy, or `nil` when it is missing or unreadable.
+    public func load(_ name: String) -> LocalDraft? {
+        if case .copy(let draft) = read(name) { return draft }
+        return nil
+    }
+
     /// Stores `draft` as the chapter's unsaved copy (Debug fixtures).
     public func saveCopy(_ draft: LocalDraft, for key: DraftKey) {
         save(draft, as: key.primary)
+    }
+
+    /// Removes every copy of a chapter that no longer exists (deleted, or `404`).
+    public func removeCopies(for key: DraftKey) {
+        key.allSlots.forEach(remove)
     }
 }
 
@@ -78,17 +110,21 @@ public struct FileDraftStore: DraftStore {
         return directory.appendingPathComponent(hex + ".json")
     }
 
-    public func load(_ name: String) -> LocalDraft? {
-        guard let data = try? Data(contentsOf: url(name)) else { return nil }
+    public func read(_ name: String) -> DraftRead {
+        let file = url(name)
+        guard FileManager.default.fileExists(atPath: file.path) else { return .missing }
+        guard let data = try? Data(contentsOf: file) else { return .unreadable }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(LocalDraft.self, from: data)
+        guard let draft = try? decoder.decode(LocalDraft.self, from: data) else { return .unreadable }
+        return .copy(draft)
     }
 
-    public func save(_ draft: LocalDraft, as name: String) {
+    @discardableResult
+    public func save(_ draft: LocalDraft, as name: String) -> Bool {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(draft) else { return }
+        guard let data = try? encoder.encode(draft) else { return false }
         do {
             try prepareDirectory()
             #if canImport(Darwin)
@@ -96,13 +132,22 @@ public struct FileDraftStore: DraftStore {
             #else
             try data.write(to: url(name), options: .atomic)
             #endif
+            return true
         } catch {
             // Storage full or unavailable: the text stays in memory.
+            return false
         }
     }
 
     public func remove(_ name: String) {
         try? FileManager.default.removeItem(at: url(name))
+    }
+
+    @discardableResult
+    public func move(_ name: String, to target: String) -> Bool {
+        let destination = url(target)
+        try? FileManager.default.removeItem(at: destination)
+        return (try? FileManager.default.moveItem(at: url(name), to: destination)) != nil
     }
 
     private func prepareDirectory() throws {
@@ -120,20 +165,36 @@ public struct FileDraftStore: DraftStore {
 /// An in-memory store for tests and previews.
 public final class MemoryDraftStore: DraftStore, @unchecked Sendable {
     private let lock = NSLock()
-    private var drafts: [String: LocalDraft] = [:]
+    private var drafts: [String: DraftRead] = [:]
 
     public init() {}
 
-    public func load(_ name: String) -> LocalDraft? {
-        lock.withLock { drafts[name] }
+    public func read(_ name: String) -> DraftRead {
+        lock.withLock { drafts[name] ?? .missing }
     }
 
-    public func save(_ draft: LocalDraft, as name: String) {
-        lock.withLock { drafts[name] = draft }
+    @discardableResult
+    public func save(_ draft: LocalDraft, as name: String) -> Bool {
+        lock.withLock { drafts[name] = .copy(draft) }
+        return true
     }
 
     public func remove(_ name: String) {
         _ = lock.withLock { drafts.removeValue(forKey: name) }
+    }
+
+    @discardableResult
+    public func move(_ name: String, to target: String) -> Bool {
+        lock.withLock {
+            guard let value = drafts.removeValue(forKey: name) else { return false }
+            drafts[target] = value
+            return true
+        }
+    }
+
+    /// Puts a file that cannot be read under `name` (tests).
+    public func storeUnreadable(as name: String) {
+        lock.withLock { drafts[name] = .unreadable }
     }
 
     public var count: Int {

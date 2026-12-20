@@ -163,3 +163,42 @@ public enum CoverUploadFailure: Equatable, Sendable {
         }
     }
 }
+
+/// How a picked photo that does not fit the limits is made to fit: scaled
+/// down (never up) to a long edge of 1600 px, the size the service stores
+/// covers at, and saved as JPEG at the first quality that is under 2 MiB.
+public enum CoverSizing {
+    public static let maxLongEdge = 1600
+    public static let qualities: [Double] = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35]
+
+    /// Whether the picked file should be converted rather than refused: an
+    /// image type the service does not take (such as HEIC), too many bytes,
+    /// too many pixels, or a header this check cannot read. Empty files and
+    /// images too small to be a cover are refused as they are.
+    public static func shouldConvert(_ problem: CoverProblem) -> Bool {
+        switch problem {
+        case .unsupportedType, .tooLarge, .tooBig, .unreadable: true
+        case .empty, .tooSmall: false
+        }
+    }
+
+    /// The size after scaling the long edge down to `maxLongEdge`, keeping the shape.
+    public static func targetSize(
+        width: Int,
+        height: Int,
+        maxLongEdge: Int = maxLongEdge
+    ) -> (width: Int, height: Int) {
+        let longEdge = max(width, height)
+        guard longEdge > maxLongEdge, longEdge > 0 else { return (width, height) }
+        let scale = Double(maxLongEdge) / Double(longEdge)
+        return (max(1, Int((Double(width) * scale).rounded())), max(1, Int((Double(height) * scale).rounded())))
+    }
+
+    /// The first encoding of `encode(quality)` that fits the byte limit, or `nil`.
+    public static func firstFitting(_ encode: (Double) -> Data?) -> Data? {
+        for quality in qualities {
+            if let data = encode(quality), !data.isEmpty, data.count <= CoverValidation.maxBytes { return data }
+        }
+        return nil
+    }
+}

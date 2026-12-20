@@ -23,6 +23,8 @@ public final class ChapterSaver {
     public typealias Sleep = @Sendable (TimeInterval) async throws -> Void
 
     public static let autosaveDelay: TimeInterval = 2
+    /// The service accepts titles up to 255 characters (Unicode scalars).
+    public static let maxTitleLength = 255
     public static let localCopyDelay: TimeInterval = 0.4
 
     public private(set) var state = AutosaveState() {
@@ -35,12 +37,15 @@ public final class ChapterSaver {
     public var onState: ((AutosaveState) -> Void)?
     public var onSaved: ((ChapterDraft) -> Void)?
     public var onConflict: (() -> Void)?
+    /// The service's message for a refused title (`400 field: title`); body
+    /// saves go on without it until the writer edits the title.
+    public private(set) var titleError: String?
 
     private let send: Send
     private let sleep: Sleep
-    private let now: @Sendable () -> Date
-    private let store: (any DraftStore)?
-    private let key: DraftKey
+    let now: @Sendable () -> Date
+    let store: (any DraftStore)?
+    let key: DraftKey
     private let autosaveDelay: TimeInterval
     private let localCopyDelay: TimeInterval
 
@@ -54,7 +59,16 @@ public final class ChapterSaver {
     private var generation = 0
     private var timer: Task<Void, Never>?
     private var timerID = 0
-    private var localTimer: Task<Void, Never>?
+    var localTimer: Task<Void, Never>?
+    /// The service version a restored copy was based on: its next save is
+    /// checked against it, so newer text elsewhere answers `409`.
+    var restoreBase: String?
+    /// A title the service refused; not sent again until the writer changes it.
+    private var rejectedTitle: String?
+    /// When the next offline retry is due.
+    private var retryAt: Date?
+    /// Whether the body differs from the saved one, worked out once per edit.
+    private var bodyDiffers = false
 
     public init(
         draft: ChapterDraft,
@@ -79,11 +93,26 @@ public final class ChapterSaver {
 
     // MARK: Text state
 
-    public var bodyChanged: Bool { text.body != saved.body }
+    public var bodyChanged: Bool { bodyDiffers }
 
     public var titlePending: Bool {
-        let title = text.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = trimmedTitle
         return !title.isEmpty && title != saved.title
+    }
+
+    private var trimmedTitle: String {
+        text.title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The `baseUpdatedAt` of the next save.
+    var conflictBase: String { restoreBase ?? saved.updatedAt }
+
+    /// A title cut to the service limit.
+    public static func limitedTitle(_ title: String) -> String {
+        guard title.unicodeScalars.count > maxTitleLength else { return title }
+        var scalars = String.UnicodeScalarView()
+        scalars.append(contentsOf: title.unicodeScalars.prefix(maxTitleLength))
+        return String(scalars)
     }
 
     public var hasChanges: Bool { bodyChanged || titlePending }
@@ -97,7 +126,14 @@ public final class ChapterSaver {
 
     /// The writer changed the text.
     public func edit(_ text: EditorText) {
-        self.text = text
+        let titleChanged = text.title != self.text.title
+        let bodyEdited = text.body != self.text.body
+        self.text = EditorText(title: Self.limitedTitle(text.title), body: text.body)
+        if bodyEdited { bodyDiffers = self.text.body != saved.body }
+        if titleChanged, rejectedTitle != nil, trimmedTitle != rejectedTitle {
+            rejectedTitle = nil
+            titleError = nil
+        }
         if hasChanges {
             state.apply(.edit)
         } else if state.status == .idle || state.status == .saved {
@@ -105,8 +141,24 @@ public final class ChapterSaver {
         }
         scheduleLocalCopy()
         if state.status != .conflict || overwriting {
-            schedule(autosaveDelay)
+            schedule(nextSaveDelay)
         }
+    }
+
+    /// While offline, typing does not bring the next retry forward.
+    private var nextSaveDelay: TimeInterval {
+        guard state.status == .offline, let retryAt else { return autosaveDelay }
+        return max(autosaveDelay, retryAt.timeIntervalSince(now()))
+    }
+
+    /// Puts a stored copy back in the editor. Its first save is checked
+    /// against the version the copy was based on, so if the chapter was
+    /// saved elsewhere since, the writer sees the conflict instead of the
+    /// newer text being replaced.
+    public func restore(_ copy: LocalDraft) {
+        if let base = copy.baseUpdatedAt, !base.isEmpty { restoreBase = base }
+        let title = copy.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? text.title : copy.title
+        edit(EditorText(title: title, body: copy.body))
     }
 
     /// Replaces the baseline and the text with a draft from the service (load, "Load the saved version").
@@ -115,9 +167,14 @@ public final class ChapterSaver {
         generation += 1
         saved = SavedText(draft)
         text = EditorText(title: draft.title, body: draft.body)
+        bodyDiffers = false
         overwriting = false
         wantTitle = false
         again = false
+        restoreBase = nil
+        rejectedTitle = nil
+        titleError = nil
+        retryAt = nil
         state = AutosaveState()
         persistLocal()
     }
@@ -180,6 +237,7 @@ public final class ChapterSaver {
         let result = try await action()
         if let stamp = updatedAt(result), !stamp.isEmpty {
             saved.updatedAt = stamp
+            restoreBase = nil
         }
         return result
     }
@@ -207,18 +265,21 @@ public final class ChapterSaver {
     private func saveOnce() async -> Bool {
         if state.status == .conflict, !overwriting { return false }
         let current = text
-        let sendTitle = titlePending && (wantTitle || overwriting || titleReady)
-        guard current.body != saved.body || sendTitle else { return true }
+        let sendTitle = titlePending && trimmedTitle != rejectedTitle && (wantTitle || overwriting || titleReady)
+        guard bodyDiffers || sendTitle else { return true }
         let started = generation
         let overwrite = overwriting
-        let title = sendTitle ? current.title.trimmingCharacters(in: .whitespacesAndNewlines) : nil
+        let title = sendTitle ? trimmedTitle : nil
         state.apply(.start)
         do {
             let result = try await send(ChapterSaveInput(
-                body: current.body, title: title, baseUpdatedAt: overwrite ? nil : saved.updatedAt
+                body: current.body, title: title, baseUpdatedAt: overwrite ? nil : conflictBase
             ))
             guard started == generation else { return false }
             saved = SavedText(result)
+            bodyDiffers = text.body != saved.body
+            restoreBase = nil
+            retryAt = nil
             overwriting = false
             if title != nil { wantTitle = false }
             state.apply(.saved(now()))
@@ -233,10 +294,26 @@ public final class ChapterSaver {
             return true
         } catch {
             guard started == generation else { return false }
+            if let title, titleRefused(error, title: title) {
+                // Keep saving the body without the refused title.
+                again = true
+                return true
+            }
             persistLocal()
             failed(error, overwrite: overwrite)
             return false
         }
+    }
+
+    /// A `400` naming `title`: remember the title and its message.
+    private func titleRefused(_ error: any Error, title: String) -> Bool {
+        guard let failure = error as? ManuscriptRequestError, failure.error.statusCode == 400,
+              failure.field == "title"
+        else { return false }
+        rejectedTitle = title
+        titleError = failure.error.serverMessage
+        state.apply(.error(ContentError(failure.error)))
+        return true
     }
 
     private func failed(_ error: any Error, overwrite: Bool) {
@@ -249,7 +326,9 @@ public final class ChapterSaver {
             // Offline, or a conflict while overwriting (another save slipped
             // in): keep the choice and try again.
             state.apply(.offline)
-            schedule(AutosaveState.retryDelay(attempts: state.attempts))
+            let delay = AutosaveState.retryDelay(attempts: state.attempts)
+            retryAt = now().addingTimeInterval(delay)
+            schedule(delay)
         case .error(let error):
             state.apply(.error(error))
         }
@@ -257,52 +336,9 @@ public final class ChapterSaver {
 }
 
 extension ChapterSaver {
-    // MARK: Local copies
-
-    /// Copies unsaved text to the device, or clears the copy when nothing is unsaved.
-    public func persistLocal() {
-        localTimer?.cancel()
-        localTimer = nil
-        guard let store else { return }
-        if hasChanges {
-            store.save(LocalDraft(title: text.title, body: text.body, baseUpdatedAt: saved.updatedAt,
-                                  storedAt: now()), as: key.primary)
-        } else {
-            store.remove(key.primary)
-        }
-    }
-
-    /// The copy to offer when the chapter opens: the newest stored copy that
-    /// differs from the service draft, moved apart so new typing cannot overwrite it.
-    public func takeOfferedCopy() -> LocalDraft? {
-        guard let store else { return nil }
-        let server = EditorText(title: saved.title, body: saved.body)
-        let copy = [store.load(key.primary), store.load(key.offered)]
-            .compactMap { $0 }
-            .filter { $0.differs(from: server) }
-            .max { $0.storedAt < $1.storedAt }
-        store.remove(key.primary)
-        store.remove(key.offered)
-        if let copy { store.save(copy, as: key.offered) }
-        return copy
-    }
-
-    /// Keeps the current text as the offered copy (before loading the saved version).
-    public func offerCurrentText() -> LocalDraft? {
-        guard hasChanges, let store else { return nil }
-        let copy = LocalDraft(title: text.title, body: text.body, baseUpdatedAt: saved.updatedAt, storedAt: now())
-        store.save(copy, as: key.offered)
-        return copy
-    }
-
-    /// The writer restored or discarded the offered copy.
-    public func settleOfferedCopy() {
-        store?.remove(key.offered)
-    }
-
     // MARK: Timers
 
-    private func schedule(_ delay: TimeInterval) {
+    func schedule(_ delay: TimeInterval) {
         cancelTimer()
         let sleep = sleep
         let id = timerID
@@ -318,13 +354,13 @@ extension ChapterSaver {
         }
     }
 
-    private func cancelTimer() {
+    func cancelTimer() {
         timer?.cancel()
         timer = nil
         timerID += 1
     }
 
-    private func scheduleLocalCopy() {
+    func scheduleLocalCopy() {
         guard localTimer == nil else { return }
         let sleep = sleep
         let delay = localCopyDelay

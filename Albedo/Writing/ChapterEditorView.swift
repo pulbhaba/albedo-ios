@@ -120,11 +120,20 @@ struct ChapterEditorView: View {
             .focused($titleFocused)
             .submitLabel(.next)
             .accessibilityIdentifier("editor.title")
-            Text(editor.titleIsBlank
-                 ? "Enter a title. The previous title is kept until you do."
-                 : "Readers see title changes immediately, even before you publish.")
-                .font(.caption)
-                .foregroundStyle(editor.titleIsBlank ? Color.Theme.warning : Color.Theme.textSecondary)
+            if let error = editor.titleError {
+                Text(verbatim: error.isEmpty
+                     ? String(localized: "This title cannot be saved. Use 255 characters or fewer.")
+                     : error)
+                    .font(.caption)
+                    .foregroundStyle(Color.Theme.error)
+                    .accessibilityIdentifier("editor.titleError")
+            } else {
+                Text(editor.titleIsBlank
+                     ? "Enter a title. The previous title is kept until you do."
+                     : "Readers see title changes immediately, even before you publish.")
+                    .font(.caption)
+                    .foregroundStyle(editor.titleIsBlank ? Color.Theme.warning : Color.Theme.textSecondary)
+            }
             if let chapter = editor.chapter {
                 HStack(spacing: 8) {
                     BadgeView(text: chapter.state.label, color: chapter.state.color)
@@ -164,6 +173,15 @@ struct ChapterEditorView: View {
         if let copy = editor.offeredCopy {
             RestoreCopyNotice(copy: copy, serverUpdatedAt: editor.chapter?.updatedAt,
                               restore: editor.restoreOfferedCopy, discard: editor.discardOfferedCopy)
+        }
+        if editor.unreadableCopies > 0 {
+            HStack(alignment: .top) {
+                NoticeView(tone: .warning, message: String(localized: """
+                    A copy of unsaved text on this device could not be opened. It is kept; try again later.
+                    """))
+                Button("Try again", action: editor.retryUnreadableCopies).font(.footnote.weight(.semibold))
+            }
+            .accessibilityIdentifier("editor.unreadableCopy")
         }
         if let moderation = editor.novel?.moderation, editor.isTakenDown {
             TakedownNoticeView(moderation: moderation)
@@ -249,7 +267,9 @@ struct ChapterEditorView: View {
         let route = WriterRoute.chapter(novelId: editor.novelId, chapterId: editor.chapterId)
         if model.writerPath.last == route { model.writerPath.removeLast() }
     }
+}
 
+extension ChapterEditorView {
     // MARK: Text
 
     private var publishLabel: String {

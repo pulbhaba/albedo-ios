@@ -7,6 +7,7 @@ private actor FakeServer {
     enum Answer {
         case ok
         case fail(APIError)
+        case failField(APIError, String)
         /// Waits until `release()` before answering ok.
         case wait
     }
@@ -33,6 +34,8 @@ private actor FakeServer {
             break
         case .fail(let error):
             throw ManuscriptRequestError(error)
+        case .failField(let error, let field):
+            throw ManuscriptRequestError(error, field: field)
         case .wait:
             await withCheckedContinuation { gate = $0 }
         }
@@ -166,7 +169,7 @@ struct ChapterSaverTests {
         #expect(saver.offerCurrentText()?.body == "Mine")
         saver.reset(draft(body: "Theirs", updatedAt: "t9"))
         #expect(saver.state.status == .idle && saver.text.body == "Theirs")
-        #expect(store.load(key.offered)?.body == "Mine")
+        #expect(store.load(key.offered(0))?.body == "Mine")
         #expect(store.load(key.primary) == nil)
     }
 
@@ -218,21 +221,106 @@ struct ChapterSaverTests {
         }
     }
 
-    @Test func offersTheNewestDifferingCopyOnOpen() {
+    @Test func offersEveryDifferingCopyNewestFirstAndDropsNone() {
         let store = MemoryDraftStore()
         store.save(LocalDraft(title: "Chapter", body: "older", baseUpdatedAt: "t0",
-                              storedAt: Date(timeIntervalSince1970: 1)), as: key.offered)
+                              storedAt: Date(timeIntervalSince1970: 1)), as: key.offered(0))
         store.save(LocalDraft(title: "Chapter", body: "newer", baseUpdatedAt: "t0",
                               storedAt: Date(timeIntervalSince1970: 2)), as: key.primary)
         let saver = makeSaver(FakeServer(), store: store)
-        #expect(saver.takeOfferedCopy()?.body == "newer")
+        let offer = saver.takeOfferedCopy()
+        #expect(offer.copy?.body == "newer" && offer.waiting == 1)
         #expect(store.load(key.primary) == nil)
-        #expect(store.load(key.offered)?.body == "newer")
-        saver.settleOfferedCopy()
-        #expect(store.isEmpty)
-        // A copy equal to the service text is not offered.
-        store.save(LocalDraft(title: "Chapter", body: "", baseUpdatedAt: nil, storedAt: Date()), as: key.primary)
-        #expect(saver.takeOfferedCopy() == nil)
+        #expect(store.load(key.offered(0))?.body == "newer")
+        #expect(store.load(key.offered(1))?.body == "older")
+        // Typing while the offer waits never touches the offered copies.
+        saver.edit(EditorText(title: "Chapter", body: "typing"))
+        saver.persistLocal()
+        let next = saver.settleOfferedCopy()
+        #expect(next.copy?.body == "older" && next.waiting == 0)
+        #expect(saver.settleOfferedCopy().copy == nil)
+        #expect(store.load(key.primary)?.body == "typing")
+        // A copy equal to the service text is superseded.
+        store.save(LocalDraft(title: "Chapter", body: "", baseUpdatedAt: nil, storedAt: Date()), as: key.offered(0))
+        #expect(saver.takeOfferedCopy(includingTyping: false).copy == nil)
+        #expect(store.load(key.offered(0)) == nil)
+    }
+
+    @Test func keepsCopiesThatCannotBeRead() {
+        let store = MemoryDraftStore()
+        store.storeUnreadable(as: key.primary)
+        let saver = makeSaver(FakeServer(), store: store)
+        let offer = saver.takeOfferedCopy()
+        #expect(offer.copy == nil && offer.unreadable == 1)
+        #expect(store.read(key.primary) == .missing)
+        #expect(store.read(key.unreadable(0)) == .unreadable)
+        // Try again: still kept, never deleted.
+        #expect(saver.takeOfferedCopy().unreadable == 1)
+        #expect(store.read(key.unreadable(0)) == .unreadable)
+    }
+
+    @Test func aRestoredCopyIsCheckedAgainstItsOwnBase() async {
+        let server = FakeServer([.fail(.status(409, message: "Stale"))])
+        let store = MemoryDraftStore()
+        let saver = ChapterSaver(
+            draft: draft(updatedAt: "t5"), key: key, store: store, autosaveDelay: 1.5,
+            sleep: { _ in }, send: { try await server.handle($0) }
+        )
+        var conflicts = 0
+        saver.onConflict = { conflicts += 1 }
+        saver.restore(LocalDraft(title: "Chapter", body: "From before", baseUpdatedAt: "t0", storedAt: Date()))
+        await saver.settle()
+        let inputs = await server.inputs
+        #expect(inputs.first?.baseUpdatedAt == "t0")
+        #expect(inputs.first?.body == "From before")
+        #expect(saver.state.status == .conflict && conflicts == 1)
+        #expect(store.load(key.primary)?.baseUpdatedAt == "t0")
+    }
+
+    @Test func aRefusedTitleDoesNotBlockTheBody() async {
+        let server = FakeServer([.failField(.status(400, message: "Title too long."), "title"), .ok, .ok])
+        let saver = makeSaver(server)
+        saver.edit(EditorText(title: "Bad title", body: "Body text"))
+        await saver.flush()
+        var inputs = await server.inputs
+        #expect(inputs.map(\.title) == ["Bad title", nil])
+        #expect(inputs.last?.body == "Body text")
+        #expect(saver.titleError == "Title too long.")
+        // Not sent again until the writer changes it.
+        saver.edit(EditorText(title: "Bad title", body: "Body text, more"))
+        await saver.settle()
+        inputs = await server.inputs
+        #expect(inputs.last?.title == nil)
+        saver.edit(EditorText(title: "Good title", body: "Body text, more"))
+        #expect(saver.titleError == nil)
+        await saver.flush()
+        #expect(await server.inputs.last?.title == "Good title")
+    }
+
+    @Test func titlesAreLimitedTo255Characters() {
+        let saver = makeSaver(FakeServer())
+        saver.edit(EditorText(title: String(repeating: "ක", count: 300), body: ""))
+        #expect(saver.text.title.unicodeScalars.count == 255)
+    }
+
+    @Test func typingWhileOfflineKeepsTheBackoff() async {
+        let server = FakeServer([.fail(.unreachable)])
+        let delays = DelayLog()
+        let saver = ChapterSaver(
+            draft: draft(), key: key, store: nil, autosaveDelay: 1.5,
+            sleep: { delay in
+                await delays.record(delay)
+                // Retries wait (cancellable); the autosave pause does not.
+                if delay >= 1.6 { try await Task.sleep(nanoseconds: 60_000_000_000) }
+            },
+            send: { try await server.handle($0) }
+        )
+        saver.edit(EditorText(title: "Chapter", body: "a"))
+        await saver.request()
+        #expect(saver.state.status == .offline)
+        saver.edit(EditorText(title: "Chapter", body: "ab"))
+        let last = await delays.delays.last ?? 0
+        #expect(last > 1.6 && last <= 2)
     }
 
     @Test func localCopiesSurviveARestartOnDisk() throws {

@@ -19,7 +19,9 @@ struct NovelDashboardView: View {
 
     init(model: AppModel, novelId: String) {
         self.model = model
-        _page = State(initialValue: NovelDashboardModel(novelId: novelId, service: model.manuscripts))
+        _page = State(initialValue: NovelDashboardModel(
+            novelId: novelId, service: model.manuscripts, username: model.session?.username ?? ""
+        ))
         _genres = State(initialValue: GenreChoices(service: model.novels))
     }
 

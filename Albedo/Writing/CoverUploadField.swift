@@ -52,6 +52,8 @@ final class CoverUploadModel {
     }
 
     private(set) var selected: CoverImage?
+    /// A small decoded preview of `selected`, made once when it is picked.
+    private(set) var preview: UIImage?
     private(set) var problem: CoverProblem?
     private(set) var isChecking = false
     private(set) var isUploading = false
@@ -70,9 +72,9 @@ final class CoverUploadModel {
         self.service = service
     }
 
-    /// Loads the picked photo. JPEG, PNG and WebP are checked as they are;
-    /// other formats the device can read (such as HEIC photos) are converted
-    /// to JPEG first, then checked against the same limits.
+    /// Loads the picked photo and prepares it off the main actor
+    /// (`CoverProcessing`): a file within the limits is used as it is, any
+    /// other photo the device can read is scaled down and saved as JPEG.
     func choose(_ item: PhotosPickerItem?) async {
         guard let item, !isUploading else { return }
         pick += 1
@@ -88,31 +90,31 @@ final class CoverUploadModel {
             problem = .unreadable
             return
         }
-        switch CoverValidation.check(Self.convertedIfNeeded(data)) {
-        case .success(let image):
-            selected = image
+        let prepared = await CoverProcessing.prepare(data)
+        guard current == pick else { return }
+        switch prepared {
+        case .success(let result):
+            selected = result.image
+            preview = result.preview.map { UIImage(cgImage: $0) }
         case .failure(let failure):
             selected = nil
+            preview = nil
             problem = failure
         }
-    }
-
-    static func convertedIfNeeded(_ data: Data) -> Data {
-        guard CoverValidation.mediaType(of: data) == nil, !data.isEmpty,
-              let image = UIImage(data: data), let jpeg = image.jpegData(compressionQuality: 0.85)
-        else { return data }
-        return jpeg
     }
 
     func discard() {
         guard !isUploading else { return }
         pick += 1
         selected = nil
+        preview = nil
         problem = nil
     }
 
-    /// Uploads the selected image; `uploaded` gets the novel with its new cover.
-    func start(uploaded: @escaping @MainActor (Manuscript) -> Void) {
+    /// Uploads the selected image; `uploaded` gets the novel with its new
+    /// cover, or `nil` after a cancel (the service may have stored it anyway,
+    /// so the novel is loaded again).
+    func start(uploaded: @escaping @MainActor (Manuscript?) -> Void) {
         guard let service, let image = selected, !isUploading else { return }
         isUploading = true
         progress = 0
@@ -131,11 +133,18 @@ final class CoverUploadModel {
                     novelId: novelId, image: image.data, mediaType: image.mediaType, transport: transport
                 )
                 selected = nil
+                preview = nil
                 message = .uploaded
                 uploaded(novel)
             } catch {
-                // "Cancel upload" is not a failure.
-                message = Task.isCancelled ? .cancelled : .failed(CoverUploadFailure(error).text)
+                // "Cancel upload" is not a failure, but the request may have
+                // reached the service: check what it has now.
+                if Task.isCancelled {
+                    message = .cancelled
+                    uploaded(nil)
+                } else {
+                    message = .failed(CoverUploadFailure(error).text)
+                }
             }
         }
     }
@@ -187,8 +196,8 @@ struct CoverUploadField: View {
                     .disabled(cover.isUploading)
                     .accessibilityIdentifier("cover.choose")
                     Text(verbatim: String(localized: """
-                        JPEG, PNG, or WebP, up to 2 MB, each side 200–4000 pixels. \
-                        A 2:3 portrait image works best; other shapes are cropped.
+                        Any photo at least 200 pixels on each side. Larger photos are scaled down \
+                        to 1600 pixels and sent as JPEG. A 2:3 portrait image works best; other shapes are cropped.
                         """))
                         .font(.caption)
                         .foregroundStyle(Color.Theme.textSecondary)
@@ -233,7 +242,7 @@ struct CoverUploadField: View {
     }
 
     @ViewBuilder private var preview: some View {
-        if let image = cover.selected, let picture = UIImage(data: image.data) {
+        if cover.selected != nil, let picture = cover.preview {
             Image(uiImage: picture)
                 .resizable()
                 .scaledToFill()

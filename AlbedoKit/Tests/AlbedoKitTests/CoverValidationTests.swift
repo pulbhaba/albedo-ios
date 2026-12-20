@@ -103,3 +103,32 @@ struct CoverValidationTests {
         }
     }
 }
+
+struct CoverSizingTests {
+    @Test func scalesTheLongEdgeDownTo1600AndNeverUp() {
+        #expect(CoverSizing.targetSize(width: 4032, height: 3024) == (1600, 1200))
+        #expect(CoverSizing.targetSize(width: 3000, height: 4000) == (1200, 1600))
+        #expect(CoverSizing.targetSize(width: 8000, height: 6000) == (1600, 1200))
+        #expect(CoverSizing.targetSize(width: 600, height: 900) == (600, 900))
+    }
+
+    @Test func convertsWhatCanBeMadeToFitAndRefusesTheRest() {
+        #expect(CoverSizing.shouldConvert(.unsupportedType))
+        #expect(CoverSizing.shouldConvert(.tooLarge(bytes: 5_000_000)))
+        #expect(CoverSizing.shouldConvert(.tooBig(width: 4032, height: 3024)))
+        #expect(CoverSizing.shouldConvert(.unreadable))
+        #expect(!CoverSizing.shouldConvert(.empty))
+        #expect(!CoverSizing.shouldConvert(.tooSmall(width: 100, height: 150)))
+    }
+
+    @Test func lowersTheQualityUntilTheJPEGFits() {
+        var tried: [Double] = []
+        let data = CoverSizing.firstFitting { quality in
+            tried.append(quality)
+            return Data(count: quality > 0.6 ? 3 * 1024 * 1024 : 1024 * 1024)
+        }
+        #expect(data?.count == 1024 * 1024)
+        #expect(tried == [0.85, 0.75, 0.65, 0.55])
+        #expect(CoverSizing.firstFitting { _ in Data(count: 3 * 1024 * 1024) } == nil)
+    }
+}

@@ -252,25 +252,38 @@ another author's novel is `404`).
   autosaves 2 seconds after typing stops (`ChapterSaver`): `PUT` with the
   whole body and `baseUpdatedAt` from the last load or save, one save in
   flight, later edits merged into the next save. The title is sent with the
-  next save once the writer leaves the title field (readers see it at once).
+  next save once the writer leaves the title field (readers see it at once);
+  titles are limited to 255 characters, and a refused title shows its error
+  and is not sent again until edited, while body saves go on.
   Status: Saving…, Saved hh:mm, Offline – retrying (2 s doubling to 30 s for
-  no answer, `408`, `429`, `5xx`), Conflict, Not saved. A `409` shows both
+  no answer, `408`, `429`, `5xx`; typing does not bring a retry forward),
+  Conflict, Not saved. The word count updates shortly after typing stops. A `409` shows both
   versions: "Load the saved version" (the writer's text stays on the device
   to restore) or "Keep my text" (saved again without `baseUpdatedAt`).
 - Unsaved text is copied to the device 0.4 s after typing and when the app
   leaves the foreground (`FileDraftStore`: Application Support, excluded from
   backups, file protection until first unlock, hashed names per account,
   novel and chapter), cleared once saved, and offered for restore when the
-  chapter opens again, also after the app was closed.
+  chapter opens again, also after the app was closed. Every copy that
+  differs from the service is kept and offered in turn, newest first; a copy
+  that cannot be opened is kept aside with a notice and Try again, never
+  deleted. A restored copy is saved against the version it was based on, so
+  newer text saved elsewhere opens the conflict sheet instead of being
+  replaced. Copies of a chapter are removed when it or its novel is deleted
+  (or the chapter answers `404`); otherwise they never expire.
 - Leaving the editor saves first and asks only when text could not be saved.
   Publish and Publish changes save first, then confirm; a `409` explains the
   takedown. Editing a published chapter changes only the draft until Publish
   changes.
-- Cover upload (Settings): PhotosPicker, then the type, size (2 MB) and each
-  side (200–4000 px) are read from the bytes; other formats the device reads,
-  such as HEIC photos, are converted to JPEG first. `PUT
+- Cover upload (Settings): PhotosPicker, then the type, size and pixels are
+  read from the bytes. A JPEG, PNG or WebP within the service limits (2 MiB,
+  each side 200–4000 px) is sent as it is; any other photo the device reads
+  (HEIC, a large camera photo) is downsampled off the main actor with ImageIO
+  to a long edge of 1600 px (the size the service stores) and saved as JPEG
+  at the first quality under 2 MiB. Images under 200 px are refused. `PUT
   /manuscripts/{id}/cover` sends the raw bytes with their `Content-Type`,
-  with progress and Cancel upload; `413`, `415` and `400` show messages.
+  with progress and Cancel upload (after a cancel the novel is loaded again,
+  in case the upload landed); `413`, `415` and `400` show messages.
   "Remove uploaded cover" sends `DELETE /manuscripts/{id}/cover` after a
   confirmation.
 - Covers on writer screens: an uploaded cover readers can see loads from

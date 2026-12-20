@@ -33,6 +33,12 @@ final class ChapterEditorModel {
     private(set) var position: (number: Int, total: Int)?
     /// Unsaved text from an earlier session, offered for restoring.
     private(set) var offeredCopy: LocalDraft?
+    /// Stored copies that could not be opened (kept; Try again reads them again).
+    private(set) var unreadableCopies = 0
+    /// The service refused the title; body saves go on without it.
+    private(set) var titleError: String?
+    /// Words in the body, counted shortly after typing stops, off the main actor.
+    private(set) var wordCount = 0
     /// The service's version while a conflict is shown.
     private(set) var conflictVersion: ChapterDraft?
     var showsConflict = false
@@ -45,6 +51,7 @@ final class ChapterEditorModel {
     private let username: String
     private let store: (any DraftStore)?
     private var saver: ChapterSaver?
+    private var wordCountTask: Task<Void, Never>?
 
     init(novelId: String, chapterId: String, service: ManuscriptsService?, username: String,
          store: (any DraftStore)? = FileDraftStore.standard()) {
@@ -55,7 +62,6 @@ final class ChapterEditorModel {
         self.store = store
     }
 
-    var wordCount: Int { WordCount.count(body) }
     var isTakenDown: Bool { novel?.isTakenDown ?? false }
     var titleIsBlank: Bool { title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -70,6 +76,10 @@ final class ChapterEditorModel {
             start(with: draft)
         } catch {
             guard !Task.isCancelled else { return }
+            if error.error.statusCode == 404 {
+                // The chapter is gone: its local copies have nothing to go back to.
+                store?.removeCopies(for: DraftKey(username: username, novelId: novelId, chapterId: chapterId))
+            }
             phase = .failed(ContentError(error.error))
             return
         }
@@ -90,14 +100,18 @@ final class ChapterEditorModel {
             }
             return try await service.save(novelId: novelId, chapterId: chapterId, input)
         }
-        saver.onState = { [weak self] in self?.autosave = $0 }
+        saver.onState = { [weak self, weak saver] state in
+            self?.autosave = state
+            self?.titleError = saver?.titleError
+        }
         saver.onSaved = { [weak self] in self?.chapter = $0.chapter }
         saver.onConflict = { [weak self] in self?.conflictFound() }
         self.saver = saver
         chapter = draft.chapter
         title = draft.title
         body = draft.body
-        offeredCopy = saver.takeOfferedCopy()
+        show(saver.takeOfferedCopy())
+        countWords()
         phase = .ready
     }
 
@@ -115,13 +129,33 @@ final class ChapterEditorModel {
     // MARK: Editing
 
     func setTitle(_ value: String) {
-        title = value
+        title = ChapterSaver.limitedTitle(value)
         saver?.edit(EditorText(title: title, body: body))
+        titleError = saver?.titleError
     }
 
     func setBody(_ value: String) {
         body = value
         saver?.edit(EditorText(title: title, body: body))
+        countWords()
+    }
+
+    /// Counts words 0.3 s after typing stops, away from the main actor.
+    private func countWords() {
+        wordCountTask?.cancel()
+        let text = body
+        wordCountTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard !Task.isCancelled else { return }
+            let count = await Task.detached(priority: .utility) { WordCount.count(text) }.value
+            guard !Task.isCancelled else { return }
+            self?.wordCount = count
+        }
+    }
+
+    private func show(_ offer: CopyOffer) {
+        offeredCopy = offer.copy
+        unreadableCopies = offer.unreadable
     }
 
     /// The title saves when the writer leaves its field (readers see it at once).
@@ -136,18 +170,29 @@ final class ChapterEditorModel {
         Task { await saver?.flush() }
     }
 
+    /// Puts the copy back; its first save is checked against the version it
+    /// was based on, so newer text saved elsewhere opens the conflict sheet.
     func restoreOfferedCopy() {
-        guard let copy = offeredCopy else { return }
-        title = copy.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? title : copy.title
-        body = copy.body
-        offeredCopy = nil
-        saver?.settleOfferedCopy()
-        saver?.edit(EditorText(title: title, body: body))
+        guard let copy = offeredCopy, let saver else { return }
+        saver.restore(copy)
+        title = saver.text.title
+        body = saver.text.body
+        countWords()
+        // The restored text is the copy written while typing from now on.
+        saver.persistLocal()
+        show(saver.settleOfferedCopy())
     }
 
     func discardOfferedCopy() {
-        offeredCopy = nil
-        saver?.settleOfferedCopy()
+        guard let saver else { return }
+        show(saver.settleOfferedCopy())
+    }
+
+    /// Reads the copies that could not be opened again.
+    func retryUnreadableCopies() {
+        guard let saver else { return }
+        let offer = saver.takeOfferedCopy(includingTyping: false)
+        show(offer)
     }
 
     // MARK: Conflict
@@ -177,7 +222,8 @@ final class ChapterEditorModel {
                 chapter = draft.chapter
                 title = draft.title
                 body = draft.body
-                offeredCopy = kept
+                countWords()
+                if let kept { offeredCopy = kept }
             } catch {
                 message = Message(tone: .error, text: String(localized: "Could not load the saved version.")
                     + " " + ContentError(error.error).writerMessage)
@@ -205,7 +251,9 @@ final class ChapterEditorModel {
         saver?.persistLocal()
         saveNow()
     }
+}
 
+extension ChapterEditorModel {
     // MARK: Publishing
 
     /// Saves first; asks for confirmation only once the text is on the service.

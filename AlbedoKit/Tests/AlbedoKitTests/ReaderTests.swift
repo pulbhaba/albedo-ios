@@ -137,7 +137,9 @@ struct CoverTests {
         #expect(Covers.source(coverImageUrl: nil, coverUrl: " https://example.com/c.png ", novelsBaseURL: base)
             == .image(URL(string: "https://example.com/c.png")!))
         let unsafe = [
-            "javascript:alert(1)", "file:///etc/passwd", "ftp://example.com/c.png", "/relative.png", "", "http://"
+            "javascript:alert(1)", "file:///etc/passwd", "ftp://example.com/c.png", "/relative.png", "", "https://",
+            // Cleartext: blocked in release builds, and a writer's link must not reach arbitrary hosts.
+            "http://example.com/c.png", "http://192.0.2.1/c.png"
         ]
         for url in unsafe {
             #expect(Covers.source(coverImageUrl: nil, coverUrl: url, novelsBaseURL: base) == .generated)
@@ -177,5 +179,65 @@ struct ServiceTimeTests {
         let genres = [Genre(slug: "sci-fi", name: "Science fiction")]
         #expect(Genre.name(for: "sci-fi", in: genres) == "Science fiction")
         #expect(Genre.name(for: "slice-of-life", in: genres) == "Slice of life")
+    }
+}
+
+struct ReaderProgressStateTests {
+    private let saved = ReadingProgress(novelId: "n1", chapterId: "c2", chapterNumber: 2, position: 0.6)
+
+    @Test func retryingAFailedChapterRestoresTheSavedPlace() {
+        var state = ReaderProgressState()
+        #expect(state.needsServerProgress)
+        state.received(saved)
+        // The chapter request failed: nothing was shown. "Try again" plans the same restore.
+        #expect(!state.needsServerProgress)
+        #expect(state.plan(for: "c2") == OpeningPlan(restore: 0.6, save: false))
+        #expect(state.plan(for: "c2") == OpeningPlan(restore: 0.6, save: false))
+    }
+
+    @Test func savesNothingUntilProgressIsKnown() {
+        let state = ReaderProgressState()
+        #expect(state.plan(for: "c2") == OpeningPlan(restore: nil, save: false))
+    }
+
+    @Test func movingOnStartsChaptersAtTheTop() {
+        var state = ReaderProgressState()
+        state.received(saved)
+        state.chapterShown()
+        #expect(!state.needsServerProgress)
+        #expect(state.plan(for: "c3") == OpeningPlan(restore: nil, save: true))
+        #expect(state.plan(for: "c2") == OpeningPlan(restore: nil, save: true))
+    }
+
+    @Test func readsProgressAgainAfterItFailed() {
+        var state = ReaderProgressState()
+        #expect(state.plan(for: "c1").save == false)
+        #expect(state.needsServerProgress)
+        state.received(nil)
+        #expect(state.plan(for: "c1") == OpeningPlan(restore: nil, save: true))
+    }
+}
+
+struct ReaderTypographyTests {
+    @Test func matchesTheWebLineHeight() {
+        let normal = ReaderSettings(fontSize: 20)
+        // CSS line-height 1.75 at 20 pt is 35 pt per line; a 24 pt natural line needs 11 pt more.
+        #expect(normal.lineSpacing(fontSize: 20, naturalLineHeight: 24) == 11)
+        #expect(ReaderSettings(lineSpacing: .compact).lineSpacing(fontSize: 10, naturalLineHeight: 20) == 0)
+    }
+
+    @Test func scalesWithDynamicType() {
+        let settings = ReaderSettings(fontSize: 20)
+        #expect(settings.scaledFontSize(scaledBody: 17) == 20)
+        #expect(settings.scaledFontSize(scaledBody: 34) == 40)
+        #expect(settings.scaledFontSize(scaledBody: 0) == 20)
+    }
+
+    @Test func updatesTheLibraryLocally() {
+        let novel = Novel(id: "n1", title: "T", favoriteCount: 4, inLibrary: false)
+        #expect(novel.updatingLibrary(true).inLibrary)
+        #expect(novel.updatingLibrary(true).favoriteCount == 5)
+        #expect(novel.updatingLibrary(false) == novel)
+        #expect(Novel(id: "n", title: "T", favoriteCount: 0, inLibrary: true).updatingLibrary(false).favoriteCount == 0)
     }
 }

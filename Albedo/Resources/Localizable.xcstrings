@@ -617,6 +617,38 @@
         }
       }
     },
+    "Could not refresh the list" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh the list"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ලැයිස්තුව නැවුම් කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not refresh this novel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh this novel"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "මෙම නවකතාව නැවුම් කළ නොහැකි විය"
+          }
+        }
+      }
+    },
     "Could not refresh your access. Sign out and sign in again." : {
       "localizations" : {
         "en" : {

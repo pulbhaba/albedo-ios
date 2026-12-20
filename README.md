@@ -135,32 +135,44 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   `GET /genres` fails; a `400` naming `genre` clears that filter and one
   naming `offset` ends the list.
 - States: loading, empty ("No novels yet", or "No novels match" with Clear
-  filters when filtered) and error with Try again are separate. A response
-  without a body (`204`) is an empty list; a body without an `items` array,
-  an HTML error page or an unreadable item is an error, never "empty".
+  filters when filtered) and error with Try again are separate. Only `204` (or
+  a JSON `null`) is an empty list; an empty `200` body, a body without an
+  `items` array, an HTML error page or an unreadable item is an error, never
+  "empty". A request cancelled by typing or leaving the tab shows no error and
+  runs again; pull to refresh keeps the rows until the new page arrives, and a
+  failed refresh keeps them with a notice.
 - Covers: `coverImageUrl` (`/covers/{id}/{hash}.{jpg,jpeg,png,webp}` only)
-  on `NOVELS_BASE_URL`, else an `http`/`https` `coverUrl`, else (and when the
+  on `NOVELS_BASE_URL`, else an `https` `coverUrl` (never cleartext), else (and when the
   image fails) a generated cover with the title's initials and the web app's
   colours. Images load without a token.
 - Novel page: metadata, synopsis as plain text, genres, tags, chapter and
   library counts, the table of contents, "Start reading" or "Continue
   reading · Chapter N" (the progress chapter while it is still published),
   and Add to library / In library (`PUT`/`DELETE /library/{id}/favorite`,
-  then the novel reloads for the new count). `404` shows "Novel not found".
+  then the novel reloads for the new count; if only that reload fails, the
+  change still shows). `404` shows "Novel not found"; a failed refresh keeps
+  the page and shows a notice.
 - Reader: "Chapter N of M", the title, the body split into paragraphs at
   blank lines (always plain text), previous/next, a contents sheet, and
   "End of published chapters — check back soon" on the latest chapter.
   Reader settings (dark, light or sepia theme, text size, serif or sans,
-  line spacing) are stored on the device.
-- Progress (`AlbedoKit.ProgressSchedule`, `ProgressSaver`): the first chapter
-  opened reads `GET /novels/{id}/progress` (`204` or `404` mean none, an
-  unreadable `200` is an error). Opening the saved chapter restores its
-  scroll fraction and sends nothing; opening another chapter saves it at `0`;
-  scrolling saves at most every 15 seconds; changing chapter, leaving the
-  reader and the app leaving the foreground send a pending position. Saves go
-  out one at a time in order, rounded to four decimals, and failures are
-  ignored (the next save repeats them). When the progress cannot be read,
-  opening a chapter saves nothing, so an error never overwrites real progress.
+  line spacing) are stored on the device. The chosen text size is scaled by
+  the system Dynamic Type setting, and line spacing gives the web's CSS
+  line-height ratios.
+- Progress (`AlbedoKit.ReaderProgressState`, `ProgressSchedule`,
+  `ProgressSaver`): until a chapter has been shown, the reader reads
+  `GET /novels/{id}/progress` (`204` or `404` mean none, an unreadable `200`
+  is an error). Opening the saved chapter restores its scroll fraction and
+  sends nothing; opening another chapter saves it at `0`. Nothing is saved
+  until the chapter is on screen at its starting place, so a failed load and
+  "Try again" never overwrite the saved place. Scrolling saves at most every
+  15 seconds; changing chapter, leaving the reader, and the app leaving or
+  returning to the foreground send a position the server does not have yet.
+  Saves go out one at a time in order, rounded to four decimals. A failed
+  save stays unsaved and the next trigger sends the latest position again
+  (a failure for a chapter already left is dropped, since a newer save
+  replaces it). When the progress cannot be read, opening a chapter saves
+  nothing.
 
 ### Reading screenshots
 

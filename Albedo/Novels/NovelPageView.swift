@@ -24,6 +24,8 @@ final class NovelPageModel {
     private(set) var chapters = ChaptersState.loading
     private(set) var isUpdatingLibrary = false
     private(set) var libraryError: ContentError?
+    /// A refresh failed while the novel is shown; the page stays as it was.
+    private(set) var refreshError: ContentError?
 
     private let service: NovelsService?
 
@@ -51,9 +53,18 @@ final class NovelPageModel {
         async let chapterList = loadChapters(service)
         do {
             phase = .ready(try await service.novel(novelId))
+            refreshError = nil
         } catch {
             let failure = ContentError(error)
-            phase = failure == .notFound ? .notFound : .failed(failure)
+            if Task.isCancelled {
+                // The page went away mid-request; the next visit loads again.
+            } else if failure == .notFound {
+                phase = .notFound
+            } else if novel != nil {
+                refreshError = failure
+            } else {
+                phase = .failed(failure)
+            }
         }
         await chapterList
     }
@@ -68,23 +79,30 @@ final class NovelPageModel {
         do {
             chapters = .loaded(try await service.chapters(novelId: novelId))
         } catch {
+            if Task.isCancelled { return }
             if case .loaded = chapters { return }
             chapters = .failed(ContentError(error))
         }
     }
 
     /// Adds the novel to the library or removes it, then reloads the novel
-    /// for the new library count.
+    /// for the new library count. When only that reload fails, the change
+    /// still shows (with the count adjusted here), since the service took it.
     func toggleLibrary() async {
         guard let service, let novel, !isUpdatingLibrary else { return }
         isUpdatingLibrary = true
         libraryError = nil
         defer { isUpdatingLibrary = false }
+        let inLibrary = !novel.inLibrary
         do {
-            try await service.setInLibrary(!novel.inLibrary, novelId: novelId)
-            phase = .ready(try await service.novel(novelId))
+            try await service.setInLibrary(inLibrary, novelId: novelId)
         } catch {
             libraryError = ContentError(error)
+            return
+        }
+        phase = .ready(novel.updatingLibrary(inLibrary))
+        if let fresh = try? await service.novel(novelId) {
+            phase = .ready(fresh)
         }
     }
 }
@@ -125,6 +143,13 @@ struct NovelPageView: View {
                         Task { await page.load() }
                     }
                 case .ready(let novel):
+                    if let error = page.refreshError {
+                        NoticeView(
+                            tone: .warning,
+                            title: String(localized: "Could not refresh this novel"),
+                            message: error.message
+                        )
+                    }
                     header(novel)
                     actions(novel)
                     details(novel)
@@ -277,7 +302,7 @@ struct NovelPageView: View {
                         : String(localized: "Add the novel to your library to find it again when chapters arrive.")
                 )
             case .loaded(let chapters):
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(chapters) { chapter in
                         NavigationLink(value: NovelsRoute.chapter(novelId: novel.id, chapterId: chapter.chapterId)) {
                             ChapterRow(chapter: chapter, isCurrent: chapter.chapterId == novel.progress?.chapterId)

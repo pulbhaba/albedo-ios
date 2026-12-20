@@ -136,6 +136,42 @@ struct CatalogFeedTests {
         #expect(feed.phase == .ready)
     }
 
+    @Test func refreshKeepsTheRowsUntilItAnswers() {
+        var feed = CatalogFeed()
+        let first = feed.reload(CatalogFilters())
+        feed.receive(NovelPage(items: [novel("1"), novel("2")], total: 2, offset: 0), for: first)
+        let refresh = feed.refresh()
+        #expect(feed.items.count == 2)
+        #expect(feed.phase == .ready)
+        feed.receive(NovelPage(items: [novel("3")], total: 1, offset: 0), for: refresh)
+        #expect(feed.items.map(\.id) == ["3"])
+    }
+
+    @Test func aFailedRefreshKeepsTheRows() {
+        var feed = CatalogFeed()
+        let first = feed.reload(CatalogFilters())
+        feed.receive(NovelPage(items: [novel("1")], total: 1, offset: 0), for: first)
+        let refresh = feed.refresh()
+        #expect(feed.fail(CatalogRequestError(.unreachable), for: refresh) == .show)
+        #expect(feed.phase == .ready)
+        #expect(feed.refreshError == .unreachable)
+        #expect(feed.error == nil)
+    }
+
+    @Test func aCancelledRequestShowsNoErrorAndCanLoadAgain() {
+        var feed = CatalogFeed()
+        let request = feed.reload(CatalogFilters(query: "a"))
+        #expect(!feed.needsLoad)
+        feed.cancel(request)
+        #expect(feed.error == nil)
+        #expect(feed.needsLoad)
+        #expect(feed.phase == .loading)
+        let again = feed.reload(feed.filters)
+        feed.receive(NovelPage(items: [], total: 0, offset: 0), for: again)
+        #expect(!feed.needsLoad)
+        #expect(feed.phase == .empty)
+    }
+
     @Test func keepsRowsWhenALaterPageFails() throws {
         var feed = CatalogFeed()
         let first = feed.reload(CatalogFilters())
@@ -175,6 +211,20 @@ struct NovelsServiceTests {
         let page = try await service.novels(CatalogFilters(), offset: 0)
         #expect(page.items.isEmpty)
         #expect(page.total == 0)
+    }
+
+    @Test(arguments: ["", "  \n"])
+    func treatsAnEmptyOKBodyAsAnError(body: String) async {
+        let (service, _) = makeNovelsService { _ in response(200, body) }
+        await #expect(throws: CatalogRequestError(.invalidResponse)) {
+            try await service.novels(CatalogFilters(), offset: 0)
+        }
+        await #expect(throws: APIError.invalidResponse) { try await service.genres() }
+    }
+
+    @Test func treatsAJSONNullAsAnEmptyList() async throws {
+        let (service, _) = makeNovelsService { _ in response(200, "null") }
+        #expect(try await service.genres().isEmpty)
     }
 
     @Test func countsItemsWithoutATotal() async throws {

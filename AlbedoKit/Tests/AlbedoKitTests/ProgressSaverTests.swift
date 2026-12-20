@@ -67,6 +67,47 @@ struct ProgressScheduleTests {
         #expect(schedule.flush(now: start.addingTimeInterval(4)) == nil)
     }
 
+    @Test func resendsAFailedSave() {
+        var schedule = ProgressSchedule()
+        _ = schedule.open(novelId: "n1", chapterId: "c1", now: start)
+        _ = schedule.scrolled(to: 0.5, now: start.addingTimeInterval(20))
+        let sent = schedule.timerFired(now: start.addingTimeInterval(20))
+        #expect(sent == input("c1", 0.5))
+        schedule.failed(input("c1", 0.5))
+        #expect(schedule.hasUnsavedPosition)
+        // The next flush (background, foreground, leaving) sends it again, once.
+        #expect(schedule.flush(now: start.addingTimeInterval(30)) == input("c1", 0.5))
+        #expect(schedule.flush(now: start.addingTimeInterval(31)) == nil)
+    }
+
+    @Test func retriesWithTheLatestPosition() {
+        var schedule = ProgressSchedule()
+        _ = schedule.open(novelId: "n1", chapterId: "c1", now: start)
+        _ = schedule.scrolled(to: 0.5, now: start.addingTimeInterval(20))
+        _ = schedule.timerFired(now: start.addingTimeInterval(20))
+        _ = schedule.scrolled(to: 0.7, now: start.addingTimeInterval(21))
+        // The 0.5 save fails after the reader moved on: 0.7 is what goes next.
+        schedule.failed(input("c1", 0.5))
+        #expect(schedule.flush(now: start.addingTimeInterval(22)) == input("c1", 0.7))
+    }
+
+    @Test func dropsFailuresForAChapterTheReaderLeft() {
+        var schedule = ProgressSchedule()
+        _ = schedule.open(novelId: "n1", chapterId: "c1", now: start)
+        _ = schedule.open(novelId: "n1", chapterId: "c2", now: start)
+        schedule.failed(input("c1", 0))
+        #expect(!schedule.hasUnsavedPosition)
+        #expect(schedule.flush(now: start) == nil)
+    }
+
+    @Test func aFailedOpeningSaveIsSentAgain() {
+        var schedule = ProgressSchedule()
+        _ = schedule.open(novelId: "n1", chapterId: "c1", now: start)
+        schedule.failed(input("c1", 0))
+        #expect(schedule.scrolled(to: 0, now: start.addingTimeInterval(1)) == 14)
+        #expect(schedule.timerFired(now: start.addingTimeInterval(15)) == input("c1", 0))
+    }
+
     @Test func roundsPositions() {
         #expect(ProgressSchedule.rounded(0.123456) == 0.1235)
         #expect(ProgressSchedule.rounded(-1) == 0)
@@ -149,6 +190,31 @@ struct ProgressSaverTests {
         sleeper.releaseAll()
         try await waitUntil { await log.inputs.count == 1 }
         #expect(await log.inputs == [ProgressInput(novelId: "n1", chapterId: "c1", position: 0.4)])
+    }
+
+    @Test func aFailedSaveIsRepeatedByTheNextFlush() async {
+        let log = SaveLog()
+        let saver = ProgressSaver(sleep: { _ in }, save: { try await log.record($0) })
+        await log.setFailNext()
+        saver.open(novelId: "n1", chapterId: "c1", position: 0.3, save: false)
+        saver.scrolled(to: 0.6)
+        await saver.flush()
+        await saver.flush()
+        #expect(await log.inputs.map(\.position) == [0.6, 0.6])
+        await saver.flush()
+        #expect(await log.inputs.count == 2)
+    }
+
+    @Test func anEndedSessionIsNotRetried() async {
+        let log = SaveLog()
+        let saver = ProgressSaver(sleep: { _ in }, save: { input in
+            try await log.record(input)
+            throw APIError.signedOut
+        })
+        saver.open(novelId: "n1", chapterId: "c1")
+        await saver.flush()
+        await saver.flush()
+        #expect(await log.inputs.count == 1)
     }
 
     @Test func closingSendsThePendingPosition() async {

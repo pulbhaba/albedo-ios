@@ -32,12 +32,15 @@ final class ReaderModel {
     /// Scrolling counts as reading only once the chapter is shown at its
     /// starting place; layout and restoring never save.
     private(set) var tracksScrolling = false
+    /// The open chapter's paragraphs, split once when it arrives.
+    private(set) var paragraphs: [String] = []
 
     private let service: NovelsService?
     private let saver: ProgressSaver?
-    /// Server progress is read for the first chapter only; after that the
-    /// reader itself has saved the newest place.
-    private var checkedServerProgress = false
+    /// Server progress, read until a chapter has been shown (see `ReaderProgressState`).
+    private var progress = ReaderProgressState()
+    /// How the chapter on screen opens; applied once it is shown at its place.
+    private var plan: OpeningPlan?
     private var started = false
 
     init(novelId: String, chapterId: String, service: NovelsService?) {
@@ -64,38 +67,42 @@ final class ReaderModel {
     func load() async {
         guard let service else { return }
         tracksScrolling = false
+        plan = nil
         phase = .loading
         let chapterId = chapterId
-        async let saved = savedProgress(service)
+        async let serverProgress: Void = readServerProgress(service)
         do {
             let content = try await service.chapter(novelId: novelId, chapterId: chapterId)
-            let plan = Reader.openingPlan(saved: await saved, chapterId: content.chapterId)
+            await serverProgress
             guard chapterId == self.chapterId else { return }
-            saver?.open(
-                novelId: novelId,
-                chapterId: content.chapterId,
-                position: plan.restore ?? 0,
-                save: plan.save
-            )
+            let plan = progress.plan(for: content.chapterId)
+            // Nothing is saved yet: `restored(chapter:)` starts saving once the
+            // chapter is on screen at this place, so a failed load or a retry
+            // never sends position 0 over the saved place.
+            self.plan = plan
             pendingRestore = plan.restore
+            paragraphs = Reader.paragraphs(content.body)
             phase = .ready(content)
             openCount += 1
         } catch {
-            _ = await saved
+            await serverProgress
             guard chapterId == self.chapterId else { return }
+            if Task.isCancelled {
+                // The screen went away mid-request: load again when it comes back.
+                started = false
+                return
+            }
             let failure = ContentError(error)
             phase = failure == .notFound ? .notFound : .failed(failure)
         }
     }
 
-    private func savedProgress(_ service: NovelsService) async -> SavedProgress {
-        if checkedServerProgress { return .known(nil) }
+    private func readServerProgress(_ service: NovelsService) async {
+        guard progress.needsServerProgress else { return }
         do {
-            let progress = try await service.progress(novelId: novelId)
-            checkedServerProgress = true
-            return .known(progress)
+            progress.received(try await service.progress(novelId: novelId))
         } catch {
-            return .unknown
+            // Unknown: read again on the next load, and save nothing on open.
         }
     }
 
@@ -104,8 +111,6 @@ final class ReaderModel {
         guard chapterId != self.chapterId || content == nil else { return }
         await saver?.flush()
         self.chapterId = chapterId
-        // Moving between chapters always saves the new one at the top.
-        checkedServerProgress = true
         await load()
     }
 
@@ -117,8 +122,11 @@ final class ReaderModel {
 
     /// The chapter is shown at its starting place: follow the reader's scrolling from now on.
     func restored(chapter openedAt: Int) {
-        guard openedAt == openCount else { return }
+        guard openedAt == openCount, let content, let plan else { return }
+        self.plan = nil
         pendingRestore = nil
+        progress.chapterShown()
+        saver?.open(novelId: novelId, chapterId: content.chapterId, position: plan.restore ?? 0, save: plan.save)
         tracksScrolling = true
     }
 
@@ -152,6 +160,7 @@ struct ReaderView: View {
     @State private var viewportHeight: Double = 0
     @AppStorage(ReaderSettings.storageKey) private var storedSettings = Data()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     enum Sheet: String, Identifiable {
         case contents, settings
@@ -238,7 +247,12 @@ struct ReaderView: View {
         .task { await reader.start() }
         .onDisappear { Task { await reader.flush() } }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { flushInBackground() }
+            if phase == .active {
+                // Back in the foreground: send a place that failed to save earlier.
+                Task { await reader.flush() }
+            } else {
+                flushInBackground()
+            }
         }
     }
 
@@ -275,8 +289,8 @@ struct ReaderView: View {
 
     private func chapter(_ content: ChapterContent) -> some View {
         let navigation = ChapterNavigation(content)
-        let paragraphs = Reader.paragraphs(content.body)
-        let settings = settings
+        let paragraphs = reader.paragraphs
+        let typography = ReaderTypography(settings: settings, dynamicTypeSize: dynamicTypeSize)
         return VStack(alignment: .leading, spacing: 0) {
             Text("Chapter \(navigation.number) of \(navigation.total)")
                 .font(.footnote.weight(.semibold))
@@ -284,11 +298,7 @@ struct ReaderView: View {
                 .foregroundStyle(Color(palette.muted))
                 .accessibilityIdentifier("reader.position")
             Text(verbatim: content.title.isEmpty ? String(localized: "Untitled chapter") : content.title)
-                .font(.system(
-                    size: Double(settings.fontSize) * 1.4,
-                    weight: .semibold,
-                    design: settings.fontFamily.design
-                ))
+                .font(typography.title)
                 .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
             ChapterNavigationBar(navigation: navigation, palette: palette) { target in
@@ -300,11 +310,11 @@ struct ReaderView: View {
             }
             ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
                 Text(verbatim: paragraph)
-                    .font(.system(size: Double(settings.fontSize), design: settings.fontFamily.design))
-                    .lineSpacing(Double(settings.fontSize) * (settings.lineSpacing.lineHeight - 1))
+                    .font(typography.body)
+                    .lineSpacing(typography.lineSpacing)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, Double(settings.fontSize))
+                    .padding(.bottom, typography.bodySize)
                     .textSelection(.enabled)
             }
             if navigation.isLatest {

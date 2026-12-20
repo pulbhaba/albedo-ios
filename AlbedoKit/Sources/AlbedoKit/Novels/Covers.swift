@@ -3,7 +3,7 @@ import Foundation
 /// Where a novel's cover comes from.
 public enum CoverSource: Equatable, Sendable {
     /// An image URL that needs no token: an uploaded cover on the novels
-    /// service (`/covers/...`) or an external `http`/`https` URL.
+    /// service (`/covers/...`) or an external `https` URL.
     case image(URL)
     /// No usable image: draw the generated cover.
     case generated
@@ -17,7 +17,9 @@ public enum Covers {
     private static let extensions: Set<String> = ["jpg", "jpeg", "png", "webp"]
 
     /// The image to show: an uploaded cover wins, then an external `coverUrl`
-    /// (`http` or `https` only); otherwise the generated cover.
+    /// (`https` only: release builds block cleartext, and a writer's link must
+    /// not make readers' devices fetch arbitrary `http` hosts); otherwise the
+    /// generated cover.
     public static func source(
         coverImageUrl: String?,
         coverUrl: String?,
@@ -53,11 +55,11 @@ public enum Covers {
         }
     }
 
-    /// Only absolute `http` and `https` URLs with a host are used.
+    /// Only absolute `https` URLs with a host are used.
     static func externalURL(_ value: String?) -> URL? {
         guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty,
               let components = URLComponents(string: value),
-              let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              components.scheme?.lowercased() == "https",
               let host = components.host, !host.isEmpty
         else { return nil }
         return components.url

@@ -109,3 +109,77 @@ public struct ChapterNavigation: Equatable, Sendable {
         nextChapterId == nil
     }
 }
+
+/// What the reader knows about server progress while chapters open.
+///
+/// Server progress is read until a chapter has actually been shown. A failed
+/// chapter load leaves it as it was, so "Try again" restores the saved place
+/// instead of saving the chapter at the top over it. Once a chapter has been
+/// shown, the reader itself has saved the newest place, and every chapter it
+/// moves to starts at the top.
+public struct ReaderProgressState: Equatable, Sendable {
+    private var server: ReadingProgress??
+    private var shownChapter = false
+
+    public init() {}
+
+    /// Whether `GET /novels/{id}/progress` should be read before opening a chapter.
+    public var needsServerProgress: Bool {
+        !shownChapter && server == nil
+    }
+
+    /// Records the answer to `GET /novels/{id}/progress` (`nil` for none).
+    public mutating func received(_ progress: ReadingProgress?) {
+        server = .some(progress)
+    }
+
+    /// How `chapterId` opens. Before any chapter is shown this follows the
+    /// server progress (or saves nothing when it could not be read).
+    public func plan(for chapterId: String) -> OpeningPlan {
+        if shownChapter {
+            return Reader.openingPlan(saved: .known(nil), chapterId: chapterId)
+        }
+        guard let server else {
+            return Reader.openingPlan(saved: .unknown, chapterId: chapterId)
+        }
+        return Reader.openingPlan(saved: .known(server), chapterId: chapterId)
+    }
+
+    /// A chapter is on screen at its starting place.
+    public mutating func chapterShown() {
+        shownChapter = true
+    }
+}
+
+extension ReaderSettings {
+    /// Extra space between lines so that a line is `lineHeight` times the text
+    /// size, as the web's CSS `line-height`. `naturalLineHeight` is the line
+    /// height the font already has at that size.
+    public func lineSpacing(fontSize: Double, naturalLineHeight: Double) -> Double {
+        max(fontSize * lineSpacing.lineHeight - naturalLineHeight, 0)
+    }
+
+    /// The body size for the reader's Dynamic Type setting: the chosen size
+    /// grows or shrinks by the same factor as the system body text
+    /// (`scaledBody` over its default of 17 points).
+    public func scaledFontSize(scaledBody: Double) -> Double {
+        guard scaledBody.isFinite, scaledBody > 0 else { return Double(fontSize) }
+        return Double(fontSize) * scaledBody / 17
+    }
+}
+
+extension Novel {
+    /// The novel after a library change that the service accepted, for when
+    /// reading it back fails: `inLibrary` and the library count follow.
+    public func updatingLibrary(_ inLibrary: Bool) -> Novel {
+        guard inLibrary != self.inLibrary else { return self }
+        return Novel(
+            id: id, title: title, authorId: authorId, authorName: authorName, synopsis: synopsis,
+            coverUrl: coverUrl, coverImageUrl: coverImageUrl, genres: genres, tags: tags,
+            completionStatus: completionStatus, publishedChapterCount: publishedChapterCount,
+            latestChapterPublishedAt: latestChapterPublishedAt,
+            favoriteCount: max(favoriteCount + (inLibrary ? 1 : -1), 0),
+            inLibrary: inLibrary, progress: progress
+        )
+    }
+}

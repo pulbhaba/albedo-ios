@@ -20,7 +20,9 @@ final class CatalogModel {
     var searchText = ""
 
     private let service: NovelsService?
+    /// `start()` has run, so a search may reload a list whose request was cancelled.
     private var started = false
+    private var genresRequested = false
 
     init(service: NovelsService?, filters: CatalogFilters = CatalogFilters()) {
         self.service = service
@@ -30,12 +32,14 @@ final class CatalogModel {
 
     var filters: CatalogFilters { feed.filters }
 
-    /// Loads the first page and the genres once.
+    /// Loads the genres and the first page, unless they are already there.
+    /// A load that was cancelled (the tab went away) runs again here.
     func start() async {
-        guard !started else { return }
         started = true
         async let genres: Void = loadGenres()
-        await reload(feed.filters)
+        if feed.needsLoad {
+            await reload(feed.filters)
+        }
         await genres
     }
 
@@ -49,7 +53,11 @@ final class CatalogModel {
     /// Applies the search field after the user stops typing.
     func searchChanged() async {
         let text = searchText
-        guard text.trimmingCharacters(in: .whitespacesAndNewlines) != feed.filters.searchText else { return }
+        guard text.trimmingCharacters(in: .whitespacesAndNewlines) != feed.filters.searchText else {
+            // Typing went back to the applied search while its request was cancelled.
+            if feed.needsLoad, started { await reload(feed.filters) }
+            return
+        }
         try? await Task.sleep(nanoseconds: 400_000_000)
         guard !Task.isCancelled else { return }
         await apply { $0.query = text }
@@ -62,6 +70,11 @@ final class CatalogModel {
 
     func retry() async {
         await reload(feed.filters)
+    }
+
+    /// Pull to refresh: the rows stay until the first page answers.
+    func refresh() async {
+        await send(feed.refresh())
     }
 
     func reload(_ filters: CatalogFilters) async {
@@ -86,6 +99,11 @@ final class CatalogModel {
             let page = try await service.novels(request.filters, offset: request.offset)
             feed.receive(page, for: request)
         } catch {
+            // A keystroke or leaving the screen cancelled the request: not a network error.
+            if Task.isCancelled {
+                feed.cancel(request)
+                return
+            }
             if case .retry(let filters) = feed.fail(error, for: request) {
                 await reload(filters)
             }
@@ -93,12 +111,17 @@ final class CatalogModel {
     }
 
     private func loadGenres() async {
-        guard let service else { return }
+        guard let service, !genresRequested else { return }
+        genresRequested = true
         do {
             genres = try await service.genres()
             genresState = .loaded
         } catch {
-            genresState = .failed
+            if Task.isCancelled {
+                genresRequested = false
+            } else {
+                genresState = .failed
+            }
         }
     }
 }
@@ -134,7 +157,7 @@ struct CatalogView: View {
         }
         .task(id: catalog.searchText) { await catalog.searchChanged() }
         .task { await catalog.start() }
-        .refreshable { await catalog.retry() }
+        .refreshable { await catalog.refresh() }
         .navigationDestination(for: NovelsRoute.self) { route in
             switch route {
             case .novel(let id):
@@ -247,6 +270,13 @@ struct CatalogView: View {
         case .empty:
             emptyState
         case .ready:
+            if let error = catalog.feed.refreshError {
+                NoticeView(
+                    tone: .warning,
+                    title: String(localized: "Could not refresh the list"),
+                    message: error.message
+                )
+            }
             ForEach(catalog.feed.items) { novel in
                 NavigationLink(value: NovelsRoute.novel(id: novel.id)) {
                     NovelCardView(
@@ -314,64 +344,5 @@ struct CatalogView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
         }
-    }
-}
-
-/// A catalog row: cover, title, author, status, chapters and last update.
-struct NovelCardView: View {
-    let novel: Novel
-    let genres: [Genre]
-    let novelsBaseURL: URL?
-
-    private var genreNames: String {
-        novel.genres.prefix(3).map { Genre.name(for: $0, in: genres) }.joined(separator: " · ")
-    }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            CoverView(novel: novel, novelsBaseURL: novelsBaseURL)
-                .frame(width: 76)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: novel.title)
-                    .font(.headline)
-                    .foregroundStyle(Color.Theme.textPrimary)
-                    .lineLimit(2)
-                if let author = novel.authorLabel {
-                    Text(verbatim: author)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.Theme.textSecondary)
-                        .lineLimit(1)
-                }
-                HStack(spacing: 8) {
-                    if let status = novel.completionStatus {
-                        BadgeView(text: status.label, color: status.color)
-                    }
-                    Text(verbatim: NovelFormat.chapters(novel.publishedChapterCount))
-                        .font(.caption)
-                        .foregroundStyle(Color.Theme.textSecondary)
-                }
-                if let updated = NovelFormat.updated(novel.latestChapterPublishedAt) {
-                    Text(verbatim: updated)
-                        .font(.caption)
-                        .foregroundStyle(Color.Theme.textSecondary)
-                }
-                if !novel.genres.isEmpty {
-                    Text(verbatim: genreNames)
-                        .font(.caption)
-                        .foregroundStyle(Color.Theme.textSecondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.Theme.textSecondary)
-                .padding(.top, 4)
-        }
-        .padding(12)
-        .background(Color.Theme.surface, in: RoundedRectangle(cornerRadius: ThemeTokens.cornerRadius))
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("novel.\(novel.id)")
     }
 }

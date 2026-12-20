@@ -92,6 +92,8 @@ public struct CatalogFeed: Equatable, Sendable {
     public private(set) var error: ContentError?
     /// The failure of a later page (shown under the rows, with retry).
     public private(set) var moreError: ContentError?
+    /// A failed pull to refresh while rows are shown; the rows stay.
+    public private(set) var refreshError: ContentError?
 
     private var nextOffset = 0
     private var token = 0
@@ -104,6 +106,12 @@ public struct CatalogFeed: Equatable, Sendable {
     /// Whether more novels can be requested.
     public var hasMore: Bool {
         loadedFirstPage && !reachedEnd && nextOffset < total && nextOffset <= CatalogFilters.maxOffset
+    }
+
+    /// Nothing is shown, loading or failed: the first page still has to be
+    /// requested (for example after a cancelled request).
+    public var needsLoad: Bool {
+        !loadedFirstPage && !isLoading && error == nil
     }
 
     public var phase: ListPhase {
@@ -121,9 +129,26 @@ public struct CatalogFeed: Equatable, Sendable {
         loadedFirstPage = false
         error = nil
         moreError = nil
+        refreshError = nil
         nextOffset = 0
         reachedEnd = false
         return begin(offset: 0)
+    }
+
+    /// Loads the first page again with the same filters, keeping the rows on
+    /// screen until it answers (pull to refresh). Without rows it is `reload`.
+    public mutating func refresh() -> Request {
+        guard !items.isEmpty else { return reload(filters) }
+        refreshError = nil
+        moreError = nil
+        return begin(offset: 0)
+    }
+
+    /// The request was cancelled (the screen went away or a newer search
+    /// started): no error is shown, and `needsLoad` says whether to ask again.
+    public mutating func cancel(_ request: Request) {
+        guard request.token == token else { return }
+        isLoading = false
     }
 
     /// The next page, or `nil` while a request runs or when nothing is left.
@@ -147,6 +172,12 @@ public struct CatalogFeed: Equatable, Sendable {
         loadedFirstPage = true
         error = nil
         moreError = nil
+        refreshError = nil
+        // A first page (also a refresh) replaces the rows.
+        if request.offset == 0 {
+            items = []
+            reachedEnd = false
+        }
         let known = Set(items.map(\.id))
         items.append(contentsOf: page.items.filter { !known.contains($0.id) })
         total = max(page.total, items.count)
@@ -180,7 +211,9 @@ public struct CatalogFeed: Equatable, Sendable {
                 return .ignored
             }
         }
-        if request.offset == 0 {
+        if request.offset == 0, !items.isEmpty {
+            refreshError = ContentError(failure.error)
+        } else if request.offset == 0 {
             error = ContentError(failure.error)
         } else {
             moreError = ContentError(failure.error)

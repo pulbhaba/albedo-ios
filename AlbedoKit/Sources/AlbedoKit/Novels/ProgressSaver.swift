@@ -20,8 +20,11 @@ public struct ProgressInput: Equatable, Sendable {
 /// - opening a chapter sends anything pending for the last one, then saves the
 ///   new one at position 0 (unless it restores the saved place);
 /// - scrolling records the position and saves it at most once per interval;
-/// - a flush (another chapter, the app going to the background, leaving the
-///   reader) sends a position that has not been sent yet.
+/// - a flush (another chapter, the app going to the background or coming
+///   back, leaving the reader) sends a position that has not been saved yet;
+/// - a failed save is not counted as saved: the next timer or flush sends the
+///   latest position again (once per trigger, never in a loop). A failure for
+///   a chapter the reader has left is dropped, since a newer save replaces it.
 public struct ProgressSchedule: Equatable, Sendable {
     /// Shortest time between two saves while scrolling.
     public static let interval: TimeInterval = 15
@@ -32,6 +35,8 @@ public struct ProgressSchedule: Equatable, Sendable {
     private var position: Double?
     private var savedPosition: Double?
     private var lastSaveAt: Date?
+    /// The last save of the current position failed; send it again.
+    private var retryPending = false
     /// A timer is waiting to save the latest position.
     public private(set) var isTimerPending = false
 
@@ -64,6 +69,7 @@ public struct ProgressSchedule: Equatable, Sendable {
             sends.append(markSent(now: now))
         } else {
             savedPosition = self.position
+            retryPending = false
         }
         return sends
     }
@@ -73,7 +79,7 @@ public struct ProgressSchedule: Equatable, Sendable {
     public mutating func scrolled(to position: Double, now: Date) -> TimeInterval? {
         guard !chapterId.isEmpty else { return nil }
         self.position = Self.rounded(position)
-        guard !isTimerPending, self.position != savedPosition else { return nil }
+        guard !isTimerPending, hasUnsavedPosition else { return nil }
         isTimerPending = true
         guard let lastSaveAt else { return 0 }
         return max(lastSaveAt.addingTimeInterval(interval).timeIntervalSince(now), 0)
@@ -83,15 +89,27 @@ public struct ProgressSchedule: Equatable, Sendable {
     public mutating func timerFired(now: Date) -> ProgressInput? {
         guard isTimerPending else { return nil }
         isTimerPending = false
-        guard !chapterId.isEmpty, position != savedPosition else { return nil }
+        guard hasUnsavedPosition else { return nil }
         return markSent(now: now)
     }
 
     /// A position that has not been sent yet, to send now.
     public mutating func flush(now: Date) -> ProgressInput? {
         isTimerPending = false
-        guard !chapterId.isEmpty, position != savedPosition else { return nil }
+        guard hasUnsavedPosition else { return nil }
         return markSent(now: now)
+    }
+
+    /// A save did not reach the server. When it was the latest save of the
+    /// open chapter, that position counts as unsaved again.
+    public mutating func failed(_ input: ProgressInput) {
+        guard input.novelId == novelId, input.chapterId == chapterId, input.position == savedPosition else { return }
+        retryPending = true
+    }
+
+    /// Whether the open chapter has a position the server does not have.
+    public var hasUnsavedPosition: Bool {
+        !chapterId.isEmpty && (position != savedPosition || retryPending)
     }
 
     /// Stops following the chapter (after a final `flush`).
@@ -101,10 +119,12 @@ public struct ProgressSchedule: Equatable, Sendable {
         chapterId = ""
         position = nil
         savedPosition = nil
+        retryPending = false
     }
 
     private mutating func markSent(now: Date) -> ProgressInput {
         savedPosition = position
+        retryPending = false
         lastSaveAt = now
         return ProgressInput(novelId: novelId, chapterId: chapterId, position: position)
     }
@@ -112,8 +132,9 @@ public struct ProgressSchedule: Equatable, Sendable {
 
 /// Saves the reader's place to the server without flooding it, following
 /// `ProgressSchedule`. Saves are sent one at a time in order, so an older
-/// position never lands after a newer one. Failures are ignored: progress is
-/// best effort and the next save repeats it.
+/// position never lands after a newer one. A failed save (other than an ended
+/// session) leaves the position unsaved, so the next timer or flush sends it
+/// again; the app flushes when it comes back to the foreground.
 ///
 /// It lives on the main actor so the reader's scroll positions reach it
 /// synchronously and in order.
@@ -203,9 +224,15 @@ public final class ProgressSaver {
     private func enqueue(_ input: ProgressInput) {
         let previous = queue
         let save = save
-        queue = Task {
+        queue = Task { [weak self] in
             await previous?.value
-            try? await save(input)
+            do {
+                try await save(input)
+            } catch APIError.signedOut {
+                // The session ended: there is nobody to save for.
+            } catch {
+                self?.schedule.failed(input)
+            }
         }
     }
 }

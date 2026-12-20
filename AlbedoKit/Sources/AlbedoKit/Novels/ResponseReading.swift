@@ -16,11 +16,12 @@ enum ResponseReading {
         let offset: Int?
     }
 
-    /// Whether the response legitimately has no body.
+    /// Whether the response legitimately has no body: `204`, or a JSON
+    /// `null`, as on the web. An empty `200` body is not "no body": a proxy or
+    /// gateway that sends one gets an error with retry, not an empty list.
     static func hasNoBody(_ data: Data, status: Int) -> Bool {
         guard status != 204 else { return true }
-        let text = String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text == "" || text == "null"
+        return String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) == "null"
     }
 
     /// The `items` of a `{items, ...}` body, with `total` and `offset` when the body has valid ones.

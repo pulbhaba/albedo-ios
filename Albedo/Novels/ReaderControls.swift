@@ -86,7 +86,7 @@ struct ContentsSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     switch reader.contents {
                     case .idle, .loading:
                         LoadingStateView(label: String(localized: "Loading the table of contents…"))
@@ -236,5 +236,50 @@ final class BackgroundTask {
         guard identifier != .invalid else { return }
         UIApplication.shared.endBackgroundTask(identifier)
         identifier = .invalid
+    }
+}
+
+/// Reader text sizes: the chosen size scaled by the Dynamic Type setting, and
+/// line spacing that gives the web's line-height ratio.
+struct ReaderTypography {
+    let bodySize: Double
+    let titleSize: Double
+    let lineSpacing: Double
+    let design: Font.Design
+
+    init(settings: ReaderSettings, dynamicTypeSize: DynamicTypeSize) {
+        let traits = UITraitCollection(preferredContentSizeCategory: dynamicTypeSize.contentSizeCategory)
+        let scaledBody = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
+        bodySize = settings.scaledFontSize(scaledBody: scaledBody)
+        titleSize = bodySize * 1.4
+        design = settings.fontFamily.design
+        var font = UIFont.systemFont(ofSize: bodySize)
+        if settings.fontFamily == .serif, let serif = font.fontDescriptor.withDesign(.serif) {
+            font = UIFont(descriptor: serif, size: bodySize)
+        }
+        lineSpacing = settings.lineSpacing(fontSize: bodySize, naturalLineHeight: font.lineHeight)
+    }
+
+    var body: Font { .system(size: bodySize, design: design) }
+    var title: Font { .system(size: titleSize, weight: .semibold, design: design) }
+}
+
+extension DynamicTypeSize {
+    var contentSizeCategory: UIContentSizeCategory {
+        switch self {
+        case .xSmall: .extraSmall
+        case .small: .small
+        case .medium: .medium
+        case .large: .large
+        case .xLarge: .extraLarge
+        case .xxLarge: .extraExtraLarge
+        case .xxxLarge: .extraExtraExtraLarge
+        case .accessibility1: .accessibilityMedium
+        case .accessibility2: .accessibilityLarge
+        case .accessibility3: .accessibilityExtraLarge
+        case .accessibility4: .accessibilityExtraExtraLarge
+        case .accessibility5: .accessibilityExtraExtraExtraLarge
+        @unknown default: .large
+        }
     }
 }

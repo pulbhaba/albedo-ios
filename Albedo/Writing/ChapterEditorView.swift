@@ -105,6 +105,13 @@ struct ChapterEditorView: View {
     private var ready: some View {
         VStack(alignment: .leading, spacing: 10) {
             notices
+            HStack(spacing: 12) {
+                statusLine
+                Spacer(minLength: 0)
+                Text(verbatim: WriterFormat.words(editor.wordCount))
+                    .font(.footnote)
+                    .foregroundStyle(Color.Theme.textSecondary)
+            }
             TextField(text: Binding { editor.title } set: { editor.setTitle($0) }) {
                 Text("Chapter title")
             }
@@ -146,9 +153,6 @@ struct ChapterEditorView: View {
                             .accessibilityHidden(true)
                     }
                 }
-            Text(verbatim: WriterFormat.words(editor.wordCount))
-                .font(.caption)
-                .foregroundStyle(Color.Theme.textSecondary)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -190,9 +194,6 @@ struct ChapterEditorView: View {
             }
             .disabled(isLeaving)
             .accessibilityIdentifier("editor.back")
-        }
-        ToolbarItem(placement: .status) {
-            statusLine
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             if editor.phase == .ready, let chapter = editor.chapter {

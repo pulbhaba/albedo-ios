@@ -59,6 +59,11 @@ extension ManuscriptsService {
         try await object(.json("GET", url(["manuscripts", novelId, "chapters", chapterId])), as: ChapterDraft.self)
     }
 
+    /// The signed-in account, or `nil` when the session ended.
+    public func currentUsername() async -> String? {
+        await session.session?.username
+    }
+
     /// Saves the working draft. Never changes what readers see; `409` when
     /// `baseUpdatedAt` is stale.
     public func save(

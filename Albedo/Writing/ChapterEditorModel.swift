@@ -81,8 +81,13 @@ final class ChapterEditorModel {
         let service = service
         let novelId = novelId
         let chapterId = chapterId
+        let username = username
         let saver = ChapterSaver(draft: draft, key: key, store: store) { input in
-            guard let service else { throw ManuscriptRequestError(.signedOut) }
+            // Never send one account's text with another account's session:
+            // the text stays in this account's local copy instead.
+            guard let service, await service.currentUsername() == username else {
+                throw ManuscriptRequestError(.signedOut)
+            }
             return try await service.save(novelId: novelId, chapterId: chapterId, input)
         }
         saver.onState = { [weak self] in self?.autosave = $0 }

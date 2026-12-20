@@ -220,3 +220,21 @@ struct ReaderSettingsSheet: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+/// Asks iOS for time to finish a save after the app leaves the foreground.
+@MainActor
+final class BackgroundTask {
+    private var identifier = UIBackgroundTaskIdentifier.invalid
+
+    func begin() {
+        identifier = UIApplication.shared.beginBackgroundTask { [weak self] in
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard identifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(identifier)
+        identifier = .invalid
+    }
+}

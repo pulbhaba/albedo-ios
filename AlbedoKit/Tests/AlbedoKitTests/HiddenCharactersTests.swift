@@ -38,6 +38,16 @@ struct HiddenCharactersTests {
         #expect(HiddenCharacters.contains("ක්\u{200D}\u{200D}ෂ"))
     }
 
+    @Test func unassignedCodePointsAreLeftToTheService() {
+        // U+0378 is unassigned; newer emoji are unassigned on older iOS data.
+        #expect(!HiddenCharacters.contains("pen\u{0378}name"))
+        #expect(!HiddenCharacters.contains("a\u{200D}\u{0378}"))
+        #expect(ModerationRules.nameProblem("pen\u{0378}name") == nil)
+        #expect(AccountRules.hasDisallowedCharacter("pen\u{0378}name") == false)
+        // Private use and surrogates stay refused.
+        #expect(HiddenCharacters.contains("pen\u{E000}name"))
+    }
+
     @Test func reasonsAllowLineBreaksAndTabs() {
         #expect(!HiddenCharacters.contains("a\nb\r\n\tc", allowed: ["\n", "\r", "\t"]))
         #expect(HiddenCharacters.contains("a\nb"))

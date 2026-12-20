@@ -1,8 +1,11 @@
 import Foundation
 
 /// The novels service's shared rule for hidden characters in validated text
-/// (takedown reasons, genre names): control, format, surrogate, private-use
-/// and unassigned code points and line or paragraph separators are refused.
+/// (takedown reasons, genre names): control, format, surrogate and
+/// private-use code points and line or paragraph separators are refused.
+/// Code points the device's Unicode data calls unassigned (Cn) are not
+/// refused and count as visible: older iOS versions do not know newer
+/// characters such as recent emoji, and the service is the stricter gate.
 /// A zero-width joiner (U+200D) or non-joiner (U+200C) at index `i` is
 /// accepted only when `i > 0` and
 ///
@@ -43,7 +46,7 @@ public enum HiddenCharacters {
 
     static func isHidden(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.properties.generalCategory {
-        case .control, .format, .surrogate, .privateUse, .unassigned, .lineSeparator, .paragraphSeparator: true
+        case .control, .format, .surrogate, .privateUse, .lineSeparator, .paragraphSeparator: true
         default: false
         }
     }
@@ -65,8 +68,8 @@ public enum HiddenCharacters {
             || (0x180B...0x180D).contains(code) || code == 0x180F
     }
 
-    /// Whether the scalar draws something: not whitespace, not in a C or Z
-    /// category, not a filler; a variation selector only right after a
+    /// Whether the scalar draws something: not whitespace, not hidden, not a
+    /// separator, not a filler (unassigned code points count as visible); a variation selector only right after a
     /// visible character that is not a selector.
     static func isVisible(_ scalars: [Unicode.Scalar], _ index: Int) -> Bool {
         guard scalars.indices.contains(index) else { return false }

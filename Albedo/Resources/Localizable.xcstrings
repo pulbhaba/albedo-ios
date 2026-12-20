@@ -41,6 +41,46 @@
         }
       }
     },
+    "%lld unread chapters" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unread chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unread chapters"
+                }
+              }
+            }
+          }
+        },
+        "si" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "නොකියවූ පරිච්ඡේද %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "නොකියවූ පරිච්ඡේද %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "About your writing (optional)" : {
       "localizations" : {
         "en" : {
@@ -245,6 +285,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "අවලංගු කරන්න"
+          }
+        }
+      }
+    },
+    "Caught up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caught up"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සියල්ල කියවා ඇත"
           }
         }
       }
@@ -473,6 +529,22 @@
         }
       }
     },
+    "Continue reading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue reading"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "දිගටම කියවන්න"
+          }
+        }
+      }
+    },
     "Continue reading · Chapter %lld" : {
       "localizations" : {
         "en" : {
@@ -485,6 +557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "දිගටම කියවන්න · පරිච්ඡේදය %lld"
+          }
+        }
+      }
+    },
+    "Could not add “%@” back to your library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not add “%@” back to your library"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” නැවත ඔබගේ පුස්තකාලයට එක් කළ නොහැකි විය"
           }
         }
       }
@@ -549,6 +637,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ ගිණුම පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not open “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not open “%@”"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” විවෘත කළ නොහැකි විය"
           }
         }
       }
@@ -661,6 +765,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ ප්‍රවේශය නැවුම් කළ නොහැකි විය. ඉවත් වී නැවත ඇතුළු වන්න."
+          }
+        }
+      }
+    },
+    "Could not refresh your library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not refresh your library"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පුස්තකාලය නැවුම් කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Could not remove “%@” from your library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not remove “%@” from your library"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ඔබගේ පුස්තකාලයෙන් ඉවත් කළ නොහැකි විය"
           }
         }
       }
@@ -1201,6 +1337,22 @@
         }
       }
     },
+    "Latest: Chapter %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest: Chapter %lld"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවතම: පරිච්ඡේදය %lld"
+          }
+        }
+      }
+    },
     "Library" : {
       "localizations" : {
         "en" : {
@@ -1329,6 +1481,22 @@
         }
       }
     },
+    "Loading your library…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your library…"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පුස්තකාලය පූරණය වෙමින්…"
+          }
+        }
+      }
+    },
     "Member since" : {
       "localizations" : {
         "en" : {
@@ -1373,6 +1541,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මගේ නවකතා"
+          }
+        }
+      }
+    },
+    "New chapter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chapter"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නව පරිච්ඡේදයක්"
           }
         }
       }
@@ -1505,6 +1689,22 @@
         }
       }
     },
+    "Not started" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not started"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "තවම කියවීම අරඹා නැත"
+          }
+        }
+      }
+    },
     "Novel not found" : {
       "localizations" : {
         "en" : {
@@ -1565,6 +1765,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "දිගටම පළවේ"
+          }
+        }
+      }
+    },
+    "Open a novel and choose “Add to library” to keep it here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a novel and choose “Add to library” to keep it here."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතාවක් විවෘත කර, එය මෙහි තබා ගැනීමට “පුස්තකාලයට එක් කරන්න” තෝරන්න."
           }
         }
       }
@@ -1693,6 +1909,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "සිත්තරා හි නවකතා කියවන්න. ලියාපදිංචි වීමෙන් පසු ලේඛකයෙකු වීමට ඉල්ලිය හැක."
+          }
+        }
+      }
+    },
+    "Read up to chapter %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read up to chapter %lld"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld වන පරිච්ඡේදය දක්වා කියවා ඇත"
+          }
+        }
+      }
+    },
+    "Read up to chapter %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read up to chapter %lld of %lld"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පරිච්ඡේද %2$lld න් %1$lld වන පරිච්ඡේදය දක්වා කියවා ඇත"
           }
         }
       }
@@ -1841,6 +2089,22 @@
         }
       }
     },
+    "Remove from library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from library"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "පුස්තකාලයෙන් ඉවත් කරන්න"
+          }
+        }
+      }
+    },
     "Remove line breaks and invisible formatting characters (such as direction marks or zero-width spaces)." : {
       "localizations" : {
         "en" : {
@@ -1853,6 +2117,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පේළි බිඳීම් සහ නොපෙනෙන හැඩසවි අක්ෂර (දිශා සලකුණු හෝ ශුන්‍ය-පළල හිස්තැන් වැනි) ඉවත් කරන්න."
+          }
+        }
+      }
+    },
+    "Removed “%@” from your library." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed “%@” from your library."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ඔබගේ පුස්තකාලයෙන් ඉවත් කළා."
           }
         }
       }
@@ -2253,6 +2533,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "කියවීම අරඹන්න"
+          }
+        }
+      }
+    },
+    "Started reading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Started reading"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "කියවීම අරඹා ඇත"
           }
         }
       }
@@ -2689,6 +2985,22 @@
         }
       }
     },
+    "Unable to load your library" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load your library"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පුස්තකාලය පූරණය කළ නොහැකි විය"
+          }
+        }
+      }
+    },
     "Unable to open this novel" : {
       "localizations" : {
         "en" : {
@@ -2701,6 +3013,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "මෙම නවකතාව විවෘත කළ නොහැකි විය"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "අහෝසි කරන්න"
           }
         }
       }
@@ -3005,6 +3333,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ අවසන් ඉල්ලීම ප්‍රතික්ෂේප විය"
+          }
+        }
+      }
+    },
+    "Your library is empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your library is empty"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඔබගේ පුස්තකාලය හිස්ය"
           }
         }
       }

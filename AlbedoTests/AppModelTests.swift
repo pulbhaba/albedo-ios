@@ -77,6 +77,38 @@ struct AppModelTests {
         #expect(model.novelsPath.isEmpty)
     }
 
+    @Test func afterSignOutTheNextSignInShowsTheLoginForm() async throws {
+        let suite = "org.akbo.albedo.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var services = AppModel.Services.offline(roles: ["ROLE_USER"])
+        services.defaults = defaults
+        let model = AppModel(infoDictionary: info, services: services)
+        #expect(!model.loginPrompt.isRequired)
+        await model.signOut()
+        #expect(model.loginPrompt.isRequired)
+        // A relaunch keeps asking until a sign-in succeeds.
+        services.store = InMemoryTokenStore(nil)
+        let relaunched = AppModel(infoDictionary: info, services: services)
+        #expect(relaunched.loginPrompt.isRequired)
+    }
+
+    @Test func libraryScreensNeedTheReaderRole() async {
+        var services = AppModel.Services.offline(roles: ["ROLE_USER"])
+        services.initialLibraryPath = [.novel(id: "n1")]
+        let model = AppModel(infoDictionary: info, services: services)
+        #expect(model.libraryPath == [.novel(id: "n1")])
+        model.browseNovels(from: .library)
+        #expect(model.libraryPath.isEmpty)
+        #expect(model.selectedArea == .novels)
+
+        var editorServices = AppModel.Services.offline(roles: ["ROLE_EDITOR"])
+        editorServices.initialLibraryPath = [.novel(id: "n1")]
+        let editor = AppModel(infoDictionary: info, services: editorServices)
+        #expect(editor.libraryPath.isEmpty)
+        #expect(!editor.allowedAreas.contains(.library))
+    }
+
     @Test func signOutReturnsToTheSignedOutScreen() async {
         let model = AppModel(infoDictionary: info, services: .offline(roles: ["ROLE_USER"]))
         await model.signOut(reason: .passwordChanged)

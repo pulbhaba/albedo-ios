@@ -7,9 +7,11 @@ import Foundation
 /// (`ALBEDO_FIXTURE_SEARCH=<text>` starts the catalog with that search),
 /// `ALBEDO_FIXTURE_NOVEL=<id>` opens a novel page (`missing` for one that is
 /// not found) and `ALBEDO_FIXTURE_CHAPTER=<id>` opens the reader on it.
+/// `ALBEDO_FIXTURE_LIBRARY=empty|error` changes the library answer.
 enum NovelFixtures {
     struct Options {
         var catalog = ""
+        var library = ""
     }
 
     static func answer(method: String, path: String, options: Options) -> (Int, String)? {
@@ -25,6 +27,8 @@ enum NovelFixtures {
             return (200, novel.json(detail: true))
         case (_, "novels", 3), (_, "novels", 4):
             return novelPart(method: method, parts: parts)
+        case ("GET", "library", 1):
+            return library(options)
         case ("PUT", "library", 3), ("DELETE", "library", 3):
             return (method == "PUT" ? 200 : 204, "")
         default:
@@ -70,6 +74,30 @@ enum NovelFixtures {
         default:
             let items = novels.map { $0.json(detail: false) }.joined(separator: ",")
             return (200, #"{"items":[\#(items)],"total":\#(novels.count),"limit":20,"offset":0}"#)
+        }
+    }
+
+    private static func library(_ options: Options) -> (Int, String) {
+        switch options.library {
+        case "empty":
+            return (200, #"{"items":[]}"#)
+        case "error":
+            return (503, #"{"error":"unavailable","message":"The library is unavailable right now."}"#)
+        default:
+            // Reading with a new chapter, not started, and caught up.
+            let reading = #"{"novel":\#(lead.json(detail: false)),"favoritedAt":"2026-12-01T09:00:00+00:00","#
+                + #""progress":\#(progressJSON),"#
+                + #""latestChapter":{"chapterId":"c3","number":3,"title":"Monsoon Road","#
+                + #""publishedAt":"2026-12-20T07:30:00+00:00"},"unreadChapterCount":1}"#
+            let unstarted = #"{"novel":\#(novels[1].json(detail: false)),"favoritedAt":"2026-12-05T09:00:00+00:00","#
+                + #""progress":null,"latestChapter":{"chapterId":"m42","number":42,"title":"සමුගැනීම","#
+                + #""publishedAt":"2026-12-12T10:00:00+00:00"},"unreadChapterCount":42}"#
+            let caughtUp = #"{"novel":\#(novels[4].json(detail: false)),"favoritedAt":"2026-11-20T09:00:00+00:00","#
+                + #""progress":{"novelId":"n5","chapterId":"t25","chapterNumber":25,"position":0.9,"#
+                + #""updatedAt":"2026-12-20T07:00:00+00:00"},"#
+                + #""latestChapter":{"chapterId":"t25","number":25,"title":"Ella Gap","#
+                + #""publishedAt":"2026-12-20T06:00:00+00:00"},"unreadChapterCount":0}"#
+            return (200, #"{"items":[\#(reading),\#(unstarted),\#(caughtUp)]}"#)
         }
     }
 

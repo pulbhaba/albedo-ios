@@ -118,6 +118,19 @@ public struct NovelsService: Sendable {
 
     // MARK: Library
 
+    /// The caller's library in the service's order. Taken-down and
+    /// unpublished novels are left out by the service.
+    public func library() async throws(APIError) -> [LibraryNovel] {
+        let (data, response) = try await checked(.json("GET", url(["library"])))
+        return try ResponseReading.page(data, status: response.statusCode, of: LibraryNovel.self).items
+    }
+
+    /// The chapter "Start reading" opens: chapter 1, or `nil` when nothing is published.
+    public func firstChapterId(of item: LibraryNovel) async throws(APIError) -> String? {
+        if let latest = item.latestChapter, latest.number == 1 { return latest.chapterId }
+        return try await chapters(novelId: item.id).first?.chapterId
+    }
+
     /// Adds the novel to (`true`) or removes it from the caller's library. Both are idempotent.
     public func setInLibrary(_ inLibrary: Bool, novelId: String) async throws(APIError) {
         _ = try await checked(.json(inLibrary ? "PUT" : "DELETE", url(["library", novelId, "favorite"])))

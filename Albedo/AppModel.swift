@@ -42,12 +42,16 @@ final class AppModel {
     var forbiddenArea: AppArea?
     /// The screens pushed on the Novels tab (novel pages and the reader).
     var novelsPath: [NovelsRoute] = []
+    /// The screens pushed on the Library tab (novel pages and the reader).
+    var libraryPath: [NovelsRoute] = []
 
     private(set) var sessions: SessionManager?
     private(set) var accounts: AccountService?
     private(set) var novels: NovelsService?
     /// The filters the catalog starts with.
     let initialCatalogFilters: CatalogFilters
+    /// Whether the next sign-in must show the hosted login form.
+    let loginPrompt: LoginPrompt
     private var changesTask: Task<Void, Never>?
 
     init(
@@ -56,6 +60,7 @@ final class AppModel {
         services: Services = .live
     ) {
         initialCatalogFilters = services.initialCatalogFilters
+        loginPrompt = LoginPrompt(defaults: services.defaults)
         let configuration: AppConfiguration
         do {
             configuration = try AppConfiguration(infoDictionary: infoDictionary, requiresHTTPS: requiresHTTPS)
@@ -87,6 +92,7 @@ final class AppModel {
         }
         if session.map({ AppArea.novels.isAllowed(for: $0.roles) }) == true {
             novelsPath = services.initialNovelsPath
+            libraryPath = services.initialLibraryPath
         }
         changesTask = Task { [weak self, changes = sessions.changes] in
             for await change in changes {
@@ -117,13 +123,16 @@ final class AppModel {
         isSigningIn = true
         signInError = nil
         defer { isSigningIn = false }
-        let request = AuthorizationRequest.make(configuration: configuration)
+        // After a sign-out the hosted page asks for the account again, so a
+        // different account can sign in (the web session is ephemeral too).
+        let request = loginPrompt.authorizationRequest(configuration: configuration)
         do {
             let callback = try await authenticator.authenticate(
                 url: request.url,
                 callbackScheme: configuration.oauthRedirectScheme
             )
             let session = try await sessions.completeSignIn(request, callback: callback)
+            loginPrompt.satisfied()
             notice = nil
             signedIn(session)
         } catch is CancellationError {
@@ -141,6 +150,7 @@ final class AppModel {
     }
 
     func signOut(reason: SessionEnd = .signedOut) async {
+        loginPrompt.require()
         await sessions?.signOut(reason: reason)
     }
 
@@ -161,6 +171,7 @@ final class AppModel {
         do {
             signedIn(try await sessions.refresh())
         } catch APIError.signedOut {
+            loginPrompt.require()
             state = .signedOut
             notice = .sessionExpired
         } catch {
@@ -179,6 +190,29 @@ final class AppModel {
         } else {
             forbiddenArea = area
         }
+    }
+
+    /// The pushed screens of the Novels or Library tab.
+    func path(in stack: NovelsStack) -> [NovelsRoute] {
+        switch stack {
+        case .novels: novelsPath
+        case .library: libraryPath
+        }
+    }
+
+    func setPath(_ path: [NovelsRoute], in stack: NovelsStack) {
+        switch stack {
+        case .novels: novelsPath = path
+        case .library: libraryPath = path
+        }
+    }
+
+    /// Shows the catalog from a screen on `stack` (a missing novel, an empty
+    /// library); that stack goes back to its first screen.
+    func browseNovels(from stack: NovelsStack) {
+        setPath([], in: stack)
+        novelsPath = []
+        open(.novels)
     }
 
     /// Handles a link such as `org.akbo.albedo.novels:/open/admin`.
@@ -200,6 +234,7 @@ final class AppModel {
         // Reader screens need `ROLE_USER`; drop them when the role is gone.
         if !AppArea.novels.isAllowed(for: session.roles) {
             novelsPath = []
+            libraryPath = []
         }
     }
 
@@ -208,9 +243,11 @@ final class AppModel {
         case .updated(let session):
             signedIn(session)
         case .ended(let reason):
+            loginPrompt.require()
             state = .signedOut
             forbiddenArea = nil
             novelsPath = []
+            libraryPath = []
             switch reason {
             case .signedOut: notice = nil
             case .expired: notice = .sessionExpired
@@ -229,8 +266,12 @@ extension AppModel {
         var initialArea: AppArea?
         /// Novel screens to open at launch (Debug fixtures for screenshots).
         var initialNovelsPath: [NovelsRoute] = []
+        /// Library screens to open at launch (Debug fixtures for screenshots).
+        var initialLibraryPath: [NovelsRoute] = []
         /// Catalog filters at launch (Debug fixtures for screenshots).
         var initialCatalogFilters = CatalogFilters()
+        /// Where small preferences live, such as the sign-in prompt flag.
+        var defaults = UserDefaults.standard
 
         static var live: Services {
             #if DEBUG

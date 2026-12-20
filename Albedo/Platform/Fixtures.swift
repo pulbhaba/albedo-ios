@@ -9,7 +9,7 @@ import Foundation
 /// to start signed in with canned responses instead of the network.
 /// `ALBEDO_FIXTURE=signed-out` starts signed out. Novels, novel pages and the
 /// reader use `NovelFixtures` (`ALBEDO_FIXTURE_CATALOG`, `ALBEDO_FIXTURE_SEARCH`,
-/// `ALBEDO_FIXTURE_NOVEL`, `ALBEDO_FIXTURE_CHAPTER`, and
+/// `ALBEDO_FIXTURE_NOVEL`, `ALBEDO_FIXTURE_CHAPTER`, `ALBEDO_FIXTURE_LIBRARY`, and
 /// `ALBEDO_FIXTURE_READER_THEME=dark|light|sepia`). Release builds do not
 /// contain this code.
 enum Fixtures {
@@ -29,7 +29,10 @@ enum Fixtures {
             expiresAt: Date().addingTimeInterval(3600)
         ))
         let request = environment["ALBEDO_FIXTURE_REQUEST"] ?? ""
-        let novels = NovelFixtures.Options(catalog: environment["ALBEDO_FIXTURE_CATALOG"] ?? "")
+        let novels = NovelFixtures.Options(
+            catalog: environment["ALBEDO_FIXTURE_CATALOG"] ?? "",
+            library: environment["ALBEDO_FIXTURE_LIBRARY"] ?? ""
+        )
         var path: [NovelsRoute] = []
         if let novel = environment["ALBEDO_FIXTURE_NOVEL"] {
             path.append(.novel(id: novel))

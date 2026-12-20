@@ -158,14 +158,7 @@ struct CatalogView: View {
         .task(id: catalog.searchText) { await catalog.searchChanged() }
         .task { await catalog.start() }
         .refreshable { await catalog.refresh() }
-        .navigationDestination(for: NovelsRoute.self) { route in
-            switch route {
-            case .novel(let id):
-                NovelPageView(model: model, novelId: id)
-            case .chapter(let novelId, let chapterId):
-                ReaderView(model: model, novelId: novelId, chapterId: chapterId)
-            }
-        }
+        .novelsDestinations(model: model, stack: .novels)
     }
 
     // MARK: Filters

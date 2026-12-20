@@ -23,30 +23,40 @@ public enum ModerationRules {
     public static let maxSlug = 40
 
     /// A takedown reason: trimmed, 1–500 characters (code points); line
-    /// breaks and tabs are allowed, other control and format characters are not.
+    /// breaks and tabs are allowed, other hidden characters are not (zero-width
+    /// joiners only where the service's joiner rule accepts them).
     public static func reasonProblem(_ reason: String) -> ModerationProblem? {
         let text = AdminRules.trimmed(reason)
         if text.isEmpty { return .reasonRequired }
         if AdminRules.length(text) > maxReason { return .reasonTooLong }
-        let allowed: Set<Unicode.Scalar> = ["\n", "\r", "\t"]
-        if text.unicodeScalars.contains(where: { isControlOrFormat($0) && !allowed.contains($0) }) {
-            return .reasonInvisible
-        }
-        return nil
+        return HiddenCharacters.contains(text, allowed: ["\n", "\r", "\t"]) ? .reasonInvisible : nil
     }
 
     /// A genre name as the service stores it: whitespace runs collapsed to one space, trimmed.
     public static func genreName(_ name: String) -> String {
-        name.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        // By code point, as the service splits: a joiner after a space stays (and is refused).
+        var words: [String] = []
+        var word = String.UnicodeScalarView()
+        for scalar in name.unicodeScalars {
+            if scalar.properties.isWhitespace {
+                if !word.isEmpty { words.append(String(word)) }
+                word = String.UnicodeScalarView()
+            } else {
+                word.append(scalar)
+            }
+        }
+        if !word.isEmpty { words.append(String(word)) }
+        return words.joined(separator: " ")
     }
 
-    /// A genre name: 1–60 characters after collapsing whitespace, no control
-    /// or invisible characters.
+    /// A genre name: 1–60 characters after collapsing whitespace, no hidden
+    /// characters (zero-width joiners only where the joiner rule accepts them,
+    /// so Sinhala conjuncts such as "ශ්‍රී" can be written).
     public static func nameProblem(_ name: String) -> ModerationProblem? {
         let text = genreName(name)
         if text.isEmpty { return .nameRequired }
         if AdminRules.length(text) > maxGenreName { return .nameTooLong }
-        if text.unicodeScalars.contains(where: isInvisible) { return .nameInvisible }
+        if HiddenCharacters.contains(text) { return .nameInvisible }
         return nil
     }
 
@@ -88,26 +98,75 @@ public enum ModerationRules {
 
     // MARK: Character classes
 
-    private static func isControlOrFormat(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.properties.generalCategory {
-        case .control, .format: true
-        default: false
-        }
-    }
-
-    /// Unicode category C: control, format, unassigned, private use and surrogate.
-    private static func isInvisible(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.properties.generalCategory {
-        case .control, .format, .unassigned, .privateUse, .surrogate: true
-        default: false
-        }
-    }
-
     private static func isMark(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark: true
         default: false
         }
+    }
+}
+
+/// The novels service's rule for hidden characters in validated text:
+/// control, format, surrogate, private-use and unassigned code points and
+/// line or paragraph separators are refused. A zero-width joiner or
+/// non-joiner is accepted when it is not first and follows a virama (or is a
+/// joiner after a non-joiner after a virama), or sits between two visible
+/// characters.
+enum HiddenCharacters {
+    private static let joiner: Unicode.Scalar = "\u{200D}"
+    private static let nonJoiner: Unicode.Scalar = "\u{200C}"
+    /// Characters outside the C and Z categories that draw nothing.
+    private static let fillers: Set<Unicode.Scalar> = [
+        "\u{034F}", "\u{115F}", "\u{1160}", "\u{2800}", "\u{3164}", "\u{FFA0}"
+    ]
+
+    static func contains(_ text: String, allowed: Set<Unicode.Scalar> = []) -> Bool {
+        let scalars = Array(text.unicodeScalars)
+        return scalars.indices.contains { index in
+            let scalar = scalars[index]
+            return isHidden(scalar) && !allowed.contains(scalar) && !isJoining(scalars, index)
+        }
+    }
+
+    static func isHidden(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .control, .format, .surrogate, .privateUse, .unassigned, .lineSeparator, .paragraphSeparator: true
+        default: false
+        }
+    }
+
+    private static func isJoining(_ scalars: [Unicode.Scalar], _ index: Int) -> Bool {
+        let scalar = scalars[index]
+        guard scalar == joiner || scalar == nonJoiner, index > 0 else { return false }
+        let previous = scalars[index - 1]
+        if isVirama(previous) { return true }
+        if scalar == joiner, previous == nonJoiner, index >= 2, isVirama(scalars[index - 2]) { return true }
+        return isVisible(scalars, index - 1) && isVisible(scalars, index + 1)
+    }
+
+    private static func isVirama(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.canonicalCombiningClass == .virama
+    }
+
+    private static func isVariationSelector(_ scalar: Unicode.Scalar) -> Bool {
+        let code = scalar.value
+        return (0xFE00...0xFE0F).contains(code) || (0xE0100...0xE01EF).contains(code)
+            || (0x180B...0x180D).contains(code) || code == 0x180F
+    }
+
+    /// Whether the scalar draws something: not whitespace, hidden, a separator or a filler.
+    private static func isVisible(_ scalars: [Unicode.Scalar], _ index: Int) -> Bool {
+        guard scalars.indices.contains(index) else { return false }
+        let scalar = scalars[index]
+        if scalar.properties.isWhitespace || isHidden(scalar) || fillers.contains(scalar) { return false }
+        switch scalar.properties.generalCategory {
+        case .spaceSeparator, .lineSeparator, .paragraphSeparator: return false
+        default: break
+        }
+        if isVariationSelector(scalar) {
+            return index > 0 && !isVariationSelector(scalars[index - 1]) && isVisible(scalars, index - 1)
+        }
+        return true
     }
 }
 

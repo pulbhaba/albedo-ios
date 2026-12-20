@@ -119,6 +119,22 @@ struct ModerationRulesTests {
         #expect(ModerationRules.reasonProblem("Line one\n\tLine two") == nil)
         #expect(ModerationRules.reasonProblem("Hidden\u{200B}text") == .reasonInvisible)
         #expect(ModerationRules.reasonProblem("Bell\u{07}") == .reasonInvisible)
+        #expect(ModerationRules.reasonProblem("Para\u{2029}graph") == .reasonInvisible)
+        #expect(ModerationRules.reasonProblem("Copied from ශ්\u{200D}රී Lanka") == nil)
+    }
+
+    @Test func joinersFollowTheServiceRule() {
+        // After a virama (Sinhala conjuncts), or between two visible characters (emoji sequences).
+        #expect(ModerationRules.nameProblem("ශ්\u{200D}රී") == nil)
+        #expect(ModerationRules.nameProblem("ශ්\u{200C}\u{200D}රී") == nil)
+        #expect(ModerationRules.nameProblem("👩\u{200D}🚀 stories") == nil)
+        // First, last, next to whitespace or another hidden character.
+        #expect(ModerationRules.nameProblem("\u{200D}Fantasy") == .nameInvisible)
+        #expect(ModerationRules.nameProblem("Fantasy\u{200D}") == .nameInvisible)
+        #expect(ModerationRules.nameProblem("Dark \u{200D}Fantasy") == .nameInvisible)
+        #expect(ModerationRules.nameProblem("Da\u{200D}\u{200B}rk") == .nameInvisible)
+        #expect(ModerationRules.nameProblem("Da\u{200B}rk") == .nameInvisible)
+        #expect(ModerationRules.nameProblem("Da\u{202E}rk") == .nameInvisible)
     }
 
     @Test func slugsAreLowerCaseWordsWithSingleHyphens() {
@@ -137,7 +153,6 @@ struct ModerationRulesTests {
         #expect(ModerationRules.genreName("  Slice \n of   Life ") == "Slice of Life")
         #expect(ModerationRules.nameProblem(" ") == .nameRequired)
         #expect(ModerationRules.nameProblem(String(repeating: "x", count: 61)) == .nameTooLong)
-        #expect(ModerationRules.nameProblem("ශ්\u{200D}රී") == .nameInvisible)
         #expect(ModerationRules.nameProblem("ප්\u{0DBB}බන්ධ කතා") == nil)
     }
 

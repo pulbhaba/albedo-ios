@@ -78,11 +78,9 @@ struct ModerationActionSheet: View {
     }
 
     private var sheetTitle: String {
-        switch dialog {
-        case .takedown:
-            isChanging ? String(localized: "Change the takedown reason") : String(localized: "Take down \(title)?")
-        case .restore: String(localized: "Restore \(title)?")
-        }
+        if case .restore = dialog { return String(localized: "Restore \(title)?") }
+        if isChanging { return String(localized: "Change the takedown reason") }
+        return String(localized: "Take down \(title)?")
     }
 
     private var explanation: String {
@@ -101,10 +99,9 @@ struct ModerationActionSheet: View {
     }
 
     private var confirmLabel: String {
-        switch dialog {
-        case .takedown: isChanging ? String(localized: "Save reason") : String(localized: "Take down")
-        case .restore: String(localized: "Restore")
-        }
+        if case .restore = dialog { return String(localized: "Restore") }
+        if isChanging { return String(localized: "Save reason") }
+        return String(localized: "Take down")
     }
 
     private var failureTitle: String {

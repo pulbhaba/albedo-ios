@@ -1,0 +1,12 @@
+// Build settings shared by every configuration. Debug.xcconfig and
+// Release.xcconfig include this file and set the service endpoints.
+//
+// A `//` starts a comment in an .xcconfig file, so URLs are written as
+// `http:/$()/host`: the empty `$()` expands to nothing.
+
+// The public PKCE client registered by albedo-auth (no client secret).
+OAUTH_CLIENT_ID = albedo-mobile
+
+// App version, shown to users, and build number.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

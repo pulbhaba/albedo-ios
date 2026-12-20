@@ -1,0 +1,22 @@
+included:
+  - Albedo
+  - AlbedoKit/Sources
+  - AlbedoKit/Tests
+  - AlbedoTests
+excluded:
+  - build
+  - xtool
+  - .build
+  - AlbedoKit/.build
+opt_in_rules:
+  - empty_count
+  - first_where
+  - sorted_imports
+  - trailing_closure
+line_length:
+  warning: 120
+  error: 160
+identifier_name:
+  excluded:
+    - id
+    - ok

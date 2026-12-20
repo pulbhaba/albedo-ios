@@ -162,6 +162,22 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   ignored (the next save repeats them). When the progress cannot be read,
   opening a chapter saves nothing, so an error never overwrites real progress.
 
+### Reading screenshots
+
+iPhone simulator, from the Debug fixtures (CI artifact `albedo-ios-screenshots`):
+
+| Catalog | No match | Error |
+| --- | --- | --- |
+| ![Catalog](docs/screenshots/catalog.png) | ![No match](docs/screenshots/catalog-no-match.png) | ![Error](docs/screenshots/catalog-error.png) |
+
+| Novel page | Reader | Latest chapter |
+| --- | --- | --- |
+| ![Novel page](docs/screenshots/novel-page.png) | ![Reader](docs/screenshots/reader.png) | ![Latest chapter](docs/screenshots/reader-last-chapter.png) |
+
+| Sepia theme | Novel page (Sinhala) |
+| --- | --- |
+| ![Sepia](docs/screenshots/reader-sepia.png) | ![Sinhala](docs/screenshots/novel-page-si.png) |
+
 ### Debug fixtures
 
 Debug builds started with `ALBEDO_FIXTURE=reader|writer|editor|admin|signed-out`

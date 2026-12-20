@@ -78,6 +78,8 @@ public struct WriterHomeState: Equatable, Sendable {
 /// errors under them, and the save in progress.
 public struct NovelFormState: Equatable, Sendable {
     public var form: NovelForm
+    /// A tag typed but not added yet; Save adds it.
+    public var tagInput = ""
     /// The values the service has (the starting values for a new novel).
     public private(set) var original: NovelForm
     public private(set) var errors: [NovelFormField: NovelFieldError] = [:]
@@ -86,6 +88,8 @@ public struct NovelFormState: Equatable, Sendable {
     /// The last save succeeded and nothing was edited since.
     public private(set) var didSave = false
     public let isNew: Bool
+    /// The form as it was sent, so edits typed during the save survive its answer.
+    private var submitted: NovelForm?
 
     /// A form for a new novel.
     public init() {
@@ -101,9 +105,21 @@ public struct NovelFormState: Equatable, Sendable {
         isNew = false
     }
 
-    /// Whether the form differs from what the service has.
+    /// Whether the form differs from what the service has, including a typed tag.
     public var hasChanges: Bool {
-        form.hasChanges(from: original)
+        form.hasChanges(from: original) || hasPendingTag
+    }
+
+    var hasPendingTag: Bool {
+        !NovelForm.normalizedTag(tagInput).isEmpty
+    }
+
+    /// Adds the typed tag (Return, a comma, leaving the field, or Save).
+    public mutating func commitTag() {
+        guard hasPendingTag else { return }
+        form.addTags(String(tagInput.prefix(200)))
+        tagInput = ""
+        edited(.tags)
     }
 
     /// Whether Save may be pressed.
@@ -115,6 +131,7 @@ public struct NovelFormState: Equatable, Sendable {
     /// is not accepted or nothing changed. Marks the form as saving.
     public mutating func submit() -> [String: JSONValue]? {
         guard !isSaving else { return nil }
+        commitTag()
         didSave = false
         generalError = nil
         errors = form.validate()
@@ -122,19 +139,34 @@ public struct NovelFormState: Equatable, Sendable {
         let body = isNew ? form.createBody() : form.updateBody(from: original)
         guard !body.isEmpty else { return nil }
         isSaving = true
+        submitted = form
         return body
     }
 
+    /// The service saved the form. Fields edited while the save ran keep
+    /// the writer's text; the others show the saved values.
     public mutating func saved(_ novel: Manuscript) {
         isSaving = false
-        original = NovelForm(novel)
-        form = original
+        let fresh = NovelForm(novel)
+        let sent = submitted ?? form
+        submitted = nil
+        original = fresh
+        var merged = fresh
+        if form.title != sent.title { merged.title = form.title }
+        if form.synopsis != sent.synopsis { merged.synopsis = form.synopsis }
+        if form.coverUrl != sent.coverUrl { merged.coverUrl = form.coverUrl }
+        if form.genres != sent.genres { merged.genres = form.genres }
+        if form.tags != sent.tags { merged.tags = form.tags }
+        if form.completionStatus != sent.completionStatus { merged.completionStatus = form.completionStatus }
+        if form.isbn != sent.isbn { merged.isbn = form.isbn }
+        form = merged
         errors = [:]
         didSave = true
     }
 
     public mutating func failed(_ failure: NovelFormFailure) {
         isSaving = false
+        submitted = nil
         switch failure {
         case .field(let field, let error): errors[field] = error
         case .general(let error): generalError = error
@@ -144,6 +176,7 @@ public struct NovelFormState: Equatable, Sendable {
     /// The save was cancelled (the screen went away): no error.
     public mutating func cancelled() {
         isSaving = false
+        submitted = nil
     }
 
     /// The writer changed `field`: its error and the saved notice go.
@@ -155,6 +188,7 @@ public struct NovelFormState: Equatable, Sendable {
     /// "Discard changes".
     public mutating func reset() {
         form = original
+        tagInput = ""
         errors = [:]
         generalError = nil
     }

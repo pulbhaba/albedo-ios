@@ -50,6 +50,9 @@ struct NovelDashboardView: View {
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await page.load() }
         .task { await page.load() }
+        .discardGuard(isDirty: page.form?.hasChanges == true) {
+            if model.writerPath.last == .novel(id: page.novelId) { model.writerPath.removeLast() }
+        }
         .alert(
             pending.map(confirmTitle) ?? "",
             isPresented: Binding { pending != nil } set: { if !$0 { pending = nil } },

@@ -50,10 +50,10 @@ public struct ManuscriptsService: Sendable {
             }
             let fresh = page.items.filter { seen.insert($0.id).inserted }
             items += fresh
-            // A short page, a page with nothing new, or the total reached ends the list.
-            if fresh.isEmpty || page.items.count < Self.pageSize || items.count >= (page.total ?? 0) {
-                return items
-            }
+            // A short page, a page with nothing new, or the total reached ends
+            // the list; without a total, full pages keep it going.
+            if fresh.isEmpty || page.items.count < Self.pageSize { return items }
+            if let total = page.total, items.count >= total { return items }
         }
         return items
     }

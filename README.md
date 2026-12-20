@@ -223,7 +223,8 @@ writes but has no reader screens, and the writer screens close when the role
 or the session goes. Writers see only their own novels (`/manuscripts`;
 another author's novel is `404`).
 
-- My novels: `GET /manuscripts` (every page) with the cover, title, Draft or
+- My novels: `GET /manuscripts` (every page; without a `total`, full pages
+  keep loading) with the cover, title, Draft or
   Published, a "Taken down" badge, published and draft chapter counts and
   the last update. The empty state explains the three steps. Loading, empty
   and error states are separate; a failed refresh keeps the rows with a
@@ -234,7 +235,10 @@ another author's novel is `404`).
   before sending. Create sends `POST /manuscripts`; settings send
   `PATCH /manuscripts/{id}` with only the changed fields (`null` clears the
   synopsis, cover URL or ISBN). A `400` shows its message under the named
-  field, a `409` under the ISBN. Deleting the novel needs its title typed.
+  field, a `409` under the ISBN. A typed tag is added on Return, a comma,
+  leaving the field or Save. Fields edited while a save runs keep the
+  writer's text when it answers, and Back asks before discarding unsaved
+  changes. Deleting the novel needs its title typed.
 - A novel's page: header, takedown notice (reason and time, publishing
   disabled), Chapters and Settings. Chapters show number, title, Draft /
   Published / Changes not published, words and dates. Publish, Publish

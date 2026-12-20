@@ -489,6 +489,22 @@
         }
       }
     },
+    "Back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ආපසු"
+          }
+        }
+      }
+    },
     "Become a writer" : {
       "localizations" : {
         "en" : {
@@ -1609,6 +1625,22 @@
         }
       }
     },
+    "Discard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ඉවතලන්න"
+          }
+        }
+      }
+    },
     "Discard changes" : {
       "localizations" : {
         "en" : {
@@ -1621,6 +1653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "වෙනස්කම් ඉවතලන්න"
+          }
+        }
+      }
+    },
+    "Discard unsaved changes?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard unsaved changes?"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නොසුරැකි වෙනස්කම් ඉවතලන්නද?"
           }
         }
       }
@@ -2077,6 +2125,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "පුස්තකාලයේ ඇත"
+          }
+        }
+      }
+    },
+    "Keep editing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "සංස්කරණය දිගටම කරන්න"
           }
         }
       }
@@ -5213,6 +5277,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ඔබගේ ගිණුම සූදානම්. කියවීම ආරම්භ කිරීමට ඇතුළු වන්න."
+          }
+        }
+      }
+    },
+    "Your changes to the novel details have not been saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes to the novel details have not been saved."
+          }
+        },
+        "si" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "නවකතා විස්තරවල ඔබේ වෙනස්කම් සුරැකී නැත."
           }
         }
       }

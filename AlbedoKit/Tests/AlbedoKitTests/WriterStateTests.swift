@@ -47,8 +47,8 @@ struct NovelDashboardStateTests {
     private func loaded(_ chapters: [ManuscriptChapter], novel: Manuscript = novel) -> NovelDashboardState {
         var state = NovelDashboardState()
         let request = state.load()
-        let stale = state.receive(novel: novel, chapters: chapters, for: request)
-        #expect(!stale)
+        let receipt = state.receive(novel: novel, chapters: chapters, for: request)
+        #expect(receipt == .shown)
         return state
     }
 
@@ -101,14 +101,26 @@ struct NovelDashboardStateTests {
         let result4 = state.move(from: 1, to: 0)
         let reorder = try #require(result4)
         // The answer was read before the reorder: the order on screen stays.
-        let staleDuring = state.receive(novel: novel, chapters: [chapter("a", 1), chapter("b", 2)], for: request)
-        #expect(!staleDuring)
+        let during = state.receive(novel: novel, chapters: [chapter("a", 1), chapter("b", 2)], for: request)
+        #expect(during == .shown)
         #expect(state.chapters.map(\.chapterId) == ["b", "a"])
         let before = state.load()
         state.reorderSucceeded(reorder, reply: nil)
         let result5 = state.receive(novel: novel, chapters: [chapter("a", 1), chapter("b", 2)], for: before)
-        #expect(result5)
+        #expect(result5 == .loadAgain)
         #expect(state.chapters.map(\.chapterId) == ["b", "a"])
+    }
+
+    @Test func anOlderAnswerIsDroppedNotShown() {
+        var state = loaded([chapter("a", 1)])
+        let older = state.load()
+        let newer = state.load()
+        let renamed = Manuscript(id: "n1", title: "Renamed")
+        let shown = state.receive(novel: renamed, chapters: [chapter("a", 1)], for: newer)
+        #expect(shown == .shown)
+        let dropped = state.receive(novel: novel, chapters: [], for: older)
+        #expect(dropped == .dropped)
+        #expect(state.novel?.title == "Renamed" && state.chapters.count == 1)
     }
 
     @Test func publishIsRefusedWhileTakenDown() {

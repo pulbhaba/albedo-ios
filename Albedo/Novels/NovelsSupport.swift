@@ -150,7 +150,7 @@ struct LoadingStateView: View {
         VStack(spacing: 12) {
             ProgressView()
             Text(verbatim: label)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Color.Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 240)
@@ -221,7 +221,7 @@ struct BadgeView: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.caption.weight(.semibold))
+            .font(.app(.caption, weight: .semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(color)
@@ -286,7 +286,7 @@ struct GeneratedCoverView: View {
         .overlay {
             GeometryReader { geometry in
                 Text(verbatim: cover.initials)
-                    .font(.system(size: max(geometry.size.width * 0.34, 8), weight: .semibold, design: .serif))
+                    .font(.reading(fixedSize: max(geometry.size.width * 0.34, 8), weight: .semibold))
                     .minimumScaleFactor(0.3)
                     .lineLimit(1)
                     .padding(.horizontal, geometry.size.width * 0.1)

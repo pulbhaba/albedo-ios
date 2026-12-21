@@ -8,12 +8,12 @@ struct AdminUserHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: user.username)
-                .font(.title2.weight(.semibold))
+                .font(.app(.title2, weight: .semibold))
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let name = user.name {
                 Text(verbatim: name)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Color.Theme.textSecondary)
             }
             HStack(spacing: 6) {
@@ -37,7 +37,7 @@ struct AdminUserDetails: View {
     var body: some View {
         Card {
             Text("Details")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             AdminDetailRow(label: String(localized: "Email"), value: user.emailAddress ?? "—")

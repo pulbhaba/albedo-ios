@@ -18,10 +18,10 @@ struct SignedOutView: View {
             Spacer()
             VStack(spacing: 8) {
                 Text("Siththara")
-                    .font(.largeTitle.bold())
+                    .font(.app(.largeTitle, weight: .bold))
                     .foregroundStyle(Color.Theme.textPrimary)
                 Text("Serial novels to read and write.")
-                    .font(.body)
+                    .font(.app(.body))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -44,7 +44,7 @@ struct SignedOutView: View {
                 Button("Create account") {
                     showsRegistration = true
                 }
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Color.Theme.link)
                 .padding(.vertical, 8)
                 .accessibilityIdentifier("createAccountButton")
@@ -52,7 +52,7 @@ struct SignedOutView: View {
                 Button("Forgot password?") {
                     showsPasswordReset = true
                 }
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Color.Theme.textSecondary)
                 .accessibilityIdentifier("forgotPasswordButton")
             }

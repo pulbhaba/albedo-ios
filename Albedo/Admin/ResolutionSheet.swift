@@ -13,7 +13,7 @@ struct ResolutionSheet: View {
             Form {
                 Section {
                     Text(verbatim: title)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Color.Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Text(verbatim: resolution.approve
@@ -24,7 +24,7 @@ struct ResolutionSheet: View {
                         : String(localized: """
                             Their roles stay as they are. They can see the reason on their Become a writer page.
                             """))
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 Section {

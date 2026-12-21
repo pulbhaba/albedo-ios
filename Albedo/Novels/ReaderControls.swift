@@ -9,10 +9,10 @@ struct EndOfChaptersView: View {
     var body: some View {
         VStack(spacing: 6) {
             Text("End of published chapters — check back soon")
-                .font(.headline)
+                .font(.app(.headline))
                 .multilineTextAlignment(.center)
             Text("You are caught up with chapter \(number).")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Color(palette.muted))
                 .multilineTextAlignment(.center)
         }
@@ -64,7 +64,7 @@ struct ChapterNavigationBar: View {
                 Text(verbatim: title)
                 if trailingIcon { Image(systemName: systemImage) }
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, weight: .semibold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 11)
             .foregroundStyle(Color(palette.text).opacity(target == nil ? 0.35 : 1))
@@ -245,23 +245,21 @@ struct ReaderTypography {
     let bodySize: Double
     let titleSize: Double
     let lineSpacing: Double
-    let design: Font.Design
+    let family: AppFont.Family
 
     init(settings: ReaderSettings, dynamicTypeSize: DynamicTypeSize) {
         let traits = UITraitCollection(preferredContentSizeCategory: dynamicTypeSize.contentSizeCategory)
         let scaledBody = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
         bodySize = settings.scaledFontSize(scaledBody: scaledBody)
         titleSize = bodySize * 1.4
-        design = settings.fontFamily.design
-        var font = UIFont.systemFont(ofSize: bodySize)
-        if settings.fontFamily == .serif, let serif = font.fontDescriptor.withDesign(.serif) {
-            font = UIFont(descriptor: serif, size: bodySize)
-        }
+        family = settings.fontFamily.appFamily
+        let font = UIFont(name: AppFont.name(family), size: bodySize) ?? .systemFont(ofSize: bodySize)
         lineSpacing = settings.lineSpacing(fontSize: bodySize, naturalLineHeight: font.lineHeight)
     }
 
-    var body: Font { .system(size: bodySize, design: design) }
-    var title: Font { .system(size: titleSize, weight: .semibold, design: design) }
+    // Fixed sizes: `bodySize` already includes the Dynamic Type scaling.
+    var body: Font { .custom(AppFont.name(family), fixedSize: bodySize) }
+    var title: Font { .custom(AppFont.name(family, weight: .semibold), fixedSize: titleSize) }
 }
 
 extension DynamicTypeSize {

@@ -33,6 +33,7 @@ xtool.yml              xtool bundle ID and Info.plist
 Albedo/                app sources (SwiftUI views, AppModel, theme)
   Support/             Info.plist (Release) and Info-Debug.plist (Debug)
   Resources/           Localizable.xcstrings (English and Sinhala)
+  Fonts/               Literata and Inter (static TTFs) with their OFL licences
 AlbedoKit/             Swift package with app logic and its tests
 AlbedoTests/           unit tests that run in the app on the simulator
 Config/                Shared, Debug and Release .xcconfig files
@@ -169,6 +170,13 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   line spacing) are stored on the device. The chosen text size is scaled by
   the system Dynamic Type setting, and line spacing gives the web's CSS
   line-height ratios.
+- Fonts (as on the web): Serif, the default, is Literata and Sans is Inter;
+  chapter titles, the chapter editor and generated covers use Literata, and
+  the rest of the interface uses Inter, scaled with Dynamic Type. Both are
+  bundled in `Albedo/Fonts/` (SIL Open Font License 1.1, licences beside the
+  files) and registered at launch by `AppFont.configure()`, so the Xcode and
+  xtool builds need no Info.plist entry. Neither has Sinhala glyphs; iOS
+  draws Sinhala text with its system Sinhala font.
 - Progress (`AlbedoKit.ReaderProgressState`, `ProgressSchedule`,
   `ProgressSaver`): until a chapter has been shown, the reader reads
   `GET /novels/{id}/progress` (`204` or `404` mean none, an unreadable `200`

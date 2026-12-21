@@ -17,12 +17,12 @@ struct NovelCardView: View {
                 .frame(width: 76)
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: novel.title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Color.Theme.textPrimary)
                     .lineLimit(2)
                 if let author = novel.authorLabel {
                     Text(verbatim: author)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.textSecondary)
                         .lineLimit(1)
                 }
@@ -31,24 +31,24 @@ struct NovelCardView: View {
                         BadgeView(text: status.label, color: status.color)
                     }
                     Text(verbatim: NovelFormat.chapters(novel.publishedChapterCount))
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if let updated = NovelFormat.updated(novel.latestChapterPublishedAt) {
                     Text(verbatim: updated)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if !novel.genres.isEmpty {
                     Text(verbatim: genreNames)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                         .lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, weight: .semibold))
                 .foregroundStyle(Color.Theme.textSecondary)
                 .padding(.top, 4)
         }

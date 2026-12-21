@@ -177,22 +177,22 @@ struct NovelPageView: View {
                 .frame(width: 120)
             VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: novel.title)
-                    .font(.title2.weight(.bold))
+                    .font(.app(.title2, weight: .bold))
                     .foregroundStyle(Color.Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let author = novel.authorLabel {
                     Text(verbatim: author)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if let status = novel.completionStatus {
                     BadgeView(text: status.label, color: status.color)
                 }
                 Text(verbatim: NovelFormat.chapters(novel.publishedChapterCount))
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Color.Theme.textSecondary)
                 Text(verbatim: NovelFormat.libraries(novel.favoriteCount))
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .accessibilityIdentifier("novel.libraryCount")
             }
@@ -217,7 +217,7 @@ struct NovelPageView: View {
                     novel.inLibrary ? String(localized: "In library") : String(localized: "Add to library"),
                     systemImage: novel.inLibrary ? "bookmark.fill" : "bookmark"
                 )
-                .font(.headline)
+                .font(.app(.headline))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .foregroundStyle(novel.inLibrary ? Color.Theme.success : Color.Theme.textPrimary)
@@ -243,10 +243,10 @@ struct NovelPageView: View {
         let synopsis = novel.synopsis.trimmingCharacters(in: .whitespacesAndNewlines)
         if !synopsis.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Synopsis").font(.headline).foregroundStyle(Color.Theme.textPrimary)
+                Text("Synopsis").font(.app(.headline)).foregroundStyle(Color.Theme.textPrimary)
                 // Plain text with its line breaks; never rendered as markup.
                 Text(verbatim: synopsis)
-                    .font(.body)
+                    .font(.app(.body))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -254,11 +254,11 @@ struct NovelPageView: View {
         if !novel.genres.isEmpty || !novel.tags.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 if !novel.genres.isEmpty {
-                    Text("Genres").font(.subheadline.weight(.semibold)).foregroundStyle(Color.Theme.textPrimary)
+                    Text("Genres").font(.app(.subheadline, weight: .semibold)).foregroundStyle(Color.Theme.textPrimary)
                     chips(novel.genres.map { Genre.name(for: $0, in: []) })
                 }
                 if !novel.tags.isEmpty {
-                    Text("Tags").font(.subheadline.weight(.semibold)).foregroundStyle(Color.Theme.textPrimary)
+                    Text("Tags").font(.app(.subheadline, weight: .semibold)).foregroundStyle(Color.Theme.textPrimary)
                     chips(novel.tags.map { "#\($0)" })
                 }
             }
@@ -270,7 +270,7 @@ struct NovelPageView: View {
             HStack(spacing: 6) {
                 ForEach(values, id: \.self) { value in
                     Text(verbatim: value)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .foregroundStyle(Color.Theme.textSecondary)
@@ -282,7 +282,7 @@ struct NovelPageView: View {
 
     @ViewBuilder private func contents(_ novel: Novel) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Table of contents").font(.headline).foregroundStyle(Color.Theme.textPrimary)
+            Text("Table of contents").font(.app(.headline)).foregroundStyle(Color.Theme.textPrimary)
             switch page.chapters {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, 16)
@@ -331,11 +331,11 @@ struct ChapterRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(verbatim: "\(chapter.number)")
-                .font(.subheadline.monospacedDigit())
+                .font(.app(.subheadline).monospacedDigit())
                 .foregroundStyle(mutedColor)
                 .frame(minWidth: 28, alignment: .trailing)
             Text(verbatim: chapter.title.isEmpty ? String(localized: "Untitled chapter") : chapter.title)
-                .font(.body)
+                .font(.app(.body))
                 .foregroundStyle(textColor)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 8)

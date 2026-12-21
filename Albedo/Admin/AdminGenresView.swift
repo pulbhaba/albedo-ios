@@ -113,7 +113,7 @@ struct AdminGenresView: View {
                     Genres writers choose for their novels. Add new ones, rename them, or retire those \
                     that should no longer be chosen.
                     """)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 AddGenreCard(state: state, model: genres)

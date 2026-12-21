@@ -209,7 +209,7 @@ struct CatalogView: View {
                 }
                 if catalog.filters.isFiltered {
                     Button("Clear filters") { Task { await catalog.clearFilters() } }
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.link)
                         .accessibilityIdentifier("catalog.clear")
                 }
@@ -229,9 +229,9 @@ struct CatalogView: View {
         } label: {
             HStack(spacing: 4) {
                 Text(verbatim: title).lineLimit(1)
-                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                Image(systemName: "chevron.down").font(.app(.caption2, weight: .semibold))
             }
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, weight: .medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .foregroundStyle(active ? Color.Theme.textPrimary : Color.Theme.textSecondary)
@@ -317,7 +317,7 @@ struct CatalogView: View {
         if let error = catalog.feed.moreError {
             VStack(spacing: 8) {
                 Text(verbatim: error.message)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Color.Theme.error)
                     .multilineTextAlignment(.center)
                 Button("Load more") { Task { await catalog.loadMore() } }
@@ -332,7 +332,7 @@ struct CatalogView: View {
                 .task { await catalog.loadMore() }
         } else {
             Text("You have reached the end of the list.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Color.Theme.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)

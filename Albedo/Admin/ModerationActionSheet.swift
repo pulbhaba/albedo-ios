@@ -14,11 +14,11 @@ struct ModerationActionSheet: View {
             Form {
                 Section {
                     Text(verbatim: sheetTitle)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Color.Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Text(verbatim: explanation)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if case .takedown(let draft) = dialog {

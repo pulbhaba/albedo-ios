@@ -44,12 +44,12 @@ struct LibraryRowView: View {
                         .accessibilityIdentifier("library.new.\(novel.id)")
                 }
                 Text(verbatim: novel.title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Color.Theme.textPrimary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 if let author = novel.authorLabel {
                     Text(verbatim: author)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 HStack(spacing: 8) {
@@ -57,20 +57,20 @@ struct LibraryRowView: View {
                         BadgeView(text: status.label, color: status.color)
                     }
                     Text(verbatim: NovelFormat.chapters(novel.publishedChapterCount))
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 progressLine
                 if let latest = item.latestChapter {
                     Text(verbatim: LibraryFormat.latest(latest))
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, weight: .semibold))
                 .foregroundStyle(Color.Theme.textSecondary)
                 .padding(.top, 4)
                 .accessibilityHidden(true)
@@ -96,7 +96,7 @@ struct LibraryRowView: View {
 
     private var placeText: some View {
         Text(verbatim: LibraryFormat.place(reading))
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Color.Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -108,14 +108,14 @@ struct LibraryRowView: View {
                 EmptyView()
             case .reading:
                 Text(verbatim: LibraryFormat.unread(reading.unread))
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, weight: .semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .foregroundStyle(Color.Theme.textPrimary)
                     .background(Color.Theme.raisedSurface, in: Capsule())
             case .caughtUp:
                 Text("Caught up")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Color.Theme.success)
             }
         }
@@ -164,7 +164,7 @@ private struct CompactButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, weight: .semibold))
             .multilineTextAlignment(.center)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)

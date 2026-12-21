@@ -46,7 +46,7 @@ struct WriterHomeView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 Text("Write chapter by chapter. Drafts stay private until you publish them.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if home.state.phase == .ready, let error = home.state.refreshError {
@@ -122,21 +122,21 @@ private struct WriterEmptyView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Start your first novel")
-                .font(.title3.weight(.semibold))
+                .font(.app(.title3, weight: .semibold))
                 .foregroundStyle(Color.Theme.textPrimary)
             Text("Serial fiction, one chapter at a time. Here is how it works:")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Color.Theme.textSecondary)
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: String(localized: "Step \(index + 1)", locale: .app))
-                        .font(.caption.weight(.semibold))
+                        .font(.app(.caption, weight: .semibold))
                         .foregroundStyle(Color.Theme.link)
                     Text(verbatim: step.0)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Color.Theme.textPrimary)
                     Text(verbatim: step.1)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -171,25 +171,25 @@ private struct WriterNovelRow: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: novel.title)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Color.Theme.textPrimary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     WrappingBadges(novel: novel)
                     Text(verbatim: WriterFormat.counts(published: novel.publishedChapterCount,
                                                        drafts: novel.draftChapterCount))
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let updated = NovelFormat.updated(novel.updatedAt) {
                         Text(verbatim: updated)
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(Color.Theme.textSecondary)
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, weight: .semibold))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .padding(.top, 4)
                     .accessibilityHidden(true)

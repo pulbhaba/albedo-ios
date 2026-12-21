@@ -64,17 +64,17 @@ struct AccountView: View {
     private func summary(_ account: MyAccount) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Username").font(.footnote).foregroundStyle(Color.Theme.textSecondary)
+                Text("Username").font(.app(.footnote)).foregroundStyle(Color.Theme.textSecondary)
                 Text(verbatim: account.username)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Color.Theme.textPrimary)
                     .accessibilityIdentifier("account.username")
                 Text("Used to sign in; cannot be changed.")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Color.Theme.textSecondary)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("Roles").font(.footnote).foregroundStyle(Color.Theme.textSecondary)
+                Text("Roles").font(.app(.footnote)).foregroundStyle(Color.Theme.textSecondary)
                 let roles = account.roles.compactMap(Role.init(rawValue:)).sorted()
                 if roles.isEmpty {
                     Text("No roles").foregroundStyle(Color.Theme.textSecondary)
@@ -82,7 +82,7 @@ struct AccountView: View {
                     HStack {
                         ForEach(roles, id: \.self) { role in
                             Text(verbatim: role.label)
-                                .font(.caption.weight(.medium))
+                                .font(.app(.caption, weight: .medium))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(Color.Theme.raisedSurface, in: Capsule())
@@ -93,7 +93,7 @@ struct AccountView: View {
             }
             if let since = account.memberSince {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Member since").font(.footnote).foregroundStyle(Color.Theme.textSecondary)
+                    Text("Member since").font(.app(.footnote)).foregroundStyle(Color.Theme.textSecondary)
                     Text(since, format: Self.memberSinceFormat)
                         .foregroundStyle(Color.Theme.textPrimary)
                 }
@@ -103,7 +103,7 @@ struct AccountView: View {
 
     private func profileCard(_ account: MyAccount) -> some View {
         Card {
-            Text("Profile").font(.title3.weight(.semibold)).foregroundStyle(Color.Theme.textPrimary)
+            Text("Profile").font(.app(.title3, weight: .semibold)).foregroundStyle(Color.Theme.textPrimary)
             if profileSaved {
                 NoticeView(tone: .success, message: String(localized: "Your profile is saved."))
             }
@@ -167,12 +167,12 @@ struct AccountView: View {
 
     private var passwordCard: some View {
         Card {
-            Text("Password").font(.title3.weight(.semibold)).foregroundStyle(Color.Theme.textPrimary)
+            Text("Password").font(.app(.title3, weight: .semibold)).foregroundStyle(Color.Theme.textPrimary)
             Text("""
                 Changing your password signs you out on every device, including this one. You then sign in again \
                 with the new password.
                 """)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Color.Theme.textSecondary)
             if let message = passwordErrors.form {
                 NoticeView(tone: .error, message: message.text)

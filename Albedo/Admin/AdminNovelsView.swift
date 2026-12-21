@@ -106,7 +106,7 @@ struct AdminNovelsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 Text("Every novel that has been published. Open one to read its chapters, take it down, or restore it.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 filterBar
@@ -153,7 +153,7 @@ struct AdminNovelsView: View {
             }
             if novels.filters.isFiltered {
                 Button("Clear filters") { Task { await novels.clearFilters() } }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Color.Theme.link)
                     .accessibilityIdentifier("admin.novels.clear")
             }
@@ -178,7 +178,7 @@ struct AdminNovelsView: View {
                            message: error.adminMessage)
             }
             Text(verbatim: AdminFormat.showing(novels.list.items.count, of: novels.list.total))
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Color.Theme.textSecondary)
             ForEach(novels.list.items) { novel in
                 ModeratedNovelRow(novel: novel)
@@ -230,28 +230,28 @@ private struct ModeratedNovelRow: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: novel.novel.title)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Color.Theme.textPrimary)
                         .multilineTextAlignment(.leading)
                     if let author = novel.author {
                         Text(verbatim: String(localized: "by \(author)", locale: .app))
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(Color.Theme.textSecondary)
                     }
                     BadgeView(text: novel.moderation.state.label, color: novel.moderation.state.color)
                     Text(verbatim: ModerationFormat.counts(chapters: novel.novel.publishedChapterCount,
                                                            favorites: novel.novel.favoriteCount))
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Color.Theme.textSecondary)
                     if let updated = NovelFormat.updated(novel.updatedAt) {
                         Text(verbatim: updated)
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(Color.Theme.textSecondary)
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, weight: .semibold))
                     .foregroundStyle(Color.Theme.textSecondary)
                     .padding(.top, 4)
                     .accessibilityHidden(true)

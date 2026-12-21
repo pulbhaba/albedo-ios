@@ -49,20 +49,13 @@ enum AppFont {
     }
 
     /// The size of each text style at the default Dynamic Type setting (Large).
+    private static let sizes: [Font.TextStyle: CGFloat] = [
+        .largeTitle: 34, .title: 28, .title2: 22, .title3: 20, .headline: 17, .body: 17,
+        .callout: 16, .subheadline: 15, .footnote: 13, .caption: 12, .caption2: 11
+    ]
+
     static func size(of style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        default: 17
-        }
+        sizes[style] ?? 17
     }
 
     private static func uiFont(

@@ -109,40 +109,40 @@ struct ChapterEditorView: View {
                 statusLine
                 Spacer(minLength: 0)
                 Text(verbatim: WriterFormat.words(editor.wordCount))
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
             TextField(text: Binding { editor.title } set: { editor.setTitle($0) }) {
                 Text("Chapter title")
             }
-            .font(.system(.title2, design: .serif).weight(.semibold))
+            .readingFont(.title2, weight: .semibold)
             .foregroundStyle(Color.Theme.textPrimary)
             .focused($titleFocused)
             .submitLabel(.next)
             .accessibilityIdentifier("editor.title")
             if editor.isTitleRefused {
                 Text("This title cannot be saved. Use 255 characters or fewer.")
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(Color.Theme.error)
                     .accessibilityIdentifier("editor.titleError")
             } else {
                 Text(editor.titleIsBlank
                      ? String(localized: "Enter a title. The previous title is kept until you do.")
                      : String(localized: "Readers see title changes immediately, even before you publish."))
-                    .font(.caption)
+                    .appFont(.caption)
                     .foregroundStyle(editor.titleIsBlank ? Color.Theme.warning : Color.Theme.textSecondary)
             }
             if let chapter = editor.chapter {
                 HStack(spacing: 8) {
                     BadgeView(text: chapter.state.label, color: chapter.state.color)
                     Text(verbatim: visibilityHint(chapter))
-                        .font(.caption)
+                        .appFont(.caption)
                         .foregroundStyle(Color.Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             TextEditor(text: Binding { editor.body } set: { editor.setBody($0) })
-                .font(.system(.body, design: .serif))
+                .readingFont(.body)
                 .lineSpacing(6)
                 .scrollContentBackground(.hidden)
                 .foregroundStyle(Color.Theme.textPrimary)
@@ -152,7 +152,7 @@ struct ChapterEditorView: View {
                 .overlay(alignment: .topLeading) {
                     if editor.body.isEmpty {
                         Text("Start writing…")
-                            .font(.system(.body, design: .serif))
+                            .readingFont(.body)
                             .foregroundStyle(Color.Theme.textSecondary)
                             .padding(.top, 8)
                             .padding(.leading, 5)
@@ -177,7 +177,7 @@ struct ChapterEditorView: View {
                 NoticeView(tone: .warning, message: String(localized: """
                     A copy of unsaved text on this device could not be opened. It is kept; try again later.
                     """))
-                Button("Try again", action: editor.retryUnreadableCopies).font(.footnote.weight(.semibold))
+                Button("Try again", action: editor.retryUnreadableCopies).appFont(.footnote, weight: .semibold)
             }
             .accessibilityIdentifier("editor.unreadableCopy")
         }
@@ -188,7 +188,7 @@ struct ChapterEditorView: View {
             HStack(alignment: .top) {
                 NoticeView(tone: .error, title: String(localized: "Not saved"),
                            message: error.writerMessage + " " + String(localized: "Your text is kept on this device."))
-                Button("Try again", action: editor.saveNow).font(.footnote.weight(.semibold))
+                Button("Try again", action: editor.saveNow).appFont(.footnote, weight: .semibold)
             }
             .accessibilityIdentifier("editor.saveError")
         }
@@ -240,7 +240,7 @@ struct ChapterEditorView: View {
         } label: {
             HStack(spacing: 6) {
                 Circle().fill(label.color).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(verbatim: label.text).font(.footnote).foregroundStyle(label.color)
+                Text(verbatim: label.text).appFont(.footnote).foregroundStyle(label.color)
             }
         }
         .disabled(label != .conflict)

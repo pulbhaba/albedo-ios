@@ -108,12 +108,14 @@ struct ForbiddenView: View {
     var body: some View {
         ContentUnavailableView {
             Label("This page needs a different role", systemImage: "lock")
+                .appFont(.title2, weight: .bold)
                 .foregroundStyle(Color.Theme.textPrimary)
         } description: {
             Text("""
                 Reading, writing, and administration are separate permissions. \
                 Ask an administrator if you need access.
                 """)
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textSecondary)
         } actions: {
             Button("Go to your home page", action: goHome)

@@ -140,7 +140,7 @@ struct WriterRequestsView: View {
                     Approve a request to give the reader writer access. Their other roles are kept, \
                     and the new role applies at their next sign-in or session refresh.
                     """)
-                    .font(.subheadline)
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Picker(selection: Binding { state.status } set: { status in
@@ -250,24 +250,24 @@ private struct WriterRequestCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: request.username)
-                        .font(.headline)
+                        .appFont(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                     Spacer(minLength: 8)
                     BadgeView(text: request.status.label, color: request.status.color)
                 }
                 if let name = request.name {
                     Text(verbatim: name)
-                        .font(.subheadline)
+                        .appFont(.subheadline)
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if let sent = AdminFormat.dateTime(request.createdTime) {
                     Text(verbatim: String(localized: "Sent \(sent)", locale: .app))
-                        .font(.caption)
+                        .appFont(.caption)
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if let evidence = request.evidence.map(AdminRules.trimmed), !evidence.isEmpty {
                     Text(verbatim: evidence)
-                        .font(.subheadline)
+                        .appFont(.subheadline)
                         .foregroundStyle(Color.Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -287,12 +287,12 @@ private struct WriterRequestCard: View {
         if let resolved {
             let resolver = request.resolvedBy.map { " " + String(localized: "by \($0)", locale: .app) } ?? ""
             Text(verbatim: String(localized: "Resolved \(resolved)", locale: .app) + resolver)
-                .font(.caption)
+                .appFont(.caption)
                 .foregroundStyle(Color.Theme.textSecondary)
         }
         if let reason = request.resolutionReason.map(AdminRules.trimmed), !reason.isEmpty {
             Text(verbatim: String(localized: "Reason: \(reason)", locale: .app))
-                .font(.subheadline)
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }

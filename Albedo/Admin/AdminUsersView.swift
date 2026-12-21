@@ -106,7 +106,7 @@ struct AdminUsersView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 Text("Find accounts, see their roles, and open an account to change its roles or disable it.")
-                    .font(.subheadline)
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 filterBar
@@ -167,7 +167,7 @@ struct AdminUsersView: View {
                 }
                 if users.filters.isFiltered {
                     Button("Clear filters") { Task { await users.clearFilters() } }
-                        .font(.subheadline)
+                        .appFont(.subheadline)
                         .foregroundStyle(Color.Theme.link)
                         .accessibilityIdentifier("admin.users.clear")
                 }
@@ -215,7 +215,7 @@ struct AdminUsersView: View {
                     .accessibilityIdentifier("admin.users.refreshError")
             }
             Text(verbatim: AdminFormat.showing(users.list.items.count, of: users.list.total))
-                .font(.caption)
+                .appFont(.caption)
                 .foregroundStyle(Color.Theme.textSecondary)
             ForEach(users.list.items) { user in
                 AdminUserRow(user: user)
@@ -267,11 +267,11 @@ private struct AdminUserRow: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: user.username)
-                        .font(.headline)
+                        .appFont(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                     if let name = user.name {
                         Text(verbatim: name)
-                            .font(.subheadline)
+                            .appFont(.subheadline)
                             .foregroundStyle(Color.Theme.textSecondary)
                     }
                     RoleBadges(roles: user.knownRoles)
@@ -288,7 +288,7 @@ private struct AdminUserRow: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .appFont(.footnote, weight: .semibold)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .padding(.top, 4)
                     .accessibilityHidden(true)

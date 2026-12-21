@@ -150,7 +150,7 @@ struct LoadingStateView: View {
         VStack(spacing: 12) {
             ProgressView()
             Text(verbatim: label)
-                .font(.subheadline)
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 240)
@@ -168,12 +168,12 @@ struct EmptyStateView<Actions: View>: View {
     var body: some View {
         ContentUnavailableView {
             Label {
-                Text(verbatim: title).foregroundStyle(Color.Theme.textPrimary)
+                Text(verbatim: title).appFont(.title2, weight: .bold).foregroundStyle(Color.Theme.textPrimary)
             } icon: {
                 Image(systemName: systemImage).foregroundStyle(Color.Theme.textSecondary)
             }
         } description: {
-            Text(verbatim: message).foregroundStyle(Color.Theme.textSecondary)
+            Text(verbatim: message).appFont(.subheadline).foregroundStyle(Color.Theme.textSecondary)
         } actions: {
             actions
         }
@@ -197,12 +197,13 @@ struct ErrorStateView: View {
     var body: some View {
         ContentUnavailableView {
             Label {
-                Text(verbatim: title).foregroundStyle(Color.Theme.textPrimary)
+                Text(verbatim: title).appFont(.title2, weight: .bold).foregroundStyle(Color.Theme.textPrimary)
             } icon: {
                 Image(systemName: "exclamationmark.triangle").foregroundStyle(Color.Theme.error)
             }
         } description: {
-            Text(verbatim: message ?? error.message).foregroundStyle(Color.Theme.textSecondary)
+            Text(verbatim: message ?? error.message).appFont(.subheadline)
+                .foregroundStyle(Color.Theme.textSecondary)
         } actions: {
             if error.isRetryable {
                 Button("Try again", action: retry)
@@ -221,7 +222,7 @@ struct BadgeView: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.caption.weight(.semibold))
+            .appFont(.caption, weight: .semibold)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(color)
@@ -286,7 +287,7 @@ struct GeneratedCoverView: View {
         .overlay {
             GeometryReader { geometry in
                 Text(verbatim: cover.initials)
-                    .font(.system(size: max(geometry.size.width * 0.34, 8), weight: .semibold, design: .serif))
+                    .readingFont(fixedSize: max(geometry.size.width * 0.34, 8), weight: .semibold)
                     .minimumScaleFactor(0.3)
                     .lineLimit(1)
                     .padding(.horizontal, geometry.size.width * 0.1)

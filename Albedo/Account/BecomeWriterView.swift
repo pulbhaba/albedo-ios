@@ -39,7 +39,7 @@ struct BecomeWriterView: View {
     }
 
     @ViewBuilder private func content(for state: WriterRequestState) -> some View {
-        Text("Request writer access").font(.title3.weight(.semibold)).foregroundStyle(Color.Theme.textPrimary)
+        Text("Request writer access").appFont(.title3, weight: .semibold).foregroundStyle(Color.Theme.textPrimary)
         statusNotice(for: state)
         if let message {
             NoticeView(tone: message.isError ? .error : .success, message: message.text)

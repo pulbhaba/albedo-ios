@@ -266,7 +266,7 @@ private struct UndoBanner: View {
 
     private var message: some View {
         Text(verbatim: String(localized: "Removed “\(title)” from your library.", locale: .app))
-            .font(.subheadline)
+            .appFont(.subheadline)
             .foregroundStyle(Color.Theme.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -277,7 +277,7 @@ private struct UndoBanner: View {
                 if isUndoing { ProgressView().controlSize(.small) }
                 Text("Undo")
             }
-            .font(.subheadline.weight(.semibold))
+            .appFont(.subheadline, weight: .semibold)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .foregroundStyle(Color.Theme.textPrimary)

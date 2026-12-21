@@ -232,17 +232,17 @@ private struct NovelDashboardHeader: View {
                 VStack(alignment: .leading, spacing: 6) {
                     WrappingBadges(novel: novel)
                     Text(verbatim: novel.title)
-                        .font(.title2.weight(.semibold))
+                        .appFont(.title2, weight: .semibold)
                         .foregroundStyle(Color.Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     let published = chapters.filter { $0.status == .published }.count
                     Text(verbatim: WriterFormat.counts(published: published, drafts: chapters.count - published))
-                        .font(.subheadline)
+                        .appFont(.subheadline)
                         .foregroundStyle(Color.Theme.textSecondary)
                     if !novel.isPublished {
                         Text("Readers see this novel once you publish its first chapter.")
-                            .font(.footnote)
+                            .appFont(.footnote)
                             .foregroundStyle(Color.Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -285,14 +285,14 @@ private struct DangerZone: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Danger zone")
-                .font(.headline)
+                .appFont(.headline)
                 .foregroundStyle(Color.Theme.error)
                 .accessibilityAddTraits(.isHeader)
             Text("""
                 Deleting the novel removes every chapter, all saved versions, and readers' library entries. \
                 This cannot be undone.
                 """)
-                .font(.subheadline)
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Delete novel", role: .destructive, action: delete)
@@ -325,7 +325,7 @@ private struct DeleteNovelSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Type the novel’s title to confirm")
-                            .font(.subheadline.weight(.medium))
+                            .appFont(.subheadline, weight: .medium)
                             .foregroundStyle(Color.Theme.textSecondary)
                         TextField(text: $typed) { Text(verbatim: novel.title) }
                             .textInputAutocapitalization(.never)

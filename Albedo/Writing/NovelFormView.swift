@@ -107,7 +107,7 @@ struct NovelFormView<Extra: View>: View {
                 .padding(.top, 8)
             } label: {
                 Text("More")
-                    .font(.subheadline.weight(.medium))
+                    .appFont(.subheadline, weight: .medium)
                     .foregroundStyle(Color.Theme.textPrimary)
             }
             .tint(Color.Theme.link)
@@ -159,14 +159,14 @@ struct NovelFormView<Extra: View>: View {
             case .failed:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Genres could not be loaded. You can add them later in the novel settings.")
-                        .font(.footnote)
+                        .appFont(.footnote)
                         .foregroundStyle(Color.Theme.warning)
                     Button("Try again") { Task { await genres.load() } }
-                        .font(.footnote.weight(.semibold))
+                        .appFont(.footnote, weight: .semibold)
                 }
             case .ready(let list) where list.isEmpty:
                 Text("No genres are available yet. You can choose genres later in the novel settings.")
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
             case .ready(let list):
                 ChipFlow(items: list.map { ($0.slug, $0.name) }) { slug, name in
@@ -243,19 +243,19 @@ struct NovelFormView<Extra: View>: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: label)
-                .font(.subheadline.weight(.medium))
+                .appFont(.subheadline, weight: .medium)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             content()
             if let error = state.errors[field] {
                 Text(verbatim: error.text)
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.error)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("novelForm.\(field.rawValue).error")
             } else if let hint {
                 Text(verbatim: hint)
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -292,10 +292,10 @@ struct Chip: View {
         HStack(spacing: 4) {
             Text(verbatim: text)
             if removable {
-                Image(systemName: "xmark").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                Image(systemName: "xmark").appFont(.caption2, weight: .bold).accessibilityHidden(true)
             }
         }
-        .font(.subheadline)
+        .appFont(.subheadline)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .foregroundStyle(selected ? Color.Theme.textPrimary : Color.Theme.textSecondary)

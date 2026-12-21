@@ -18,7 +18,9 @@ let package = Package(
             dependencies: ["AlbedoKit"],
             path: "Albedo",
             // Info.plist files go through xtool.yml; the String Catalog is compiled by Xcode only.
-            exclude: ["Support", "Resources"]
+            exclude: ["Support", "Resources"],
+            // Literata and Inter with their licences, registered at launch by AppFont.configure().
+            resources: [.process("Fonts")]
         )
     ]
 )

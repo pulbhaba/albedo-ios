@@ -98,10 +98,10 @@ struct AdminChapterView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: String(localized: "Chapter \(chapter.number) of \(chapter.totalPublishedChapters)",
                 locale: .app))
-                .font(.caption.weight(.semibold))
+                .appFont(.caption, weight: .semibold)
                 .foregroundStyle(Color.Theme.textSecondary)
             Text(verbatim: chapter.title)
-                .font(.title2.weight(.semibold))
+                .appFont(.title2, weight: .semibold)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -111,7 +111,7 @@ struct AdminChapterView: View {
                 .foregroundStyle(Color.Theme.textSecondary)
         } else {
             Text(verbatim: chapter.body)
-                .font(.body)
+                .appFont(.body)
                 .lineSpacing(6)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .textSelection(.enabled)

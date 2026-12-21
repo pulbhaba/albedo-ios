@@ -183,7 +183,7 @@ struct AdminUserView: View {
             Changes apply when this person next signs in or their session refreshes. \
             Until then, their current session keeps its old roles and access.
             """)
-            .font(.footnote)
+            .appFont(.footnote)
             .foregroundStyle(Color.Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
         rolesCard(user)
@@ -195,11 +195,11 @@ struct AdminUserView: View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Roles")
-                    .font(.headline)
+                    .appFont(.headline)
                     .foregroundStyle(Color.Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Text("Each role is separate; none includes another.")
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
             ForEach(Role.allCases, id: \.self) { role in
@@ -229,7 +229,7 @@ struct AdminUserView: View {
             ) { account.request($0) }
             if user.locked {
                 Text("Sign-in is temporarily locked after repeated failed attempts.")
-                    .font(.footnote)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -300,10 +300,10 @@ private struct AdminSwitch: View {
             Toggle(isOn: Binding { isOn } set: { _ in request(change) }) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title)
-                        .font(.subheadline.weight(.semibold))
+                        .appFont(.subheadline, weight: .semibold)
                         .foregroundStyle(Color.Theme.textPrimary)
                     Text(verbatim: detail)
-                        .font(.footnote)
+                        .appFont(.footnote)
                         .foregroundStyle(Color.Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -317,7 +317,7 @@ private struct AdminSwitch: View {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("Saving…")
-                        .font(.footnote)
+                        .appFont(.footnote)
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 .accessibilityElement(children: .combine)

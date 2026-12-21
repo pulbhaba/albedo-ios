@@ -14,11 +14,11 @@ struct ModerationActionSheet: View {
             Form {
                 Section {
                     Text(verbatim: sheetTitle)
-                        .font(.headline)
+                        .appFont(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Text(verbatim: explanation)
-                        .font(.subheadline)
+                        .appFont(.subheadline)
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 if case .takedown(let draft) = dialog {
@@ -61,16 +61,18 @@ struct ModerationActionSheet: View {
             .disabled(state.isActing)
             .accessibilityIdentifier("admin.moderation.reason")
         } header: {
-            Text("Reason shown to the author")
+            Text("Reason shown to the author").appFont(.footnote)
         } footer: {
             if let problem = draft.problem {
                 Text(verbatim: problem.text)
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.error)
                     .accessibilityIdentifier("admin.moderation.reason.error")
             } else {
                 let length = AdminRules.length(AdminRules.trimmed(draft.reason))
                 let limit = ModerationRules.maxReason
                 Text(verbatim: "\(length.formatted(.number.locale(.app))) / \(limit.formatted(.number.locale(.app)))")
+                    .appFont(.footnote)
                     .accessibilityLabel(Text(verbatim: String(localized: "\(length) of \(limit) characters",
                         locale: .app)))
             }

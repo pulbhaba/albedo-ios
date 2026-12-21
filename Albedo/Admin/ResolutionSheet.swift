@@ -13,7 +13,7 @@ struct ResolutionSheet: View {
             Form {
                 Section {
                     Text(verbatim: title)
-                        .font(.headline)
+                        .appFont(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Text(verbatim: resolution.approve
@@ -24,7 +24,7 @@ struct ResolutionSheet: View {
                         : String(localized: """
                             Their roles stay as they are. They can see the reason on their Become a writer page.
                             """))
-                        .font(.subheadline)
+                        .appFont(.subheadline)
                         .foregroundStyle(Color.Theme.textSecondary)
                 }
                 Section {
@@ -37,9 +37,9 @@ struct ResolutionSheet: View {
                     .lineLimit(3...8)
                     .accessibilityIdentifier("admin.resolution.reason")
                 } header: {
-                    Text("Reason (optional)")
+                    Text("Reason (optional)").appFont(.footnote)
                 } footer: {
-                    reasonFooter
+                    reasonFooter.appFont(.footnote)
                 }
             }
             .navigationTitle(Text(verbatim: actionLabel))

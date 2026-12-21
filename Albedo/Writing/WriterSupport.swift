@@ -160,25 +160,25 @@ struct TakedownNoticeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("An administrator took this novel down")
-                .font(.app(.subheadline, weight: .semibold))
+                .appFont(.subheadline, weight: .semibold)
                 .foregroundStyle(Color.Theme.error)
             Text("""
                 Readers cannot open it right now. You can keep editing, but publishing is disabled \
                 until an administrator restores it.
                 """)
-                .font(.app(.subheadline))
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
             if !moderation.reason.isEmpty {
                 Text("Reason")
-                    .font(.app(.subheadline, weight: .semibold))
+                    .appFont(.subheadline, weight: .semibold)
                     .foregroundStyle(Color.Theme.textPrimary)
                 Text(verbatim: moderation.reason)
-                    .font(.app(.subheadline))
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textPrimary)
             }
             if let time = WriterFormat.dateTime(moderation.takenDownAt) {
                 Text(verbatim: String(localized: "Taken down \(time)", locale: .app))
-                    .font(.app(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
         }

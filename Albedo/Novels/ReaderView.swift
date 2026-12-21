@@ -162,6 +162,7 @@ struct ReaderView: View {
     @AppStorage(ReaderSettings.storageKey) private var storedSettings = Data()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
 
     enum Sheet: String, Identifiable {
         case contents, settings
@@ -292,10 +293,12 @@ struct ReaderView: View {
     private func chapter(_ content: ChapterContent) -> some View {
         let navigation = ChapterNavigation(content)
         let paragraphs = reader.paragraphs
-        let typography = ReaderTypography(settings: settings, dynamicTypeSize: dynamicTypeSize)
+        let typography = ReaderTypography(
+            settings: settings, dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight
+        )
         return VStack(alignment: .leading, spacing: 0) {
             Text("Chapter \(navigation.number) of \(navigation.total)")
-                .font(.app(.footnote, weight: .semibold))
+                .appFont(.footnote, weight: .semibold)
                 .textCase(.uppercase)
                 .foregroundStyle(Color(palette.muted))
                 .accessibilityIdentifier("reader.position")

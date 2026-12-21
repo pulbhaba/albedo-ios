@@ -9,10 +9,10 @@ struct EndOfChaptersView: View {
     var body: some View {
         VStack(spacing: 6) {
             Text("End of published chapters — check back soon")
-                .font(.app(.headline))
+                .appFont(.headline)
                 .multilineTextAlignment(.center)
             Text("You are caught up with chapter \(number).")
-                .font(.app(.subheadline))
+                .appFont(.subheadline)
                 .foregroundStyle(Color(palette.muted))
                 .multilineTextAlignment(.center)
         }
@@ -64,7 +64,7 @@ struct ChapterNavigationBar: View {
                 Text(verbatim: title)
                 if trailingIcon { Image(systemName: systemImage) }
             }
-            .font(.app(.subheadline, weight: .semibold))
+            .appFont(.subheadline, weight: .semibold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 11)
             .foregroundStyle(Color(palette.text).opacity(target == nil ? 0.35 : 1))
@@ -158,7 +158,7 @@ struct ReaderSettingsSheet: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Theme")
+                    Text("Theme").appFont(.footnote)
                 }
                 Section {
                     HStack {
@@ -182,7 +182,7 @@ struct ReaderSettingsSheet: View {
                     }
                     .buttonStyle(.borderless)
                 } header: {
-                    Text("Text size")
+                    Text("Text size").appFont(.footnote)
                 }
                 Section {
                     Picker(selection: $settings.fontFamily) {
@@ -194,7 +194,7 @@ struct ReaderSettingsSheet: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Font")
+                    Text("Font").appFont(.footnote)
                 }
                 Section {
                     Picker(selection: $settings.lineSpacing) {
@@ -206,7 +206,7 @@ struct ReaderSettingsSheet: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Line spacing")
+                    Text("Line spacing").appFont(.footnote)
                 }
             }
             .navigationTitle(Text("Reader settings"))
@@ -240,26 +240,30 @@ final class BackgroundTask {
 }
 
 /// Reader text sizes: the chosen size scaled by the Dynamic Type setting, and
-/// line spacing that gives the web's line-height ratio.
+/// line spacing that gives the web's line-height ratio. With Bold Text on, each face is one
+/// weight heavier.
 struct ReaderTypography {
     let bodySize: Double
     let titleSize: Double
     let lineSpacing: Double
     let family: AppFont.Family
+    let boldText: Bool
 
-    init(settings: ReaderSettings, dynamicTypeSize: DynamicTypeSize) {
+    init(settings: ReaderSettings, dynamicTypeSize: DynamicTypeSize, legibilityWeight: LegibilityWeight?) {
         let traits = UITraitCollection(preferredContentSizeCategory: dynamicTypeSize.contentSizeCategory)
         let scaledBody = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
         bodySize = settings.scaledFontSize(scaledBody: scaledBody)
         titleSize = bodySize * 1.4
         family = settings.fontFamily.appFamily
-        let font = UIFont(name: AppFont.name(family), size: bodySize) ?? .systemFont(ofSize: bodySize)
+        boldText = legibilityWeight == .bold
+        let name = AppFont.name(family, boldText: boldText)
+        let font = UIFont(name: name, size: bodySize) ?? .systemFont(ofSize: bodySize)
         lineSpacing = settings.lineSpacing(fontSize: bodySize, naturalLineHeight: font.lineHeight)
     }
 
     // Fixed sizes: `bodySize` already includes the Dynamic Type scaling.
-    var body: Font { .custom(AppFont.name(family), fixedSize: bodySize) }
-    var title: Font { .custom(AppFont.name(family, weight: .semibold), fixedSize: titleSize) }
+    var body: Font { .custom(AppFont.name(family, boldText: boldText), fixedSize: bodySize) }
+    var title: Font { .custom(AppFont.name(family, weight: .semibold, boldText: boldText), fixedSize: titleSize) }
 }
 
 extension DynamicTypeSize {

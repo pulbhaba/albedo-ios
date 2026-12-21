@@ -10,11 +10,11 @@ struct AddGenreCard: View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Add a genre")
-                    .font(.app(.headline))
+                    .appFont(.headline)
                     .foregroundStyle(Color.Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Text("New genres appear at the end of the list. The slug is permanent.")
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -64,7 +64,7 @@ private struct GenreField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: label)
-                .font(.app(.subheadline, weight: .medium))
+                .appFont(.subheadline, weight: .medium)
                 .foregroundStyle(Color.Theme.textPrimary)
             TextField(text: $text, prompt: Text(verbatim: prompt)) { Text(verbatim: label) }
                 .padding(12)
@@ -77,12 +77,12 @@ private struct GenreField: View {
                 .accessibilityIdentifier(identifier)
             if let error {
                 Text(verbatim: error.text)
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.error)
                     .accessibilityIdentifier("\(identifier).error")
             } else if let hint {
                 Text(verbatim: hint)
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
         }
@@ -106,7 +106,7 @@ struct GenreRow: View {
             }
             Toggle(isOn: Binding { genre.retired } set: { model.setRetired(genre.slug, retired: $0) }) {
                 Text("Retired")
-                    .font(.app(.subheadline))
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textPrimary)
             }
             .tint(Color.Theme.warning)
@@ -134,7 +134,7 @@ struct GenreRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(verbatim: genre.name)
-                        .font(.app(.headline))
+                        .appFont(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                     if genre.retired {
                         BadgeView(text: String(localized: "Retired"), color: Color.Theme.warning)
@@ -144,7 +144,7 @@ struct GenreRow: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(Color.Theme.textSecondary)
                 Text(verbatim: ModerationFormat.usedBy(genre.novelCount))
-                    .font(.app(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
             .accessibilityElement(children: .combine)

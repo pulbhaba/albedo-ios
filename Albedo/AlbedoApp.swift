@@ -14,7 +14,7 @@ struct AlbedoApp: App {
             RootView(model: model)
                 .preferredColorScheme(.dark)
                 // Inter for text that does not choose its own font.
-                .font(.app(.body))
+                .appFont(.body)
                 // Text, numbers and dates in the app's language, also on a
                 // device whose language the app does not have.
                 .environment(\.locale, .app)

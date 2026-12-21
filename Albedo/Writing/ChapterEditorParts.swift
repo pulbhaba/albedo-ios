@@ -11,10 +11,10 @@ struct RestoreCopyNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Unsaved text found on this device")
-                .font(.app(.subheadline, weight: .semibold))
+                .appFont(.subheadline, weight: .semibold)
                 .foregroundStyle(Color.Theme.warning)
             Text(verbatim: description)
-                .font(.app(.subheadline))
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
@@ -70,7 +70,7 @@ struct ConflictSheet: View {
                         text: editor.body
                     )
                     Text("If you load the saved version, your text stays on this device and you can restore it.")
-                        .font(.app(.footnote))
+                        .appFont(.footnote)
                         .foregroundStyle(Color.Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button("Keep my text", action: editor.keepMyText)
@@ -97,14 +97,14 @@ struct ConflictSheet: View {
 
     private func version(heading: String, detail: String?, text: String?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: heading).font(.app(.headline)).foregroundStyle(Color.Theme.textPrimary)
+            Text(verbatim: heading).appFont(.headline).foregroundStyle(Color.Theme.textPrimary)
             if let detail {
-                Text(verbatim: detail).font(.app(.caption)).foregroundStyle(Color.Theme.textSecondary)
+                Text(verbatim: detail).appFont(.caption).foregroundStyle(Color.Theme.textSecondary)
             }
             if let text {
                 ScrollView {
                     Text(verbatim: text.isEmpty ? " " : text)
-                        .font(.reading(.callout))
+                        .readingFont(.callout)
                         .foregroundStyle(Color.Theme.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .textSelection(.enabled)

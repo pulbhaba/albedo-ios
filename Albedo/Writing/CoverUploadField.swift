@@ -200,17 +200,17 @@ struct CoverUploadField: View {
                         Any photo at least 200 pixels on each side. Larger photos are scaled down \
                         to 1600 pixels and sent as JPEG. A 2:3 portrait image works best; other shapes are cropped.
                         """))
-                        .font(.app(.caption))
+                        .appFont(.caption)
                         .foregroundStyle(Color.Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if cover.isChecking {
-                Text("Checking the image…").font(.app(.footnote)).foregroundStyle(Color.Theme.textSecondary)
+                Text("Checking the image…").appFont(.footnote).foregroundStyle(Color.Theme.textSecondary)
             }
             if let problem = cover.problem {
                 Text(verbatim: problem.text)
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.error)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("cover.problem")
@@ -219,9 +219,9 @@ struct CoverUploadField: View {
             if let message = cover.message { messageView(message) }
             if novel.coverImageUrl != nil, cover.selected == nil {
                 HStack {
-                    Text("An uploaded cover is set.").font(.app(.footnote)).foregroundStyle(Color.Theme.textSecondary)
+                    Text("An uploaded cover is set.").appFont(.footnote).foregroundStyle(Color.Theme.textSecondary)
                     Button("Remove uploaded cover") { confirmsRemove = true }
-                        .font(.app(.footnote, weight: .semibold))
+                        .appFont(.footnote, weight: .semibold)
                         .disabled(cover.isRemoving || cover.isUploading)
                         .accessibilityIdentifier("cover.remove")
                 }
@@ -258,14 +258,14 @@ struct CoverUploadField: View {
     private func selectedImage(_ image: CoverImage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: summary(image))
-                .font(.app(.footnote))
+                .appFont(.footnote)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if cover.isUploading {
                 ProgressView(value: cover.progress) {
                     Text(verbatim: String(localized: "Uploading… \(Int((cover.progress * 100).rounded()))%",
                         locale: .app))
-                        .font(.app(.caption))
+                        .appFont(.caption)
                 }
                 .accessibilityLabel(Text("Cover upload"))
                 .accessibilityValue(Text(verbatim: cover.progress.formatted(

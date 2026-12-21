@@ -153,12 +153,12 @@ struct AdminNovelView: View {
         }
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: novel.novel.title)
-                .font(.app(.title2, weight: .semibold))
+                .appFont(.title2, weight: .semibold)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let author = novel.author {
                 Text(verbatim: String(localized: "by \(author)", locale: .app))
-                    .font(.app(.subheadline))
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
         }
@@ -172,14 +172,14 @@ struct AdminNovelView: View {
         Card {
             HStack {
                 Text("Moderation")
-                    .font(.app(.headline))
+                    .appFont(.headline)
                     .foregroundStyle(Color.Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 BadgeView(text: novel.moderation.state.label, color: novel.moderation.state.color)
             }
             Text(verbatim: novel.moderation.summary)
-                .font(.app(.subheadline))
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if novel.isTakenDown, let reason = novel.moderation.reason.map(AdminRules.trimmed), !reason.isEmpty {
@@ -194,7 +194,7 @@ struct AdminNovelView: View {
                     Taking the novel down hides it from readers at once. Favorites, reading progress, and \
                     chapters are kept, so restoring it brings everything back.
                     """))
-                .font(.app(.footnote))
+                .appFont(.footnote)
                 .foregroundStyle(Color.Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             actions(novel)
@@ -254,7 +254,7 @@ private struct ModeratedNovelDetails: View {
     var body: some View {
         Card {
             Text("Details")
-                .font(.app(.headline))
+                .appFont(.headline)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             AdminDetailRow(label: String(localized: "Novel ID"), value: novel.id)
@@ -292,11 +292,11 @@ private struct ModeratedChapterList: View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Published chapters")
-                    .font(.app(.headline))
+                    .appFont(.headline)
                     .foregroundStyle(Color.Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Text("Only published text is shown; drafts and unpublished edits stay private to the author.")
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -316,18 +316,18 @@ private struct ModeratedChapterList: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: "\(chapter.number.formatted(.number.locale(.app))). \(chapter.title)")
-                                .font(.app(.subheadline, weight: .medium))
+                                .appFont(.subheadline, weight: .medium)
                                 .foregroundStyle(Color.Theme.textPrimary)
                                 .multilineTextAlignment(.leading)
                             if let published = AdminFormat.dateTime(chapter.lastPublishedAt ?? chapter.publishedAt) {
                                 Text(verbatim: String(localized: "Published \(published)", locale: .app))
-                                    .font(.app(.caption))
+                                    .appFont(.caption)
                                     .foregroundStyle(Color.Theme.textSecondary)
                             }
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
-                            .font(.app(.footnote, weight: .semibold))
+                            .appFont(.footnote, weight: .semibold)
                             .foregroundStyle(Color.Theme.textSecondary)
                             .accessibilityHidden(true)
                     }

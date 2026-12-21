@@ -7,6 +7,10 @@ import UIKit
 ///
 /// Both are SIL Open Font License 1.1; the licences ship beside the files in `Albedo/Fonts`.
 /// Neither has Sinhala glyphs, so Core Text draws Sinhala text with the system Sinhala font.
+///
+/// The faces are static, so SwiftUI cannot thicken them for the Bold Text accessibility setting
+/// itself: `appFont`, `readingFont` and `ReaderTypography` pick the next heavier face instead
+/// (`TypefaceWeight.withBoldText`).
 enum AppFont {
     enum Family {
         /// Literata: the reader's Serif option, chapter titles and the chapter editor.
@@ -28,24 +32,22 @@ enum AppFont {
         for url in bundle.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? [] {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
+        // Read once: bars created after a Bold Text change keep the launch setting until the next launch.
+        let boldText = UIAccessibility.isBoldTextEnabled
         let navigationBar = UINavigationBar.appearance()
-        navigationBar.titleTextAttributes = [.font: uiFont(.inter, weight: .semibold, size: 17, relativeTo: .headline)]
+        navigationBar.titleTextAttributes = [
+            .font: uiFont(.inter, weight: .semibold, boldText: boldText, size: 17, relativeTo: .headline)
+        ]
         navigationBar.largeTitleTextAttributes = [
-            .font: uiFont(.inter, weight: .bold, size: 34, relativeTo: .largeTitle)
+            .font: uiFont(.inter, weight: .bold, boldText: boldText, size: 34, relativeTo: .largeTitle)
         ]
     }
 
-    /// The PostScript name of the bundled face nearest to `weight`.
-    static func name(_ family: Family, weight: Font.Weight = .regular, italic: Bool = false) -> String {
+    /// The PostScript name of the bundled face for `weight`, one step heavier with Bold Text.
+    static func name(_ family: Family, weight: Font.Weight = .regular, boldText: Bool = false) -> String {
         let prefix = family == .literata ? "Literata" : "Inter"
-        if italic && family == .literata { return "\(prefix)-Italic" }
-        let style = switch weight {
-        case .medium: "Medium"
-        case .semibold: "SemiBold"
-        case .bold, .heavy, .black: "Bold"
-        default: "Regular"
-        }
-        return "\(prefix)-\(style)"
+        let face = TypefaceWeight(weight)
+        return "\(prefix)-\((boldText ? face.withBoldText : face).styleName)"
     }
 
     /// The size of each text style at the default Dynamic Type setting (Large).
@@ -58,33 +60,72 @@ enum AppFont {
         sizes[style] ?? 17
     }
 
+    /// `family` at the size of `style`, scaled with Dynamic Type like the system style.
+    static func font(_ family: Family, _ style: Font.TextStyle, weight: Font.Weight, boldText: Bool) -> Font {
+        .custom(name(family, weight: weight, boldText: boldText), size: size(of: style), relativeTo: style)
+    }
+
     private static func uiFont(
-        _ family: Family, weight: Font.Weight, size: CGFloat, relativeTo style: UIFont.TextStyle
+        _ family: Family, weight: Font.Weight, boldText: Bool, size: CGFloat, relativeTo style: UIFont.TextStyle
     ) -> UIFont {
-        let font = UIFont(name: name(family, weight: weight), size: size) ?? .systemFont(ofSize: size)
+        let name = name(family, weight: weight, boldText: boldText)
+        let font = UIFont(name: name, size: size) ?? .systemFont(ofSize: size)
         return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
     }
 }
 
-extension Font {
+extension TypefaceWeight {
+    /// The bundled weight nearest to a SwiftUI weight.
+    init(_ weight: Font.Weight) {
+        self = switch weight {
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold, .heavy, .black: .bold
+        default: .regular
+        }
+    }
+}
+
+/// Sets a bundled font, one face heavier when the Bold Text accessibility setting is on.
+private struct BundledFont: ViewModifier {
+    enum Size {
+        case style(Font.TextStyle)
+        case fixed(CGFloat)
+    }
+
+    let family: AppFont.Family
+    let size: Size
+    let weight: Font.Weight
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
+    func body(content: Content) -> some View {
+        let boldText = legibilityWeight == .bold
+        return switch size {
+        case .style(let style):
+            content.font(AppFont.font(family, style, weight: weight, boldText: boldText))
+        case .fixed(let points):
+            content.font(.custom(AppFont.name(family, weight: weight, boldText: boldText), fixedSize: points))
+        }
+    }
+}
+
+extension View {
     /// Interface text: Inter at the size of `style`, scaled with Dynamic Type like the system style.
     /// `weight` defaults to the style's own weight (semibold for headlines).
-    static func app(_ style: TextStyle, weight: Weight? = nil) -> Font {
-        custom(style, family: .inter, weight: weight ?? (style == .headline ? .semibold : .regular))
+    func appFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> some View {
+        modifier(BundledFont(
+            family: .inter, size: .style(style), weight: weight ?? (style == .headline ? .semibold : .regular)
+        ))
     }
 
     /// Reading text: Literata at the size of `style`, scaled with Dynamic Type.
-    static func reading(_ style: TextStyle, weight: Weight = .regular) -> Font {
-        custom(style, family: .literata, weight: weight)
+    func readingFont(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> some View {
+        modifier(BundledFont(family: .literata, size: .style(style), weight: weight))
     }
 
     /// Literata at a fixed size, for text that is sized to fit its container.
-    static func reading(fixedSize size: CGFloat, weight: Weight = .regular) -> Font {
-        .custom(AppFont.name(.literata, weight: weight), fixedSize: size)
-    }
-
-    private static func custom(_ style: TextStyle, family: AppFont.Family, weight: Weight) -> Font {
-        .custom(AppFont.name(family, weight: weight), size: AppFont.size(of: style), relativeTo: style)
+    func readingFont(fixedSize size: CGFloat, weight: Font.Weight = .regular) -> some View {
+        modifier(BundledFont(family: .literata, size: .fixed(size), weight: weight))
     }
 }
 

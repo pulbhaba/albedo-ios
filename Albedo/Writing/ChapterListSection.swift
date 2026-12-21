@@ -87,7 +87,7 @@ struct ChapterListSection: View {
         } else {
             if state.chapters.count > 1 {
                 Text("Use a chapter’s menu to move it. Readers see the new order at once.")
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -147,18 +147,18 @@ private struct ManuscriptChapterRow: View {
     private var summaryRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(verbatim: "\(index + 1)")
-                .font(.app(.subheadline).monospacedDigit())
+                .appFont(.subheadline).monospacedDigit()
                 .foregroundStyle(Color.Theme.textSecondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: chapter.title)
-                    .font(.app(.headline))
+                    .appFont(.headline)
                     .foregroundStyle(Color.Theme.textPrimary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 BadgeView(text: chapter.state.label, color: chapter.state.color)
                 Text(verbatim: WriterFormat.chapterLine(chapter))
-                    .font(.app(.caption))
+                    .appFont(.caption)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -166,7 +166,7 @@ private struct ManuscriptChapterRow: View {
             Spacer(minLength: 0)
             if isBusy { ProgressView() }
             Image(systemName: "chevron.right")
-                .font(.app(.footnote, weight: .semibold))
+                .appFont(.footnote, weight: .semibold)
                 .foregroundStyle(Color.Theme.textSecondary)
                 .accessibilityHidden(true)
         }
@@ -221,7 +221,7 @@ private struct ManuscriptChapterRow: View {
             Button(role: .destructive) { ask(.delete) } label: { Label("Delete", systemImage: "trash") }
         } label: {
             Image(systemName: "ellipsis.circle")
-                .font(.app(.title3))
+                .appFont(.title3)
                 .frame(minWidth: 44, minHeight: 44)
         }
         .disabled(!canAct)

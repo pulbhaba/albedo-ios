@@ -37,9 +37,11 @@ struct ConfigurationErrorView: View {
     var body: some View {
         ContentUnavailableView {
             Label("The app is not configured", systemImage: "exclamationmark.triangle")
+                .appFont(.title2, weight: .bold)
                 .foregroundStyle(Color.Theme.error)
         } description: {
             Text(verbatim: message)
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textSecondary)
         }
     }

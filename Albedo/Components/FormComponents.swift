@@ -21,7 +21,7 @@ struct LabeledField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: label)
-                .font(.app(.subheadline, weight: .medium))
+                .appFont(.subheadline, weight: .medium)
                 .foregroundStyle(Color.Theme.textPrimary)
             input
                 .padding(12)
@@ -34,12 +34,12 @@ struct LabeledField: View {
                 .accessibilityIdentifier(identifier)
             if let error {
                 Text(verbatim: error.text)
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.error)
                     .accessibilityIdentifier("\(identifier).error")
             } else if let hint {
                 Text(verbatim: hint)
-                    .font(.app(.footnote))
+                    .appFont(.footnote)
                     .foregroundStyle(Color.Theme.textSecondary)
             }
         }
@@ -90,11 +90,11 @@ struct NoticeView: View {
         VStack(alignment: .leading, spacing: 4) {
             if let title {
                 Text(verbatim: title)
-                    .font(.app(.subheadline, weight: .semibold))
+                    .appFont(.subheadline, weight: .semibold)
                     .foregroundStyle(tone.color)
             }
             Text(verbatim: message)
-                .font(.app(.subheadline))
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,7 +110,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.app(.headline))
+            .appFont(.headline)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)

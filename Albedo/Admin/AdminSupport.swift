@@ -158,27 +158,27 @@ struct AdminSectionRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: systemImage)
-                .font(.app(.title3))
+                .appFont(.title3)
                 .foregroundStyle(Color.Theme.link)
                 .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(verbatim: title)
-                        .font(.app(.headline))
+                        .appFont(.headline)
                         .foregroundStyle(Color.Theme.textPrimary)
                     if let pending, pending > 0 {
                         BadgeView(text: pending.formatted(.number.locale(.app)), color: Color.Theme.warning)
                     }
                 }
                 Text(verbatim: detail)
-                    .font(.app(.subheadline))
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.app(.footnote, weight: .semibold))
+                .appFont(.footnote, weight: .semibold)
                 .foregroundStyle(Color.Theme.textSecondary)
                 .padding(.top, 4)
                 .accessibilityHidden(true)
@@ -198,10 +198,10 @@ struct AdminDetailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: label)
-                .font(.app(.caption, weight: .semibold))
+                .appFont(.caption, weight: .semibold)
                 .foregroundStyle(Color.Theme.textSecondary)
             Text(verbatim: value)
-                .font(.app(.subheadline))
+                .appFont(.subheadline)
                 .foregroundStyle(Color.Theme.textPrimary)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
@@ -224,9 +224,9 @@ struct AdminFilterMenu<Content: View>: View {
         } label: {
             HStack(spacing: 4) {
                 Text(verbatim: title).lineLimit(1)
-                Image(systemName: "chevron.down").font(.app(.caption2, weight: .semibold))
+                Image(systemName: "chevron.down").appFont(.caption2, weight: .semibold)
             }
-            .font(.app(.subheadline, weight: .medium))
+            .appFont(.subheadline, weight: .medium)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .foregroundStyle(active ? Color.Theme.textPrimary : Color.Theme.textSecondary)
@@ -250,7 +250,7 @@ struct AdminListFooter: View {
             if let error {
                 VStack(spacing: 8) {
                     Text(verbatim: error.adminMessage)
-                        .font(.app(.footnote))
+                        .appFont(.footnote)
                         .foregroundStyle(Color.Theme.error)
                         .multilineTextAlignment(.center)
                     Button("Try again", action: loadMore)

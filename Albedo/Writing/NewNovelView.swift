@@ -19,7 +19,7 @@ struct NewNovelView: View {
                     A novel stays a private draft until you publish its first chapter. \
                     You can upload a cover image once it is created.
                     """)
-                    .font(.app(.subheadline))
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 NovelFormView(

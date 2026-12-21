@@ -12,7 +12,7 @@ struct AdminHomeView: View {
                     Manage accounts, writer requests, published novels and genres. \
                     Administration does not include reading or writing.
                     """)
-                    .font(.app(.subheadline))
+                    .appFont(.subheadline)
                     .foregroundStyle(Color.Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 section(

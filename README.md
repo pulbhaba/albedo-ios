@@ -172,7 +172,8 @@ Linux; the SwiftUI screens are in `Albedo/Novels/`.
   line-height ratios.
 - Fonts (as on the web): Serif, the default, is Literata and Sans is Inter;
   chapter titles, the chapter editor and generated covers use Literata, and
-  the rest of the interface uses Inter, scaled with Dynamic Type. Both are
+  the rest of the interface uses Inter, scaled with Dynamic Type; with Bold
+  Text on, each face is one weight heavier (`TypefaceWeight.withBoldText`). Both are
   bundled in `Albedo/Fonts/` (SIL Open Font License 1.1, licences beside the
   files) and registered at launch by `AppFont.configure()`, so the Xcode and
   xtool builds need no Info.plist entry. Neither has Sinhala glyphs; iOS
